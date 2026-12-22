@@ -11,7 +11,7 @@ const KEYS: { keys: string[]; text: string }[] = [
   { keys: ['←', '→', '↑', '↓'], text: 'Move the highlight to the nearest card or control' },
   {
     keys: ['↓', '↑'],
-    text: '↓ from a card moves to the next row; ↑ right after returns to that card’s Save',
+    text: '↓ goes to the next row of cards; ↑ right after comes back to the card’s Save button',
   },
   { keys: ['←', '→'], text: 'Along a row of chips (↑ or ↓ leaves the row)' },
   { keys: ['Enter'], text: 'Open the highlighted video or press the control' },
@@ -25,11 +25,14 @@ const KEYS: { keys: string[]; text: string }[] = [
 
 export default function ShortcutsSheet() {
   const dialog = useRef<HTMLDialogElement>(null)
+  const opener = useRef<HTMLElement | null>(null)
   const titleId = useId()
 
   useAppEvent(OPEN_SHORTCUTS_EVENT, () => {
     const el = dialog.current
-    if (el && !el.open) el.showModal()
+    if (!el || el.open) return
+    opener.current = document.activeElement as HTMLElement | null
+    el.showModal()
   })
 
   const close = () => dialog.current?.close()
@@ -41,6 +44,8 @@ export default function ShortcutsSheet() {
       tabIndex={-1}
       aria-labelledby={titleId}
       {...backdrop}
+      // Older TVs (Chromium 79 to 87) do not give the focus back when a dialog closes.
+      onClose={() => opener.current?.focus({ preventScroll: true })}
       className="tv-sheet m-auto w-[min(32rem,calc(100%-2rem-2*var(--inset-x)))] shell-scroll rounded-card border border-glass-border bg-surface p-0 text-ink shadow-(--shadow-elev-3) outline-none backdrop:bg-overlay motion-safe:transition-[opacity,translate] motion-safe:duration-200 motion-safe:starting:open:translate-y-2 motion-safe:starting:open:opacity-0"
     >
       <div className="p-5 sm:p-6">

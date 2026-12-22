@@ -655,7 +655,7 @@ async function loadVideos(ids: readonly string[], pool: boolean): Promise<void> 
 /**
  * Whether the home reads the same from the summary as from the whole catalog, given what this
  * browser watched (BrowsePage): each collection row still fills its cards (HOME.rowCards) from the
- * summary's newest ROW_POOL after leaving out the titles above it: the five featured, the four
+ * summary's newest ROW_POOL after leaving out the titles above it: the five featured, the five
  * "Also new" and the recently viewed.
  */
 function homeFits(watched: readonly string[]): boolean {
@@ -663,7 +663,7 @@ function homeFits(watched: readonly string[]): boolean {
   const above = new Set(featured)
   getLatest(HOME.latest)
     .filter((v) => !above.has(v.id))
-    .slice(0, 4)
+    .slice(0, HOME.alsoNew)
     .forEach((v) => above.add(v.id))
   watched.forEach((id) => above.add(id))
   return getRows(ROW_POOL)

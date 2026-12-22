@@ -24,6 +24,7 @@ import {
   videoCount,
   videos,
 } from '../data/catalog'
+import { HOME } from '../data/split'
 import { isEmptyProfile, useProfile, type Profile } from '../lib/history'
 import { pickSources } from '../lib/privacy'
 import { warmRecommenderAsync } from '../lib/recommend'
@@ -178,8 +179,8 @@ const ROW_CARDS = 16
 // never comes before the third page (smaller ones are a chip or "All collections" away).
 const ROW_MIN = 12
 // Videos read per collection: a row's sixteen and room for the titles shown above it (five
-// featured, four also new, up to twenty recently viewed).
-const ROW_POOL = ROW_CARDS + 29
+// featured, five also new, up to twenty recently viewed).
+const ROW_POOL = ROW_CARDS + 30
 const PICKS = 12
 // Phones wrap the row descriptions: the link's 40px target overlaps the lines, not the leading.
 const IN_TEXT = 'max-md:-my-2.5'
@@ -228,7 +229,7 @@ export default function BrowsePage() {
     const shown = new Set(featured.map((v) => v.id))
     return getLatest(12)
       .filter((v) => !shown.has(v.id))
-      .slice(0, 4)
+      .slice(0, HOME.alsoNew)
   }, [featured])
   // A title already above (featured, also new, recently viewed) is left out of its category
   // row, which takes the next newest instead.

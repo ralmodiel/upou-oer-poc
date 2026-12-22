@@ -10,7 +10,8 @@ import { openShortcuts } from '../lib/shortcuts'
 const LINK =
   'relative isolate text-on-band underline decoration-on-band/40 underline-offset-4 outline-none transition-[text-decoration-color] before:absolute before:-inset-x-2 before:inset-y-1.5 before:-z-10 before:rounded-pill before:bg-white/8 before:opacity-0 before:shadow-[inset_0_1px_0_rgb(255_255_255/0.16),0_0_0_1px_rgb(255_255_255/0.1),0_8px_20px_-10px_rgb(0_0_0/0.5)] before:transition-opacity hover:decoration-band-gold hover:before:opacity-100 focus-visible:decoration-band-gold focus-visible:before:opacity-100 focus-visible:before:shadow-[inset_0_1px_0_rgb(255_255_255/0.16),0_0_0_1px_rgb(255_255_255/0.1),0_0_14px_2px_var(--color-glow),0_0_40px_8px_var(--color-glow-soft)] focus-visible:before:outline-2 focus-visible:before:outline-offset-2 focus-visible:before:outline-band-gold focus-visible:before:transition-none'
 const HEADING = 'text-xs font-semibold tracking-[0.08em] text-band-gold uppercase'
-// List items: the same look with a 40px tall hit area.
+// List items: the same look with a 40px tall hit area. They overlap by 10px, so ↑ / ↓ would pass
+// over every second one: each column is a `list` for the remote (lib/spatial.ts).
 const ITEM = `${LINK} -my-2.5 inline-block py-2.5`
 const ACTION = `${ITEM} cursor-pointer text-left`
 
@@ -60,7 +61,7 @@ export default function Footer() {
           <h2 id="footer-source" className={HEADING}>
             Source
           </h2>
-          <ul className="mt-3 space-y-2.5">
+          <ul data-spatial="list" className="mt-3 space-y-2.5">
             <li>
               <External href="https://oer.upou.edu.ph/videos/">
                 oer.upou.edu.ph (UP Open University)
@@ -82,7 +83,7 @@ export default function Footer() {
           <h2 id="footer-project" className={HEADING}>
             Project
           </h2>
-          <ul className="mt-3 space-y-2.5">
+          <ul data-spatial="list" className="mt-3 space-y-2.5">
             <li className="text-on-band/75">Code: MIT License</li>
             <li>
               <a href={LICENSES_URL} className={ITEM}>

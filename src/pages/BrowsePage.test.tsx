@@ -74,7 +74,7 @@ describe('BrowsePage', () => {
 
   it('gives a row only to collections that fill three pages, newest first', () => {
     // Small Subject has the newest videos but only four; Research, Arts and Education (fixtures)
-    // are small too. Featured takes Small Subject's four, Also new Alpha's newest four.
+    // are small too. Featured takes Small Subject's four, Also new Alpha's newest five.
     setCatalog([
       ...fixtureVideos,
       ...collection('Small Subject', 4, Date.UTC(2027, 0, 1)),
@@ -125,11 +125,16 @@ describe('BrowsePage', () => {
         const titles = cards.map((c) => c.querySelector('[data-card-link]')!.textContent)
         return { cards: cards.length, titles, tile: region.querySelector('li:last-child > a') }
       }
-      // Alpha's four newest are in Also new: two of them top its ten others up to twelve, in date
-      // order; it holds more than that, so See all ends the row.
+      // Alpha's five newest are in Also new: three of them top its nine others up to twelve, in
+      // date order; it holds more than that, so See all ends the row.
       const alpha = row('Alpha Studies')
       expect(alpha.cards).toBe(12)
-      expect(alpha.titles.slice(0, 3)).toEqual(['Lecture 01', 'Lecture 02', 'Lecture 05'])
+      expect(alpha.titles.slice(0, 4)).toEqual([
+        'Lecture 01',
+        'Lecture 02',
+        'Lecture 03',
+        'Lecture 06',
+      ])
       expect(alpha.tile).toHaveAccessibleName('See all 14 videos in Alpha Studies')
       // Twelve videos, all in the row: no tile, the last card ends it.
       const gamma = row('Gamma Studies')

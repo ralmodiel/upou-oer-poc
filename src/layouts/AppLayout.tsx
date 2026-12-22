@@ -18,7 +18,7 @@ import { useReturnFocus } from '../components/hooks'
 import { useWarmRecommender } from '../components/recs'
 import { installFocusMarks } from '../lib/focusMarks'
 import { installTapMarks } from '../lib/tapMarks'
-import { useGlobalShortcuts } from '../lib/shortcuts'
+import { HeldBack, useGlobalShortcuts } from '../lib/shortcuts'
 import { useSpatialNavigation } from '../lib/spatial'
 import '../components/browse.css'
 
@@ -196,6 +196,7 @@ export default function AppLayout() {
       {painted && <ShortcutsSheet />}
       {painted && <PrivacyDialog />}
       <RouteAnnouncer />
+      <HeldBack />
     </div>
   )
 }

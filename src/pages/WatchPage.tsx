@@ -352,8 +352,9 @@ function Watch({ video }: { video: Video }) {
  * spatial navigation takes it for a pinned bar, from which only what is on screen counts: ↓ with
  * the stage filling a screen on its side found the tab bar (or nothing: the page just scrolled), ↑
  * from the stuck stage found a control scrolled under it and scrolled the page back up to it. ↓
- * goes on to the first control below the stage instead, ↑ to Back. Moves within the stage, and
- * those spatial navigation gets right, are left to it.
+ * goes on to the first control below the stage instead, ↑ to Back. While the preview plays the text
+ * under it is hidden (watch.css) and takes no focus: ↓ brings it in, as scrolling does, and starts
+ * at its top. Moves within the stage, and those spatial navigation gets right, are left to it.
  */
 function leaveStage(e: KeyboardEvent, stage: HTMLElement, from: HTMLElement) {
   const down = e.key === 'ArrowDown'
@@ -364,7 +365,11 @@ function leaveStage(e: KeyboardEvent, stage: HTMLElement, from: HTMLElement) {
   const pinned = (el: Element) => el.closest('header, nav[aria-label="Primary"]') !== null
   const below = (el: Element) => el.getBoundingClientRect().top >= box.bottom - 1
   let next: HTMLElement | null | undefined
-  if (down) {
+  const waiting = stage.querySelector('.reel') && stage.closest('.watch-page:not([data-scrolled])')
+  if (down && waiting) {
+    waiting.setAttribute('data-scrolled', '')
+    next = candidates(waiting.querySelector('article')!)[0]
+  } else if (down) {
     if (target && !pinned(target) && below(target)) return
     next = candidates().find((el) => !stage.contains(el) && !pinned(el) && below(el))
   } else {

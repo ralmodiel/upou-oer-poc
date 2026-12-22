@@ -1,10 +1,12 @@
-import { act, render, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { ReactNode } from 'react'
 import { createMemoryRouter, Link, Outlet, RouterProvider } from 'react-router'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { setCatalog } from '../data/testing'
 import { HOW_IT_WORKS_KEY } from '../lib/howitworks'
+import { openShortcuts } from '../lib/shortcuts'
+import { findTarget } from '../lib/spatial'
 import Footer from './Footer'
 import Header, { TabBar } from './Header'
 import HowItWorks from './HowItWorks'
@@ -125,11 +127,46 @@ describe('ShortcutsSheet', () => {
     render(<ShortcutsSheet />)
     expect(
       screen.getByText(
-        '↓ from a card moves to the next row; ↑ right after returns to that card’s Save',
+        '↓ goes to the next row of cards; ↑ right after comes back to the card’s Save button',
       ),
     ).toBeInTheDocument()
     expect(screen.getByText('Along a row of chips (↑ or ↓ leaves the row)')).toBeInTheDocument()
     expect(screen.getByText('Previous or next section of the page')).toBeInTheDocument()
+  })
+
+  it('gives the focus back when it closes, which older TVs do not do by themselves', () => {
+    render(
+      <>
+        <button type="button" onClick={openShortcuts}>
+          Keyboard shortcuts
+        </button>
+        <ShortcutsSheet />
+      </>,
+    )
+    const opener = screen.getByRole('button', { name: 'Keyboard shortcuts' })
+    opener.focus()
+    fireEvent.click(opener)
+    const close = screen.getByRole('button', { name: 'Close' })
+    close.focus()
+    fireEvent.click(close)
+    expect(opener).toHaveFocus()
+  })
+})
+
+describe('Footer', () => {
+  it('is walked link by link with ↓, though its 40px links overlap', () => {
+    renderAt('/', <Footer />)
+    const links = [/^oer.upou/, 'YouTube channel', 'CC BY 4.0'].map((name) =>
+      screen.getByRole('link', { name }),
+    )
+    links.forEach((el, i) => {
+      const top = 30 * i
+      const box = { top, bottom: top + 40, left: 0, right: 90 } as DOMRect
+      vi.spyOn(el, 'getBoundingClientRect').mockReturnValue(box)
+    })
+    expect(findTarget('down', links[0])).toBe(links[1])
+    expect(findTarget('down', links[1])).toBe(links[2])
+    expect(findTarget('up', links[2])).toBe(links[1])
   })
 })
 

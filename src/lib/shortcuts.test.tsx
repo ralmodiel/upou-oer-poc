@@ -1,19 +1,27 @@
 import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import type { ReactNode } from 'react'
 import { createMemoryRouter, Outlet, RouterProvider } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
-import { FOCUS_SEARCH_EVENT, OPEN_SHORTCUTS_EVENT, useGlobalShortcuts } from './shortcuts'
+import Menu from '../components/ui/Menu'
+import ShortcutsSheet from '../components/ShortcutsSheet'
+import { FOCUS_SEARCH_EVENT, HeldBack, OPEN_SHORTCUTS_EVENT, useGlobalShortcuts } from './shortcuts'
 
-function Shell() {
+function Shell({ extra }: { extra?: ReactNode }) {
   useGlobalShortcuts()
-  return <Outlet />
+  return (
+    <>
+      <Outlet />
+      {extra}
+    </>
+  )
 }
 
-function renderAt(entries: string[]) {
+function renderAt(entries: string[], extra?: ReactNode) {
   const router = createMemoryRouter(
     [
       {
-        Component: Shell,
+        element: <Shell extra={extra} />,
         children: [
           {
             path: '/',
@@ -145,6 +153,31 @@ describe('useGlobalShortcuts', () => {
     await settle()
     expect(router.state.location.pathname).toBe('/other')
     dialog.remove()
+  })
+
+  it('the browser’s Back closes an open sheet or menu first, then leaves the page', async () => {
+    const router = renderAt(
+      ['/', '/other'],
+      <>
+        <HeldBack />
+        <ShortcutsSheet />
+        <Menu label="Help" sections={[{ items: [{ label: 'One', onSelect: () => {} }] }]}>
+          Help
+        </Menu>
+      </>,
+    )
+    const back = () => act(() => router.navigate(-1))
+    await userEvent.keyboard('?')
+    expect(screen.getByRole('dialog')).toHaveAttribute('open')
+    await back()
+    expect(screen.queryByRole('dialog')).toBeNull()
+    await userEvent.click(screen.getByRole('button', { name: 'Help' }))
+    await back()
+    expect(screen.queryByRole('menu')).toBeNull()
+    expect(screen.getByRole('button', { name: 'Help' })).toHaveFocus()
+    expect(router.state.location.pathname).toBe('/other')
+    await back()
+    expect(router.state.location.pathname).toBe('/')
   })
 
   it('/ asks for the search field and ? opens the sheet, but not while typing', async () => {

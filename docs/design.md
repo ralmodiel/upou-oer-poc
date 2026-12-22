@@ -341,7 +341,12 @@ The arrow keys move focus to the nearest control in that direction; a few marker
   whole (not `nearest`, which mandatory snapping would undo).
 - `over-entry` (round 5): controls that sit above the hero (the featured Previous / Next); ↓ from
   them lands on the hero's Play instead of skipping the block.
-- `list` (round 5): a scrolling list (Up next); ↑ / ↓ walk its items, clipped ones included.
+- `list` (round 5): a scrolling list (Up next); ↑ / ↓ walk its items, clipped ones included. Also the
+  footer's two columns of links: each link is 40px tall and overlaps the next by 10px, so without the
+  marker ↑ / ↓ pass over every second one.
+
+While the opening preview plays, the watch page holds its text back until the page is scrolled: ↓ from
+the preview's own controls brings the text in and lands on its first control.
 
 Inside a card, moves use the card's shown boxes (clipped by line clamps). ↓ from a card's link leaves
 the card in one press (its own Save / Details only when nothing lies below); an ↑ straight after
@@ -511,6 +516,10 @@ a slide with an image; a title-tile slide stays one press away.
   kept even when new rows (Recently viewed, Because you watched) land above it. Search → Esc does
   the same. While focus is in the header, html drops its scroll padding, so the search field and
   remote ↑ into the header never scroll the page.
+  The browser's own Back, which is what the Back button of LG remotes sends, closes an open sheet
+  (Shortcuts, Privacy) or the header's menu before it leaves the page, as Esc and Backspace do
+  (`HeldBack` in `src/lib/shortcuts.ts`). The quick look has a history entry of its own instead. On
+  the first page of a visit there is no entry to hold, so there Back leaves the site.
 
 ### Reels
 
@@ -715,7 +724,7 @@ Refinement only: same tokens, type and identity (`WatchPage`, `src/features/watc
 The flatten/expand idea was dropped. The top of the home page now has a permanent large hero for one featured video, and its content cycles.
 
 - **Hero** (`src/components/Featured.tsx`, `Hero`): the picture is on the left. The detail column on the right opens with the "Featured" heading (gold rule and display h2), followed by the collection eyebrow, the title (h3), the facts line, the summary, and Play, More like this and Save. The picture has no frame (no ring, shadow or rounded corners): a mask melts its edges into the backdrop, most towards the details and the row below, as a streaming app's billboard (`.hero-still`). The details are on show already, so More like this opens the quick look on what it adds: its More like this row, focus on the first card (`#more-like-this`). On phones it stacks in this order: Featured, picture, details. It opens on the first featured video.
-- **Featured row**: every featured video is the first row of cards (`VideoGrid` row layout, `aria-label="Featured videos"`). It has no heading and no arrows. From lg all five fit in one line, and every home row now shows five cards from lg too (`.row`, `--row-cols: 5`, about 249px at 1440), so the rows match. Below lg it scrolls sideways at the usual card size. Also new follows as an ordinary row, then the rest of the page.
+- **Featured row**: every featured video is the first row of cards (`VideoGrid` row layout, `aria-label="Featured videos"`). It has no heading and no arrows. From lg all five fit in one line, and every home row now shows five cards from lg too (`.row`, `--row-cols: 5`, about 249px at 1440), so the rows match. Below lg it scrolls sideways at the usual card size. Also new follows as an ordinary row of five (`HOME.alsoNew` in `src/data/split.ts`), then the rest of the page.
 - **Cycle**: the hero moves to the next featured video after `ADVANCE_MS` (7 s) of no click or key press. It pauses while the pointer is over the hero or the row, while focus is in them, while a preview plays, while a dialog is open, or while the tab is hidden. A card under a resting pointer (`HOVER_INTENT_MS`, 150 ms) or a card in focus takes over the hero at once. The active card has a gold outline round its picture (no tint), and a thin gold line along its foot counts down to the next video. The line is hidden with reduced motion.
 - **Motion**: a View Transition, `html[data-hero-swap]`. The picture cross-fades in about 500 ms, while the text fades up out and settles back in. Pointer events pass through the transition layer. With reduced motion the swap is instant.
 - **Remote**: a card in the Featured row reveals the whole hero above it rather than centring the row. This uses `data-reveal-whole` in `lib/spatial.ts`. On screens under 56rem tall (laptops), the hero tightens so that hero and row fit together: two-line title and summary, no facts line, and the picture cut at its foot, never the text.

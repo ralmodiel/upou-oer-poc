@@ -17,6 +17,8 @@ export const HOME = {
   latest: 12,
   /** getFeatured(): featured first, then the newest. */
   featured: 5,
+  /** Cards in "Also new": from lg a row shows five. */
+  alsoNew: 5,
   /** Collection rows: SECTIONS, ROW_MIN and ROW_CARDS in BrowsePage. */
   rows: 12,
   rowMin: 12,
@@ -24,11 +26,11 @@ export const HOME = {
 } as const
 
 /**
- * A row's sixteen cards skip the titles shown above it (five featured, four also new): its first
- * 25 videos always cover them. Recently viewed would add more, so a browser with history loads
+ * A row's sixteen cards skip the titles shown above it (five featured, five also new): its first
+ * 26 videos always cover them. Recently viewed would add more, so a browser with history loads
  * the whole catalog first (catalog.ts).
  */
-export const ROW_POOL = HOME.rowCards + HOME.featured + 4
+export const ROW_POOL = HOME.rowCards + HOME.featured + HOME.alsoNew
 
 /** Each collection's newest videos kept in the pool: Up next's stand-ins read 16 at most. */
 export const POOL_CATEGORY = 24

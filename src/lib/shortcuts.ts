@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useEffectEvent } from 'react'
-import { useLocation, useNavigate } from 'react-router'
+import { useBlocker, useLocation, useNavigate, type BlockerFunction } from 'react-router'
 import { stepsBackTo, trailIndex, useTrail } from './trail'
 
 // Window events keep the shell, the header search and pages decoupled.
@@ -150,4 +150,26 @@ export function useGlobalShortcuts() {
     window.addEventListener('keydown', listener)
     return () => window.removeEventListener('keydown', listener)
   }, [])
+}
+
+// The sheets and the menu have no history entry of their own (the quick look has).
+const holdsBack: BlockerFunction = ({ historyAction }) =>
+  historyAction === 'POP' && document.querySelector('dialog.tv-sheet[open], [role="menu"]') !== null
+
+/**
+ * The browser's own Back, which is also what the Back button of some TV remotes does (LG), with a
+ * sheet or the menu open: closes it, as the Back keys do, instead of changing the page under it.
+ * On the first page of a visit there is nothing to hold: it leaves the site. Mounted once in
+ * AppLayout, on its own: it renders with every change of the router's state.
+ */
+export function HeldBack() {
+  const held = useBlocker(holdsBack)
+  useEffect(() => {
+    if (held.state !== 'blocked') return
+    document.activeElement?.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Backspace', bubbles: true, cancelable: true }),
+    )
+    held.reset()
+  }, [held])
+  return null
 }

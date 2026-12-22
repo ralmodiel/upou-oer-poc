@@ -219,6 +219,15 @@ describe('WatchPage', () => {
     expect(screen.getByRole('button', { name: 'Back' })).toHaveFocus()
   })
 
+  it('leaves the playing preview by ↓ for the top of the text, which that brings in', () => {
+    renderAt([`/watch/${testVideo.id}`])
+    const unmute = screen.getByRole('button', { name: 'Unmute' })
+    unmute.focus()
+    expect(fireEvent.keyDown(unmute, { key: 'ArrowDown' })).toBe(false)
+    expect(document.querySelector('.watch-page')).toHaveAttribute('data-scrolled')
+    expect(screen.getByRole('link', { name: 'Browse' })).toHaveFocus()
+  })
+
   it('shows the description only when the source published one', () => {
     renderAt([`/watch/${testVideo.id}`])
     expect(screen.getByText(testVideo.description.slice(0, 40), { exact: false })).toBeVisible()

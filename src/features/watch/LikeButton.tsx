@@ -11,28 +11,26 @@ import './watch.css'
  * held, the current rating is read on arrival. Renders nothing when the feature is off.
  */
 export default function LikeButton({ video }: { video: Video }) {
-  const id = video.youtubeId
-  // Keyed by video, so a new video starts blank without resetting state in an effect.
-  const [seen, setSeen] = useState<{ id: string; rating: Rating | null; failed: boolean }>()
-  const rating = seen?.id === id ? seen.rating : null
-  const failed = seen?.id === id && seen.failed
-  const setRating = (r: Rating) => setSeen({ id, rating: r, failed: false })
-  const setFailed = (f: boolean) => setSeen({ id, rating, failed: f })
+  // Keyed: each video has its own state, and a late answer never lands on the next video.
+  return ytLikeEnabled ? <Like key={video.youtubeId} id={video.youtubeId} /> : null
+}
+
+function Like({ id }: { id: string }) {
+  const [rating, setRating] = useState<Rating | null>(null)
+  const [failed, setFailed] = useState(false)
   const [pending, setPending] = useState(false)
 
   useEffect(() => {
-    if (!ytLikeEnabled || !hasYtToken()) return
+    if (!hasYtToken()) return
     let live = true
     getRating(id).then(
-      (r) => live && setSeen({ id, rating: r, failed: false }),
+      (r) => live && setRating(r),
       () => undefined, // the button still works; a press reports any failure
     )
     return () => {
       live = false
     }
   }, [id])
-
-  if (!ytLikeEnabled) return null
 
   const press = async () => {
     setPending(true)

@@ -131,6 +131,32 @@ describe('Like on YouTube', () => {
     expect(await screen.findByRole('button', { name: /Liked on YouTube/ })).toBeInTheDocument()
   })
 
+  it('asks for nothing on arrival once the sign-in has expired', async () => {
+    const { LikeButton, lib } = await load('cid')
+    await lib.getRating('abc') // signs in (mock), for an hour
+    vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 3_600_000)
+    await act(async () => void render(<LikeButton video={testVideo} />))
+    expect(requestAccessToken).toHaveBeenCalledTimes(1)
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('a slow press on one video leaves the next one as it is', async () => {
+    const { LikeButton, lib } = await load('cid')
+    await lib.getRating('abc')
+    const { rerender } = render(<LikeButton video={testVideo} />)
+    await act(async () => undefined)
+    let answer: (r: Response) => void = () => undefined
+    fetchMock.mockReturnValueOnce(new Promise<Response>((r) => (answer = r)))
+    await press()
+    rating = 'like'
+    rerender(<LikeButton video={{ ...testVideo, youtubeId: 'bbbbbbbbbbb' }} />)
+    const next = await screen.findByRole('button', { name: /Liked on YouTube/ })
+    expect(next).not.toHaveAttribute('aria-busy')
+    await act(async () => answer(new Response(null, { status: 500 })))
+    expect(screen.getByRole('button', { name: /Liked on YouTube/ })).toBeInTheDocument()
+    expect(screen.getByRole('status')).toBeEmptyDOMElement()
+  })
+
   it('says so when YouTube cannot be reached', async () => {
     const { LikeButton } = await load('cid')
     fetchMock.mockRejectedValue(new TypeError('offline'))

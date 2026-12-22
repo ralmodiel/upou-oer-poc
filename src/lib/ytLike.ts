@@ -77,7 +77,7 @@ function loadGsi(): Promise<GoogleOAuth> {
 
 /** A valid token, asking Google (popup, so call from a press) when none is held. */
 async function accessToken(): Promise<string> {
-  if (token && token.expires > Date.now() + 30_000) return token.value
+  if (token && hasYtToken()) return token.value
   const oauth = await loadGsi()
   return new Promise((resolve, reject) => {
     oauth
@@ -132,4 +132,5 @@ export async function disconnectYt(): Promise<void> {
   }
 }
 
-export const hasYtToken = () => token !== null
+/** Whether a call can go out without asking Google to sign in again. */
+export const hasYtToken = () => token !== null && token.expires > Date.now() + 30_000

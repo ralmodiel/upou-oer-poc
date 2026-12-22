@@ -3,19 +3,16 @@
 // .ts extensions and never loads the catalog itself.
 import { useEffect } from 'react'
 import type { Category } from '../data/catalog'
+import { originalOf, sizeOf } from '../data/images.ts'
 import type { Video } from '../types'
 import { isGenericTag } from './tags.ts'
 import { watchUrl } from './youtube.ts'
-
-// The original image, never a rotating frame (maxres1.jpg …).
-const canonicalImage = (url: string) =>
-  url.replace(/\/(maxres|sd|mq)[123]\.jpg(\?|$)/, '/$1default.jpg$2')
 
 /**
  * The link-preview image (og:image): the video's canonical image (the best unflagged candidate,
  * else the least bad), so a face the frame filter rejects shows only when every image is rejected.
  */
-export const socialImageOf = (v: Video): string => v.poster ?? canonicalImage(v.backdrop)
+export const socialImageOf = (v: Video): string => v.poster ?? originalOf(v.backdrop)
 
 export const SITE_NAME = 'UPOU OER'
 export const PUBLISHER = 'University of the Philippines Open University'
@@ -287,8 +284,11 @@ export function headTags(o: SeoOptions): HeadTag[] {
     meta('twitter:description', o.description),
   )
   if (o.image) {
+    // Facebook shows no picture the first time a page is shared unless its size is stated.
+    const [width, height] = sizeOf(o.image) ?? []
     tags.push(
       meta('og:image', o.image),
+      ...(width ? [meta('og:image:width', `${width}`), meta('og:image:height', `${height}`)] : []),
       meta('og:image:alt', o.title),
       meta('twitter:image', o.image),
     )

@@ -1,4 +1,5 @@
 import { flaggedMaskOf, slideMaskOf } from '../../data/frameFlags'
+import { candidateOf } from '../../data/images'
 import type { Video } from '../../types'
 
 /** A reel still at two sizes: `src` for the watch stage, `small` (320px) for card previews. */
@@ -8,11 +9,6 @@ export interface Still {
   /** A slide or title card (text on a flat background, no face): show it whole, move it gently. */
   slide?: true
 }
-
-// Candidate index as in frame-flags.json: YouTube's still frames are 1-3; anything else (the
-// original thumbnail at any size, or the source site's og:image) is the original, 0.
-const candidateOf = (src: string) =>
-  Number(/\/(?:maxres|sd|hq|mq)([1-3])\.jpg$/.exec(src)?.[1] ?? 0)
 
 /** Whether reel frame `i` of a video (`video.frames[i]`) is slide-like. */
 export const isSlideFrame = (video: Video, i: number): boolean => video.slides?.[i] ?? false

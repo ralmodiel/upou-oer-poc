@@ -44,7 +44,7 @@ export interface CatalogRecord {
   f?: 1
   /** 0 when YouTube has no 1280px still frames: use the 640px sd stills. */
   m?: 0
-  /** 0 when the 640px sd stills are missing as well: only the 320px mq images exist. */
+  /** 0 when the 640px sd stills are missing as well: use the 480px hq ones. */
   s?: 0
   /** 0 when YouTube has no still frames at all (mq1–mq3 missing): only the thumbnail exists. */
   q?: 0

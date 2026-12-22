@@ -13,8 +13,8 @@ import {
   STAGE_SIZES,
   candidateOf,
   isCleanImage,
+  originalOf,
   slotImages,
-  widthOf,
   youtubeIdOf,
   zoomFrom,
 } from '../../src/data/images.ts'
@@ -51,7 +51,6 @@ const latestFirst = (categories) =>
       a.name.localeCompare(b.name),
   )
 const LATEST = 12
-const LIST_MAX = 100
 const SITEMAP_MAX = 50_000
 
 const esc = (s) =>
@@ -106,14 +105,11 @@ function shell(template, options, fallback, extra = [], section, catalogFiles = 
 const HERO_SIZES =
   '(min-width: 64rem) 55vw, (min-resolution: 2.5dppx) and (orientation: portrait) 45vw, (min-resolution: 2.5dppx) 22vw, 100vw'
 // What media.ts thumbnailOf(video, true) picks for the hero (heroImageOf, else the least bad image).
-const FRAME = /\/(maxres|sd|mq)[123]\.jpg(\?|$)/
 function heroPreload(v) {
   if (!v) return null
   const flags = FLAGS[v.youtubeId]
   const clean = (src) => !!src && isCleanImage(flags, src)
-  const original = v.backdrop.replace(FRAME, '/$1default.jpg$2')
-  const fallback = widthOf(original) >= 640 ? original : v.thumbnails?.[0]
-  const best = [v.poster, fallback, ...v.frames].find(clean)
+  const best = [v.poster, originalOf(v.backdrop), ...v.frames].find(clean)
   const large = best ?? v.poster ?? v.thumbnail
   const small =
     v.thumbnails?.find((s) => candidateOf(s) === candidateOf(large) && (!best || clean(s))) ??
@@ -158,7 +154,7 @@ const page = (eyebrow, title, ...rest) =>
     `<p class="eyebrow">${esc(eyebrow)}</p>`,
     `<h1 class="mt-3 font-display text-title text-ink">${esc(title)}</h1>`,
     ...rest.filter(Boolean),
-    `<p class="mt-6 text-sm text-ink-3">Videos and descriptions © UP Open University (CC BY 4.0), streamed from YouTube.</p>`,
+    `<p class="mt-6 text-sm text-ink-3">Videos © UP Open University, shared under CC BY 4.0 unless stated otherwise, streamed from YouTube.</p>`,
     '</main>',
   ].join('\n')
 
@@ -186,10 +182,7 @@ const collectionFallback = (c) =>
     `${SITE_NAME} · Collections`,
     c.name,
     `<p class="mt-3 text-ink-2">${c.count} ${c.count === 1 ? 'video' : 'videos'} · UP Open University</p>`,
-    `<ul class="mt-6 space-y-2">\n${c.videos.slice(0, LIST_MAX).map(videoItem).join('\n')}\n</ul>`,
-    c.count > LIST_MAX
-      ? `<p class="mt-3 text-sm text-ink-3">Showing ${LIST_MAX} of ${c.count}; the rest load with the app.</p>`
-      : '',
+    `<ul class="mt-6 space-y-2">\n${c.videos.map(videoItem).join('\n')}\n</ul>`,
     `<p class="mt-6">${link(canonicalUrl('/'), 'Browse all videos')}</p>`,
   )
 

@@ -249,9 +249,10 @@ describe('shipped catalog', () => {
       expect(v.category.trim(), v.id).not.toBe('')
       expect(Date.parse(v.publishedAt), v.id).not.toBeNaN()
       expect(new URL(v.sourceUrl).origin, v.id).toBe('https://oer.upou.edu.ph')
-      for (const src of [v.thumbnail, v.backdrop, ...v.frames]) {
+      for (const src of [v.thumbnail, v.backdrop, v.poster!, ...v.frames]) {
         const url = new URL(src)
         expect(url.protocol === 'https:' && imageHosts.includes(url.hostname), src).toBe(true)
+        expect(url.pathname, v.id).toMatch(/\.(jpe?g|png|webp|gif)$/i)
       }
     }
   })

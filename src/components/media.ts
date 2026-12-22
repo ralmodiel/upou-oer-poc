@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react'
 import { getCategoryByName, getLatest } from '../data/catalog'
 import { thumbnailSetOf } from '../data/expand'
 import { cropZoomOf, flaggedMaskOf } from '../data/frameFlags'
-import { slotImages, widthOf, type SlotImages } from '../data/images'
+import { candidateOf, originalOf, slotImages, type SlotImages } from '../data/images'
 import type { Video } from '../types'
 import { toneOf, type Tone } from './tones'
 
@@ -21,21 +21,7 @@ const TILE_TONE: Record<Tone, Tone> = {
 /** The band tone of a video's title tile and title-card reel: its collection's, never charcoal. */
 export const tileToneOf = (video: Video): Tone => TILE_TONE[toneOf(slugOfCategory(video.category))]
 
-export { widthOf }
 export type { SlotImages }
-
-export const hasHiRes = (video: Video) => widthOf(video.backdrop) >= 640
-
-/** The best image for a large slot. */
-export const largeImageOf = (video: Video) => (hasHiRes(video) ? video.backdrop : video.thumbnail)
-
-// A rotating still frame (`maxres1.jpg` …); the original is `…default.jpg` next to it.
-const FRAME = /\/(maxres|sd|mq)[123]\.jpg(\?|$)/
-
-// Candidate index as in frame-flags.json: YouTube's still frames are 1-3; anything else (the
-// original at any size, or the source site's og:image) is the original, 0.
-const candidateOf = (src: string) =>
-  Number(/\/(?:maxres|sd|hq|mq)([1-3])\.jpg(\?|$)/.exec(src)?.[1] ?? 0)
 
 /** False for a missing image or one the frame filter flagged (a face not smiling or angry). */
 const isClean = (video: Video, src: string | undefined): src is string =>
@@ -48,9 +34,8 @@ const isClean = (video: Video, src: string | undefined): src is string =>
  * null when every image is flagged (the slot shows its plain well).
  */
 export function heroImageOf(video: Video): string | null {
-  const original = video.backdrop.replace(FRAME, '/$1default.jpg$2')
-  const fallback = widthOf(original) >= 640 ? original : thumbnailSetOf(video)[0]
-  return [video.poster, fallback, ...video.frames].find((src) => isClean(video, src)) ?? null
+  const all = [video.poster, originalOf(video.backdrop), ...video.frames]
+  return all.find((src) => isClean(video, src)) ?? null
 }
 
 /**
@@ -68,7 +53,7 @@ export const zoomStyle = (zoom: number): CSSProperties | undefined =>
 export function imagesOf(video: Video, canonical = false): SlotImages | null {
   // The data falls back to the flagged original when nothing else is left: never show it.
   if (!canonical && !isClean(video, video.thumbnail)) return imagesOf(video, true)
-  const large = canonical ? heroImageOf(video) : largeImageOf(video)
+  const large = canonical ? heroImageOf(video) : video.backdrop
   if (!large) return null
   // The 320px member of the same candidate (any clean one, else the large image itself).
   const small = canonical

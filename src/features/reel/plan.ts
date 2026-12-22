@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react'
 import { cropZoomOf, keepBoxOf } from '../../data/frameFlags'
-import type { Box } from '../../data/images'
+import { candidateOf, type Box } from '../../data/images'
 import { yearOf } from '../../lib/format'
 import { pick, seededRandom } from '../../lib/seed'
 import { isGenericTag, tagKey, tidyTag } from '../../lib/tags'
@@ -353,7 +353,7 @@ export function buildReelPlan(video: Video): ReelPlan {
   // The original thumbnail standing in for all three stills is often a title card with its own
   // type: like a slide it shows whole. No template sets type on the picture, so slides take the
   // seeded template like everything else.
-  const card = single && !/\/(maxres|sd|mq)[1-3]\.jpg$/.test(frames[0])
+  const card = single && !candidateOf(frames[0])
   const slides = card || sources.some((s) => s.slide)
   const template = pick(rand, TEMPLATES)
   const accent = pick(rand, ACCENTS)

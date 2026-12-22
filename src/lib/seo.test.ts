@@ -181,6 +181,19 @@ describe('JSON-LD', () => {
     expect(videoSeo({ ...v, poster: undefined }).image).toBe(still('maxresdefault'))
   })
 
+  it('states the size of a YouTube preview picture, and none for a source-site one', () => {
+    const size = (image: string) =>
+      headTags(homeSeo(1, 1, image))
+        .filter((t) => /^og:image:(width|height)$/.test(t.attrs.property ?? ''))
+        .map((t) => t.attrs.content)
+    const still = (name: string) => `https://i.ytimg.com/vi/abcdefghijk/${name}.jpg`
+    expect(size(still('maxres1'))).toEqual(['1280', '720'])
+    expect(size(still('sddefault'))).toEqual(['640', '480'])
+    expect(size(still('hq2'))).toEqual(['480', '360'])
+    expect(size(still('mqdefault'))).toEqual(['320', '180'])
+    expect(size('https://oer.upou.edu.ph/wp-content/uploads/2026/06/still.jpg')).toEqual([])
+  })
+
   it('previews a collection with its newest clean video', () => {
     const preview = { ...video, id: 'clean', poster: 'https://i.ytimg.com/vi/abcdefghijk/mq1.jpg' }
     expect(collectionSeo({ ...category, preview }, [video]).image).toBe(preview.poster)

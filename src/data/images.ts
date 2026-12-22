@@ -18,6 +18,10 @@ export const maskOf = (value: unknown): number => flagsOf(value) & 0b1111
 export const candidateOf = (src: string): number =>
   Number(/\/(?:maxres|sd|hq|mq)([1-3])\.jpg(\?|$)/.exec(src)?.[1] ?? 0)
 
+/** The original thumbnail beside a still (maxres1.jpg → maxresdefault.jpg); other images stay. */
+export const originalOf = (src: string): string =>
+  src.replace(/\/(maxres|sd|hq|mq)[1-3]\.jpg(\?|$)/, '/$1default.jpg$2')
+
 /** Whether the frame filter passes this image of a video with these flags. */
 export const isCleanImage = (value: unknown, src: string): boolean =>
   !(maskOf(value) & (1 << candidateOf(src)))
@@ -87,8 +91,14 @@ const WIDTHS: [RegExp, number][] = [
   [/\/sd(default|[123])\.jpg(\?|$)/, 640],
   [/\/hq(default|[123])\.jpg(\?|$)/, 480],
 ]
-export const widthOf = (url: string) =>
+const widthOf = (url: string) =>
   SMALL.test(url) ? 320 : (WIDTHS.find(([re]) => re.test(url))?.[1] ?? 1280)
+
+/** Width and height of a YouTube image, by its name; undefined for a source-site image. */
+export function sizeOf(url: string): [number, number] | undefined {
+  const width = widthOf(url)
+  return youtubeIdOf(url) ? [width, width * (NARROW.test(url) ? 3 / 4 : 9 / 16)] : undefined
+}
 
 // The 640px "sd" version of a 1280px YouTube still (YouTube serves both sizes whenever the large
 // one exists; its 4:3 letterbox bars fall outside a 16:9 slot), for 2x screens and mid-size slots.
@@ -104,7 +114,7 @@ export interface SlotImages {
 }
 
 /**
- * Sources for a 16:9 slot showing `large`, whose 320px version is `small`; a srcSet from 640px.
+ * Sources for a 16:9 slot showing `large`, whose 320px version is `small`; a srcSet from 480px.
  * Whatever size the browser picks takes the large image's zoom (`zoomOf`, from frame-crops.json),
  * so sizes that need another one stay out: a 4:3 video's 640px stills lack the pillarbox of its
  * 320px ones, and an og:image the bars of YouTube's thumbnail.
@@ -119,7 +129,7 @@ export function slotImages(
   const fits = (src: string | null): src is string => !!src && zoomOf(src) === zoom
   const sd = sdOf(large)
   const srcSet =
-    width >= 640
+    width >= 480
       ? [fits(small) && `${small} 320w`, fits(sd) && `${sd} 640w`, `${large} ${width}w`]
           .filter(Boolean)
           .join(', ')
@@ -163,9 +173,9 @@ export function videoImages(
   const hiRes = r.m !== 0
   const source = sourceImage(r.b)
   // Without 1280px stills, the 640px "sd" ones (4:3 letterboxed; object-fit: cover crops the bars)
-  // still beat the 320px thumbnails when enlarged; `s: 0` marks videos that lack those too, and
-  // `q: 0` videos without any stills, where only the thumbnail exists.
-  const size = hiRes ? 'maxres' : r.s === 0 ? 'mq' : 'sd'
+  // still beat the 320px thumbnails when enlarged; `s: 0` marks videos that lack those too: the
+  // 480px "hq" ones, which YouTube always has. `q: 0`: no stills at all, only the thumbnail.
+  const size = hiRes ? 'maxres' : r.s === 0 ? 'hq' : 'sd'
   const frames = r.q === 0 ? [] : [1, 2, 3]
   const small = [image(r.y, 'mqdefault'), ...frames.map((n) => image(r.y, `mq${n}`))]
   const large = [

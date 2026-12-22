@@ -137,7 +137,7 @@ generates, at 320 px for cards and at 1280 px (`maxres`) for backdrops and reels
 shows one member of the set per video (seeded by the id), so grids look different on every visit
 while a video's thumbnail and backdrop always match. Three flags mark videos with fewer images:
 `m: 0` means no 1280 px stills exist (the 640 px `sd` ones are used), `s: 0` means the `sd`
-stills are missing too (only the 320 px `mq` images exist), and `q: 0` means YouTube has no stills
+stills are missing too (the 480 px `hq` ones are used), and `q: 0` means YouTube has no stills
 at all (only the thumbnail; the reel then plays on type or the thumbnail). `b` carries the source page's own
 backdrop when it beats the YouTube default.
 

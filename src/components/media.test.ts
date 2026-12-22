@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { setFrameCrops, setFrameFlags } from '../data/frameFlags'
 import type { Video } from '../types'
-import { cardSrcSet, heroImageOf, imagesOf, largeImageOf, thumbnailOf, zoomStyle } from './media'
+import { cardSrcSet, heroImageOf, imagesOf, thumbnailOf, zoomStyle } from './media'
 import { fixtureVideos } from './test-fixtures'
 
 const yt = (name: string) => `https://i.ytimg.com/vi/abcdefghijk/${name}.jpg`
@@ -80,7 +80,6 @@ describe('imagesOf', () => {
       srcSet: `${yt('mq3')} 320w, ${yt('sd3')} 640w, ${yt('maxres3')} 1280w`,
       zoom: 1,
     })
-    expect(largeImageOf(v)).toBe(yt('maxres3'))
   })
 
   it('returns the original pair when canonical', () => {

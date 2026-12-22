@@ -34,10 +34,10 @@ describe('expandRecord', () => {
     })
   })
 
-  it('uses the 320px stills when the 640px ones are missing (s: 0)', () => {
+  it('uses the 480px stills when the 640px ones are missing (s: 0)', () => {
     const v = expandRecord({ ...base, m: 0, s: 0 })
-    expect(v.poster).toBe(image('mqdefault'))
-    expect(v.frames).toEqual([image('mq1'), image('mq2'), image('mq3')])
+    expect(v.poster).toBe(image('hqdefault'))
+    expect(v.frames).toEqual([image('hq1'), image('hq2'), image('hq3')])
   })
 
   it('falls back to mq images, with an optional backdrop override', () => {

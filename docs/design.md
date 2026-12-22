@@ -232,7 +232,7 @@ colour rule stands (UPOU maroon, forest, paper and ink; never a black-and-red st
   allows.
 - **Image sets**: cards and backdrops rotate among the YouTube thumbnail and its three stills per
   page load (seeded by the id); `m: 0` and `s: 0` in the catalog mark videos without 1280 px or
-  640 px stills, which fall back to the next size down.
+  640 px stills, which fall back to the next size down (640, then 480 px).
 
 ## Brand color usage (round 3, user direction)
 

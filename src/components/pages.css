@@ -84,9 +84,6 @@ html dialog.tv-sheet::backdrop {
 }
 /* Privacy switches: under focus the knob glows like a focused card (neutral, plus the gold bloom
    in dark). */
-.tv-sheet [role='switch'] > span > span {
-  transition-property: translate, scale, background-color, box-shadow;
-}
 .tv-sheet [role='switch']:focus-visible > span > span {
   box-shadow:
     0 0 0 2px color-mix(in oklab, var(--color-focus) 40%, transparent),
@@ -94,6 +91,9 @@ html dialog.tv-sheet::backdrop {
     0 0 18px 4px var(--tv-glow);
 }
 @media (prefers-reduced-motion: no-preference) {
+  .tv-sheet [role='switch'] > span > span {
+    transition-property: translate, width, scale, background-color, box-shadow;
+  }
   .tv-sheet [role='switch']:focus-visible > span > span {
     scale: 1.15;
   }

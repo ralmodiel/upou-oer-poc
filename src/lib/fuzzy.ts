@@ -163,6 +163,17 @@ export function nearWords(vocabulary: Vocabulary, word: string, limit = NEAR_LIM
   return found.sort((a, b) => a.edits - b.edits || b.count - a.count).slice(0, limit)
 }
 
+/** Two catalog words typed as one, apart ("healthcare" → "health care"). */
+export function splitPairs(vocabulary: Vocabulary, word: string): string[] {
+  const has = (w: string) => vocabulary.byLength[w.length]?.words.includes(w)
+  const pairs: string[] = []
+  for (let i = MIN_WORD; i <= word.length - MIN_WORD; i++) {
+    const [a, b] = [word.slice(0, i), word.slice(i)]
+    if (has(a) && has(b)) pairs.push(`${a} ${b}`)
+  }
+  return pairs
+}
+
 /** How well a word run (see wordsOf) matches a term: EXACT, PREFIX, PART, NEAR or 0. */
 export function matchTier(field: string, term: Term): number {
   if (field.includes(term.word)) {

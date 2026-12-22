@@ -70,6 +70,31 @@ describe('searchCatalog', () => {
     expect(ids('K12')).toEqual(['k12'])
   })
 
+  it('reads two words typed as one as the words side by side', () => {
+    setCatalog([
+      video('both', { title: 'Universal Health Care Law' }),
+      video('apart', { title: 'Care for Your Health' }),
+    ])
+    const joined = searchCatalog('healthcare')
+    expect(joined.videos.map((v) => v.id)).toEqual(['both'])
+    expect(joined).toMatchObject({ exact: 0, correction: 'health care' })
+    expect(searchVideos('healthlaw')).toEqual([])
+  })
+
+  it('finds a -y word and its plural alike', () => {
+    setCatalog([video('one', { title: 'Data Policy' }), video('many', { title: 'Our Policies' })])
+    expect(searchVideos('policy').map((v) => v.id)).toEqual(['one', 'many'])
+    expect(searchVideos('policies').map((v) => v.id)).toEqual(['many', 'one'])
+  })
+
+  it('puts the video with that very title first', () => {
+    setCatalog([
+      video('longer', { title: 'Organic Agriculture Now', tags: ['Organic Agriculture'] }),
+      video('same', { title: 'Organic Agriculture', publishedAt: '2001-01-01' }),
+    ])
+    expect(searchVideos('organic agriculture')[0].id).toBe('same')
+  })
+
   it('takes a one-letter word only as a whole word', () => {
     setCatalog([
       video('r', { title: 'Data Analysis in R' }),

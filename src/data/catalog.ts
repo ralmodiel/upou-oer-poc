@@ -14,6 +14,7 @@ import {
   nearWords,
   normalize,
   splitNumbers,
+  splitPairs,
   vocabularyOf,
   wordsOf,
   type Term,
@@ -387,7 +388,8 @@ export function queryTerms(query: string): Term[] {
     )
     .filter(Boolean)
     .map((word): Term => {
-      const root = stem(word)
+      // "policy" finds "policies": matchTier adds the "es".
+      const root = /[^aeiou]y$/.test(word) ? `${word.slice(0, -1)}i` : stem(word)
       const extra = root !== word && root.length >= 4 ? { stem: root } : {}
       // A plural is as common as its root ("seeds" is no misspelling of "needs").
       const hits = maxEdits(word)
@@ -398,7 +400,12 @@ export function queryTerms(query: string): Term[] {
       const near = nearWords(vocabulary(), word).filter(
         (n) => n.count > hits && !(extra.stem && n.word.startsWith(extra.stem)),
       )
-      return { word, near: near.map((n) => n.word), ...extra }
+      // Found nowhere, nor near anything: perhaps two words typed as one, which stand side by side.
+      const pairs =
+        hits || near.length
+          ? []
+          : splitPairs(vocabulary(), word).filter((pair) => hitsOf(` ${pair} `))
+      return { word, near: [...near.map((n) => n.word), ...pairs], ...extra }
     })
   // Function words ("introduction to statistics") count when present but never exclude a video,
   // nor stand for a near spelling ("week" is no "weak"), unless the query has no other word but
@@ -424,6 +431,7 @@ export function searchCatalog(
   const wanted = category ? (getCategory(category)?.name ?? category) : undefined
   const terms = queryTerms(query)
   if (!terms.length) return { videos: [], exact: 0 }
+  const asked = wordsOf(query)
   const hits: { v: Video; score: number }[] = []
   let exact = 0
   // One or two letters ("R", the "C" of "C++", "AI", "IT") are inside nearly every field, so on
@@ -453,7 +461,8 @@ export function searchCatalog(
       if (Math.max(a, b, c) === NEAR) typed = false
     }
     if (!score) continue
-    hits.push({ v, score })
+    // The very title asked for comes first.
+    hits.push({ v, score: title === asked ? 1000 : score })
     if (typed) exact++
   }
   return {

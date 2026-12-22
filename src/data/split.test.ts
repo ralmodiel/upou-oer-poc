@@ -12,6 +12,11 @@ const h = await vi.hoisted(async () => {
 })
 vi.mock('virtual:catalog-home', () => ({ default: structuredClone(h.split.summary) }))
 vi.mock('virtual:catalog-files', () => ({ default: h.split.files.map((_, i) => `/f${i}.json`) }))
+// The background load starts on a timer, which a slow machine reached before the first check.
+vi.mock('../components/browse-hooks', async (load) => ({
+  ...(await load<typeof import('../components/browse-hooks')>()),
+  whenImagesSettled: () => undefined,
+}))
 vi.stubGlobal('fetch', async (url: string) => {
   h.asked.push(url)
   const file = h.split.files[Number(url.slice(2, -5))]

@@ -20,14 +20,7 @@ import {
   wordsOf,
   type Term,
 } from '../lib/fuzzy'
-import {
-  isNameToken,
-  isOrgTag,
-  registerNameTokens,
-  registerPersonKeys,
-  topicTags,
-  type LearnedNames,
-} from '../lib/tags'
+import { isNameToken, registerNameTokens, registerPersonKeys, type LearnedNames } from '../lib/tags'
 import { whenImagesSettled } from '../components/browse-hooks'
 import { readProfile } from '../lib/history'
 import type { CatalogRecord, Video } from '../types'
@@ -272,24 +265,6 @@ export function getLatest(limit = 12): Video[] {
   // Only the first twelve are the summary's; the pool (see split.ts) holds the newest sixteen.
   if (partial && limit > HOME_LATEST) return newestLoaded(limit)
   return cached(`latest:${limit}`, () => byDate().slice(0, limit))
-}
-
-/**
- * The description, or else a line of facts (most source pages have no description):
- * "Mar 1, 2026 · Research · Climate, Rainfall".
- */
-export function summaryOf(v: Video): string {
-  if (v.description) return v.description
-  const topics = topicTags(v.tags)
-    .filter((t) => !isOrgTag(t))
-    .slice(0, 2)
-  return [
-    formatDate(v.publishedAt),
-    v.category === GENERAL_CATEGORY ? '' : v.category,
-    topics.join(', '),
-  ]
-    .filter(Boolean)
-    .join(' · ')
 }
 
 export interface Fact {

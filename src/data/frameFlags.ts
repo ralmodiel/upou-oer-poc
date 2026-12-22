@@ -1,17 +1,5 @@
 import crops from './frame-crops.json'
-import {
-  beautyBitsOf,
-  duplicatePairsOf,
-  fallbackOf,
-  flagsOf,
-  keepOf,
-  maskOf,
-  rankingOf,
-  slideBitsOf,
-  youtubeIdOf,
-  zoomFrom,
-  type Box,
-} from './images'
+import { flagsOf, keepOf, maskOf, slideBitsOf, youtubeIdOf, zoomFrom, type Box } from './images'
 import { tableOf, type CatalogPack } from './pack'
 
 /**
@@ -47,20 +35,8 @@ export const frameFlagsOf = (youtubeId: string): number => flagsOf(table[youtube
 /** Bit mask of the flagged thumbnail candidates of a video. */
 export const flaggedMaskOf = (youtubeId: string): number => maskOf(table[youtubeId])
 
-/** The least bad candidate when all four are flagged (else 0). */
-export const fallbackIndexOf = (youtubeId: string): number => fallbackOf(table[youtubeId])
-
-/** Pairs of stills that show the same shot. */
-export const nearDuplicatesOf = (youtubeId: string) => duplicatePairsOf(table[youtubeId])
-
 /** Bit mask of the slide-like candidates. */
 export const slideMaskOf = (youtubeId: string): number => slideBitsOf(table[youtubeId])
-
-/** Bit mask of the beautiful candidates. */
-export const beautifulMaskOf = (youtubeId: string): number => beautyBitsOf(table[youtubeId])
-
-/** Candidates best first, or undefined when the video was not ranked. */
-export const rankOf = (youtubeId: string): number[] | undefined => rankingOf(table[youtubeId])
 
 /** What a move on the reel's one still must keep in view, in fractions of the frame. */
 export const keepBoxOf = (youtubeId: string): Box | undefined => keepOf(table[youtubeId])

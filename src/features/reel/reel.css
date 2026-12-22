@@ -46,7 +46,6 @@
   /* The band's paper: a frosted strip over the blurred picture, never a blank page. */
   --frost: color-mix(in srgb, var(--paper) 86%, transparent);
   --o: 600s;
-  --out: calc(var(--reel-ms) - var(--tout));
 
   position: absolute;
   inset: 0;

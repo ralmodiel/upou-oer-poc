@@ -7,9 +7,9 @@
 // and the newest overall. Files 1..n hold every other record, by a hash of its id, so a link to one
 // video knows which file to fetch (chunkOf) without an index.
 import type { CatalogRecord } from '../types'
-import { packCatalog, type CatalogPack } from './pack'
-import { isValidRecord } from './records'
-import { personKeysOf } from '../lib/tags'
+import { packCatalog, type CatalogPack } from './pack.ts'
+import { isValidRecord } from './records.ts'
+import { personKeysOf } from '../lib/tags.ts'
 
 /** What the home reads (BrowsePage, Featured, media.ts): keep in step with them. */
 export const HOME = {

@@ -4,17 +4,14 @@ import type { CatalogRecord } from '../types'
 import { expandRecord, setLoadSeed } from './expand'
 import crops from './frame-crops.json'
 import {
-  beautifulMaskOf,
   cropZoomOf,
-  fallbackIndexOf,
   flaggedMaskOf,
   keepBoxOf,
-  nearDuplicatesOf,
-  rankOf,
   setFrameCrops,
   setFrameFlags,
   slideMaskOf,
 } from './frameFlags'
+import { beautyBitsOf, duplicatePairsOf, fallbackOf, rankingOf } from './images'
 
 const rec: CatalogRecord = { id: 'a-b', y: 'abcdefghijk', t: 'T', c: 'C', p: '2026-01-01' }
 const name = (url: string) => url.split('/').pop()!
@@ -133,21 +130,21 @@ describe('frame flags', () => {
 
   it('decodes every field of a packed value', () => {
     const all = pack({ mask: 15, fallback: 2, pairs: 0b101, slides: 0b0100, rank: [2, 0, 3, 1] })
-    setFrameFlags({ abcdefghijk: all, partial: pack({ mask: 0b0111, fallback: 3 }) })
+    const partial = pack({ mask: 0b0111, fallback: 3 })
+    setFrameFlags({ abcdefghijk: all })
     expect(flaggedMaskOf('abcdefghijk')).toBe(15)
-    expect(fallbackIndexOf('abcdefghijk')).toBe(2)
-    expect(nearDuplicatesOf('abcdefghijk')).toEqual([
+    expect(fallbackOf(all)).toBe(2)
+    expect(duplicatePairsOf(all)).toEqual([
       [1, 2],
       [2, 3],
     ])
     expect(slideMaskOf('abcdefghijk')).toBe(0b0100)
-    expect(beautifulMaskOf('abcdefghijk')).toBe(0)
-    expect(rankOf('abcdefghijk')).toEqual([2, 0, 3, 1])
+    expect(beautyBitsOf(all)).toBe(0)
+    expect(rankingOf(all)).toEqual([2, 0, 3, 1])
     // The fallback means something only when all four are flagged; no ranking reads undefined.
-    expect(fallbackIndexOf('partial')).toBe(0)
-    expect(rankOf('partial')).toBeUndefined()
-    setFrameFlags({ abcdefghijk: pack({ rank: [1, 1, 2, 3] }) })
-    expect(rankOf('abcdefghijk')).toBeUndefined()
+    expect(fallbackOf(partial)).toBe(0)
+    expect(rankingOf(partial)).toBeUndefined()
+    expect(rankingOf(pack({ rank: [1, 1, 2, 3] }))).toBeUndefined()
   })
 
   it('shows the least bad candidate on cards when every candidate is flagged', () => {
@@ -215,7 +212,7 @@ describe('frame flags', () => {
     expect(keepBoxOf('abcdefghijk')).toEqual([3 / 16, 2 / 16, 13 / 16, 10 / 16])
     expect(flaggedMaskOf('abcdefghijk')).toBe(0b0010)
     expect(slideMaskOf('abcdefghijk')).toBe(0b0100)
-    expect(rankOf('abcdefghijk')).toEqual([2, 3, 0, 1])
+    expect(rankingOf(low + box * 2 ** 25)).toEqual([2, 3, 0, 1])
     expect(keepBoxOf('plain')).toBeUndefined()
     expect(keepBoxOf('unknown')).toBeUndefined()
   })

@@ -1211,7 +1211,7 @@ function sharedRuns(
     // Cut by a word only this title has, what follows the last joiner is part of a longer name
     // ("Learner Support in Online" Teaching): an item of its own.
     const flush = (cut = false) => {
-      const at = cut && !gap ? run.findLastIndex(isJoiner) : -1
+      const at = cut && !gap ? run.map(isJoiner).lastIndexOf(true) : -1
       if (at > 0) out.runs.push(run.slice(0, at).join(' '))
       if (run.length) out.runs.push(run.slice(at + 1).join(' '))
       run = []

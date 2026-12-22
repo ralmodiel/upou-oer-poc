@@ -74,8 +74,8 @@ export default function ShortcutsSheet() {
           ))}
         </dl>
         <p className="mt-4 text-xs leading-relaxed text-ink-3">
-          Inside the video, Space, K and the arrow keys belong to YouTube&apos;s player; click the
-          player first to use them.
+          Inside the video, Space, K and the arrow keys belong to YouTube’s player; click the player
+          first to use them.
         </p>
       </div>
     </dialog>

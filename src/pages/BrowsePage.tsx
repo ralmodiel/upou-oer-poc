@@ -316,7 +316,7 @@ export default function BrowsePage() {
                 title={`Because you watched “${shortTitle(recs.because.video.title)}”`}
                 description={
                   <>
-                    Titles close to the one you watched last. <ManageLink className={IN_TEXT} />
+                    Videos close to the one you watched last. <ManageLink className={IN_TEXT} />
                   </>
                 }
                 videos={becauseList}

@@ -375,7 +375,7 @@ export function videoSeo(video: Video, category?: Pick<Category, 'name' | 'slug'
 export function searchSeo(q = ''): SeoOptions {
   return {
     title: pageTitle(q ? `“${q}” · Search` : 'Search'),
-    description: 'Search every UPOU OER video by title, topic or tag.',
+    description: 'Search every UPOU OER video by title, topic or speaker.',
     noindex: true,
   }
 }

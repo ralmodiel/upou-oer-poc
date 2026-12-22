@@ -266,7 +266,7 @@ export default function PrivacyDialog() {
             disabled={!historyOn}
             onChange={set('becauseYouWatched')}
           >
-            {needsHistory ?? 'Titles close to the one you watched last.'}
+            {needsHistory ?? 'Videos close to the one you watched last.'}
           </Toggle>
         </div>
 
@@ -303,7 +303,7 @@ export default function PrivacyDialog() {
 
         <div className="mt-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
           <p className="text-xs leading-relaxed text-ink-3">
-            My List stays until you remove titles from it.
+            My List stays until you remove videos from it.
           </p>
           <Button size="sm" onClick={close} className="ml-auto">
             Done

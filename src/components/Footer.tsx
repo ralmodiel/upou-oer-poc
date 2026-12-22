@@ -19,9 +19,9 @@ const REPO_RAW = import.meta.env.VITE_REPO_URL as string | undefined
 const REPO_URL = /^https:\/\/\S+$/.test(REPO_RAW ?? '') ? REPO_RAW : undefined
 const LICENSES_URL = `${import.meta.env.BASE_URL}THIRD_PARTY_LICENSES.txt`
 
-// First paragraph of NOTICE.md, verbatim.
+// First paragraph of NOTICE.md, word for word.
 const DISCLAIMER =
-  "This project is a temporary, non-commercial proof of concept built to explore UPOU's open educational videos. It is not a product or service, it is not monetized, and it is expected to be taken down shortly after publication."
+  'This project is a temporary, non-commercial proof of concept built to explore UPOU’s open educational videos. It is not a product or service, it is not monetized, and it is expected to be taken down shortly after publication.'
 
 function External({
   href,

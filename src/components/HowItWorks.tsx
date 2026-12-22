@@ -17,12 +17,12 @@ const STEPS = [
     Icon: FilmIcon,
     tone: 'bg-maroon-soft text-maroon',
     title: 'Video opens with a 10-second preview',
-    text: 'Press Skip to jump straight into the video.',
+    text: 'Press Skip preview to jump straight into the video.',
   },
   {
     Icon: BookmarkIcon,
     tone: 'bg-band-gold text-charcoal',
-    title: 'Save titles to My List',
+    title: 'Save videos to My List',
     text: 'Use Save on any card; your list stays in this browser.',
   },
   {
@@ -31,7 +31,7 @@ const STEPS = [
     title: 'Browse by collection or search everything',
     text: (
       <>
-        Collections group videos by topic.{' '}
+        Collections group videos by subject.{' '}
         <span className="pointer-fine:hidden">Use Search to find anything.</span>
         <span className="hidden pointer-fine:inline">
           Press <kbd className={KBD}>/</kbd> anywhere to search.

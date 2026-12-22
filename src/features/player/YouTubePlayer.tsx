@@ -352,7 +352,7 @@ export default function YouTubePlayer({
     return (
       <p className="absolute inset-0 grid place-items-center bg-[#faf8f6] p-6 text-center text-[#373637]">
         <span>
-          This video can't be played here.{' '}
+          This video can’t be played here.{' '}
           <a
             href={watchUrl(video.youtubeId)}
             target="_blank"

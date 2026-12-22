@@ -221,7 +221,7 @@ export default function SearchPage() {
         description={
           q
             ? undefined
-            : 'Lectures, webinars and student work from UP Open University. Search by title, topic or tag, or start from a popular topic.'
+            : 'Lectures, webinars and student work from UP Open University. Search by title, topic or speaker, or start from a popular topic.'
         }
       />
       {/* Phones only: from md up the header field is always visible, so one field is enough. */}
@@ -314,7 +314,7 @@ export default function SearchPage() {
               {count > PAGE_SIZE && (
                 <div className="page-more mt-10 flex flex-col items-center gap-3">
                   <p role="status" className="page-count text-sm text-ink-3">
-                    Showing {visible.length} of {count}
+                    Showing {visible.length} of {count.toLocaleString('en')}
                   </p>
                   {visible.length < count && (
                     <Button variant="secondary" onClick={loadMore} data-spatial="wide">
@@ -384,7 +384,7 @@ function SearchField({ query }: { query: string }) {
         type="search"
         defaultValue={query}
         data-search-page=""
-        placeholder="Title, topic or tag"
+        placeholder="Title, topic or speaker"
         autoComplete="off"
         {...fieldSuggestions.fieldProps}
         onChange={(e) => fieldSuggestions.onType(e.target.value)}

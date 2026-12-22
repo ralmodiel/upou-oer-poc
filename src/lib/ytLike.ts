@@ -26,7 +26,7 @@ interface GoogleOAuth {
     client_id: string
     scope: string
     callback: (r: TokenResponse) => void
-    error_callback?: (e: unknown) => void
+    error_callback?: (e: { type?: string }) => void
   }): { requestAccessToken(): void }
   revoke(token: string, done?: () => void): void
 }
@@ -75,7 +75,10 @@ function loadGsi(): Promise<GoogleOAuth> {
   return script
 }
 
-/** A valid token, asking Google (popup, so call from a press) when none is held. */
+/**
+ * A valid token, asking Google (popup, so call from a press) when none is held. A sign-in that did
+ * not happen rejects with Google's own word for why: popup_closed, access_denied, popup_failed_to_open.
+ */
 async function accessToken(): Promise<string> {
   if (token && hasYtToken()) return token.value
   const oauth = await loadGsi()
@@ -85,14 +88,14 @@ async function accessToken(): Promise<string> {
         client_id: CLIENT_ID ?? '',
         scope: SCOPE,
         callback: (r) => {
-          if (!r.access_token || r.error) return reject(new Error('auth'))
+          if (!r.access_token || r.error) return reject(new Error(r.error))
           setToken({
             value: r.access_token,
             expires: Date.now() + Number(r.expires_in ?? 3600) * 1000,
           })
           resolve(r.access_token)
         },
-        error_callback: () => reject(new Error('auth')),
+        error_callback: (e) => reject(new Error(e.type)),
       })
       .requestAccessToken()
   })

@@ -1,7 +1,14 @@
 import { useEffect, useState } from 'react'
 import { ThumbUpIcon } from '../../components/icons'
 import Button from '../../components/ui/Button'
-import { getRating, hasYtToken, rate, ytLikeEnabled, type Rating } from '../../lib/ytLike'
+import {
+  getRating,
+  hasYtToken,
+  rate,
+  useYtConnected,
+  ytLikeEnabled,
+  type Rating,
+} from '../../lib/ytLike'
 import type { Video } from '../../types'
 import './watch.css'
 
@@ -15,16 +22,26 @@ export default function LikeButton({ video }: { video: Video }) {
   return ytLikeEnabled ? <Like key={video.youtubeId} id={video.youtubeId} /> : null
 }
 
+// What a failed press says. Closing or refusing Google's window is an answer, not a failure.
+const FAILURES: Record<string, string> = {
+  popup_closed: '',
+  access_denied: '',
+  popup_failed_to_open: 'The sign-in window was blocked. Press Like again.',
+}
+
 function Like({ id }: { id: string }) {
   const [rating, setRating] = useState<Rating | null>(null)
-  const [failed, setFailed] = useState(false)
+  const [failure, setFailure] = useState('')
   const [pending, setPending] = useState(false)
+  const connected = useYtConnected()
+  // Disconnected in the Privacy panel: what the account likes is no longer ours to show.
+  if (!connected && rating) setRating(null)
 
   useEffect(() => {
     if (!hasYtToken()) return
     let live = true
     getRating(id).then(
-      (r) => live && setRating(r),
+      (r) => live && setRating((now) => now ?? r), // a press since then knows better
       () => undefined, // the button still works; a press reports any failure
     )
     return () => {
@@ -34,7 +51,7 @@ function Like({ id }: { id: string }) {
 
   const press = async () => {
     setPending(true)
-    setFailed(false)
+    setFailure('')
     try {
       if (rating === 'like') {
         await rate(id, 'none')
@@ -45,8 +62,8 @@ function Like({ id }: { id: string }) {
         if (current !== 'like') await rate(id, 'like')
         setRating('like')
       }
-    } catch {
-      setFailed(true)
+    } catch (e) {
+      setFailure(FAILURES[(e as Error).message] ?? 'Couldn’t reach YouTube')
     } finally {
       setPending(false)
     }
@@ -54,7 +71,7 @@ function Like({ id }: { id: string }) {
 
   const liked = rating === 'like'
   return (
-    <span className="inline-flex flex-wrap items-center gap-2">
+    <>
       <Button
         variant="secondary"
         size="sm"
@@ -66,13 +83,14 @@ function Like({ id }: { id: string }) {
           if (!pending) void press()
         }}
         icon={<ThumbUpIcon />}
-        className="watch-save"
+        className="watch-save aria-disabled:cursor-wait aria-disabled:opacity-60"
       >
         {liked ? 'Liked' : 'Like'}
       </Button>
-      <span role="status" className="text-sm font-medium text-ink-2">
-        {failed && 'Couldn’t reach YouTube'}
+      {/* Last in the row: beside its button it pushed Share down a line on a phone. */}
+      <span role="status" className="order-last text-sm font-medium text-ink-2">
+        {failure}
       </span>
-    </span>
+    </>
   )
 }

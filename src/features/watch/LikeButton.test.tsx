@@ -7,7 +7,10 @@ const fetchMock = vi.fn()
 const revoke = vi.fn((_t: string, done?: () => void) => done?.())
 const requestAccessToken = vi.fn()
 const initTokenClient = vi.fn(
-  (cfg: { callback: (r: { access_token: string; expires_in: number }) => void }) => ({
+  (cfg: {
+    callback: (r: { access_token?: string; expires_in?: number; error?: string }) => void
+    error_callback: (e: { type: string }) => void
+  }) => ({
     requestAccessToken: () => {
       requestAccessToken()
       cfg.callback({ access_token: 'tok', expires_in: 3600 })
@@ -164,6 +167,41 @@ describe('Like on YouTube', () => {
     await press()
     expect(screen.getByRole('status')).toHaveTextContent('Couldn’t reach YouTube')
     expect(screen.getByRole('button', { name: 'Like on YouTube' })).toBeEnabled()
+  })
+
+  it.each([
+    ['popup_closed', ''],
+    ['access_denied', ''],
+    ['popup_failed_to_open', 'The sign-in window was blocked. Press Like again.'],
+  ])('a sign-in that ends in %s says "%s"', async (why, says) => {
+    const { LikeButton } = await load('cid')
+    initTokenClient.mockImplementationOnce((cfg) => ({
+      requestAccessToken: () =>
+        why === 'access_denied' ? cfg.callback({ error: why }) : cfg.error_callback({ type: why }),
+    }))
+    render(<LikeButton video={testVideo} />)
+    await press()
+    expect(screen.getByRole('status').textContent).toBe(says)
+    expect(screen.getByRole('button', { name: 'Like on YouTube' })).not.toHaveAttribute('aria-busy')
+  })
+
+  it('a rating asked for before the press does not take the like away again', async () => {
+    const { LikeButton, lib } = await load('cid')
+    await lib.getRating('abc')
+    let answer: (r: Response) => void = () => undefined
+    fetchMock.mockReturnValueOnce(new Promise<Response>((r) => (answer = r)))
+    render(<LikeButton video={testVideo} />)
+    await press()
+    await act(async () => answer(Response.json({ items: [{ rating: 'none' }] })))
+    expect(screen.getByRole('button', { name: /Liked on YouTube/ })).toBeInTheDocument()
+  })
+
+  it('no longer shows what the account likes once disconnected', async () => {
+    const { LikeButton, lib } = await load('cid')
+    render(<LikeButton video={testVideo} />)
+    await press()
+    await act(() => lib.disconnectYt())
+    expect(screen.getByRole('button', { name: 'Like on YouTube' })).toBeInTheDocument()
   })
 
   it('Disconnect revokes the token and forgets it', async () => {

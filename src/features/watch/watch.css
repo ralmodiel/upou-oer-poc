@@ -790,6 +790,14 @@ html[data-watch] {
   box-shadow: 0 6px 18px -8px color-mix(in srgb, var(--gold) 70%, transparent);
 }
 
+/* 320px phones: Saved, Liked and Share keep to one line. */
+@media (width < 21rem) {
+  .watch-save,
+  .watch-share {
+    padding-inline: 0.75rem;
+  }
+}
+
 /* Back: its arrow leads the way under the pointer or focus. */
 .watch-back svg {
   transition: translate 0.2s var(--ease-out-soft, ease);

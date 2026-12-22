@@ -22,8 +22,12 @@ API directly, with an OAuth token from Google Identity Services (GIS).
   captions"; `youtube` is "Manage your YouTube account"). There is no rate-only scope, and
   `youtube.readonly` is accepted by `getRating` but not by `rate`.
 - **Hidden in the lite profile** (TVs and Chromium older than 100): GIS needs a popup window and a
-  pointer, which TV browsers and remotes do not give. Elsewhere, any failure shows "Couldn't reach
-  YouTube".
+  pointer, which TV browsers and remotes do not give.
+- **When it does not work out:** closing or refusing Google's window says nothing (that was the
+  viewer's answer); a blocked window says to press Like again (by then the script has loaded, so the
+  window opens within the press); anything else shows "Couldn't reach YouTube". The message comes
+  last in the row, so no button moves.
+- **Disconnected means forgotten:** the button goes back to "Like", whatever the account likes.
 - **CSP note:** with a fake client ID, GIS's popup logged one "Applying inline style" violation
   against the strict `style-src`. The CSP is deliberately not loosened (`'unsafe-inline'`). Confirm
   with a real client ID that sign-in still completes; this was not testable without one.

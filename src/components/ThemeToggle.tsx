@@ -15,7 +15,7 @@ export default function ThemeToggle({ className = '' }: { className?: string }) 
       icon={<Icon />}
       onClick={() => setTheme(next)}
       data-spatial="aside"
-      className={className}
+      className={`theme-toggle ${className}`}
     />
   )
 }

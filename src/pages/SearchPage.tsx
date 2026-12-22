@@ -5,7 +5,7 @@ import VideoGrid from '../components/VideoGrid'
 import { GridHint, TEXT_LINK } from '../components/browse-ui'
 import { DetailsContext, pageTarget } from '../components/details'
 import { useRovingRow } from '../components/hooks'
-import { SearchIcon } from '../components/icons'
+import { ChevronDownIcon, SearchIcon } from '../components/icons'
 import { slugOfCategory } from '../components/media'
 import { MARK, toneOf } from '../components/tones'
 import Button from '../components/ui/Button'
@@ -22,6 +22,7 @@ import {
 import { useSearchHistory } from '../lib/history'
 import { searchSeo, useSeo } from '../lib/seo'
 import { focusSearch } from '../lib/shortcuts'
+import { focusAndReveal } from '../lib/spatial'
 import { searchPath } from '../lib/suggest'
 import { isGenericTag, isOrgTag, POPULAR_SERIES, POPULAR_TOPICS, tagKey } from '../lib/tags'
 import '../components/pages.css'
@@ -128,7 +129,8 @@ export default function SearchPage() {
   // After "Load more", focus the first new card so keyboard and screen-reader users land on it.
   useEffect(() => {
     if (focusAt.current < 0) return
-    grid.current?.querySelectorAll<HTMLElement>('[data-card-link]')[focusAt.current]?.focus()
+    const link = grid.current?.querySelectorAll<HTMLElement>('[data-card-link]')[focusAt.current]
+    if (link) focusAndReveal(link)
     focusAt.current = -1
   })
 
@@ -227,7 +229,7 @@ export default function SearchPage() {
 
       {q ? (
         <>
-          <p role="status" className="mt-5 text-sm text-ink-2">
+          <p role="status" className="mt-5 text-sm wrap-anywhere text-ink-2">
             {showingFix
               ? `No videos match “${q}”. Showing results for “${fix.text}”.`
               : count === 0
@@ -284,9 +286,12 @@ export default function SearchPage() {
                       aria-expanded={allFacets}
                       tabIndex={tabIndexOf(shownFacets.length + 1)}
                       onClick={() => setAllFacets(!allFacets)}
-                      className="inline-flex h-10 cursor-pointer items-center rounded-pill px-3.5 text-sm font-semibold whitespace-nowrap text-maroon transition-colors hover:bg-surface-2 hover:text-maroon-2"
+                      className="inline-flex h-10 cursor-pointer items-center gap-1 rounded-pill px-3.5 text-sm font-semibold whitespace-nowrap text-maroon transition-colors hover:bg-surface-2 hover:text-maroon-2"
                     >
                       {allFacets ? 'Fewer collections' : `All ${facets.length} collections`}
+                      <ChevronDownIcon
+                        className={`size-4 transition-transform motion-reduce:transition-none ${allFacets ? 'rotate-180' : ''}`}
+                      />
                     </button>
                   </li>
                 )}
@@ -295,7 +300,12 @@ export default function SearchPage() {
           )}
           {count > 0 ? (
             <>
-              <div ref={grid} onClickCapture={() => record(searched)} className="mt-8">
+              <div
+                ref={grid}
+                data-grown={paging?.key === pageKey ? '' : undefined}
+                onClickCapture={() => record(searched)}
+                className="mt-8"
+              >
                 <GridHint />
                 <DetailsContext value={target}>
                   <VideoGrid videos={visible} />
@@ -303,7 +313,7 @@ export default function SearchPage() {
               </div>
               {count > PAGE_SIZE && (
                 <div className="page-more mt-10 flex flex-col items-center gap-3">
-                  <p className="page-count text-sm text-ink-3">
+                  <p role="status" className="page-count text-sm text-ink-3">
                     Showing {visible.length} of {count}
                   </p>
                   {visible.length < count && (

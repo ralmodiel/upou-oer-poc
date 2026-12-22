@@ -1,7 +1,8 @@
 // ShortcutsSheet: native modal <dialog> listing the app's keys (keyboard or TV remote). Opens on
 // OPEN_SHORTCUTS_EVENT (the `?` key, or `openShortcuts()` from a link). Mount once in AppLayout.
-import { useId, useRef, type MouseEvent } from 'react'
+import { useId, useRef } from 'react'
 import { OPEN_SHORTCUTS_EVENT, useAppEvent } from '../lib/shortcuts'
+import { useBackdropClose } from './hooks'
 import { CloseIcon } from './icons'
 import IconButton from './ui/IconButton'
 import './pages.css'
@@ -32,17 +33,14 @@ export default function ShortcutsSheet() {
   })
 
   const close = () => dialog.current?.close()
-  // A click on the dialog element itself is a click on the backdrop.
-  const onClick = (e: MouseEvent<HTMLDialogElement>) => {
-    if (e.target === e.currentTarget) close()
-  }
+  const backdrop = useBackdropClose(close)
 
   return (
     <dialog
       ref={dialog}
       tabIndex={-1}
       aria-labelledby={titleId}
-      onClick={onClick}
+      {...backdrop}
       className="tv-sheet m-auto w-[min(28rem,calc(100%-2rem-2*var(--inset-x)))] shell-scroll rounded-card border border-glass-border bg-surface p-0 text-ink shadow-(--shadow-elev-3) outline-none backdrop:bg-overlay motion-safe:transition-[opacity,translate] motion-safe:duration-200 motion-safe:starting:open:translate-y-2 motion-safe:starting:open:opacity-0"
     >
       <div className="p-5 sm:p-6">

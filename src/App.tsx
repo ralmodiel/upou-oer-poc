@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { createBrowserRouter, Navigate, Outlet, replace, ScrollRestoration } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
+import Button from './components/ui/Button'
 import { catalogRoute } from './data/catalog'
 import { loadCite } from './data/cites'
 import AppLayout, { AppError, AppFallback } from './layouts/AppLayout'
@@ -40,13 +41,9 @@ function RootError() {
       <div>
         <h1 className="font-display text-title text-ink">Something went wrong</h1>
         <p className="mt-2 text-ink-2">Please reload the page to try again.</p>
-        <button
-          type="button"
-          onClick={() => window.location.reload()}
-          className="mt-6 rounded-pill bg-action px-5 py-2.5 font-semibold text-on-action transition hover:bg-action-2"
-        >
+        <Button onClick={() => window.location.reload()} className="mt-6">
           Reload
-        </button>
+        </Button>
       </div>
     </main>
   )

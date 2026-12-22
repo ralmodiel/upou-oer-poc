@@ -12,10 +12,12 @@ import Footer from '../components/Footer'
 import Header, { TabBar } from '../components/Header'
 import PrivacyDialog from '../components/PrivacyDialog'
 import ShortcutsSheet from '../components/ShortcutsSheet'
+import Button from '../components/ui/Button'
 import { usePainted } from '../components/browse-hooks'
 import { useReturnFocus } from '../components/hooks'
 import { useWarmRecommender } from '../components/recs'
 import { installFocusMarks } from '../lib/focusMarks'
+import { installTapMarks } from '../lib/tapMarks'
 import { useGlobalShortcuts } from '../lib/shortcuts'
 import { useSpatialNavigation } from '../lib/spatial'
 import '../components/browse.css'
@@ -146,14 +148,13 @@ export function AppError() {
                 ? 'Check your connection, then try again.'
                 : 'Please reload the page to try again.'}
             </p>
-            <button
-              type="button"
+            <Button
               disabled={loading}
               onClick={() => (catalog ? revalidator.revalidate() : window.location.reload())}
-              className="mt-6 rounded-pill bg-action px-5 py-2.5 font-semibold text-on-action transition hover:bg-action-2 disabled:opacity-60"
+              className="mt-6"
             >
               {catalog ? (loading ? 'Trying…' : 'Try again') : 'Reload'}
-            </button>
+            </Button>
           </div>
         )}
       </main>
@@ -168,6 +169,7 @@ export default function AppLayout() {
   useReturnFocus()
   useWarmRecommender()
   useEffect(installFocusMarks, [])
+  useEffect(installTapMarks, [])
   // Closed until asked for (a key or a link): never part of the first frame.
   const painted = usePainted()
 

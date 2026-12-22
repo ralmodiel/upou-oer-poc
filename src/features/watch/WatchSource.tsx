@@ -21,7 +21,7 @@ export default function WatchSource({ video }: { video: Video }) {
           <li key={label}>
             <a href={href} target="_blank" rel="noopener noreferrer" className={LINK}>
               {label}
-              <ExternalLinkIcon className="size-3.5 shrink-0 opacity-70 group-hover:opacity-100" />
+              <ExternalLinkIcon className="nudge-out size-3.5 shrink-0 opacity-70 group-hover:opacity-100" />
               <span className="sr-only"> (opens in a new tab)</span>
             </a>
           </li>

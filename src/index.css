@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import './micro.css';
 
 /* Self-hosted type: OFL latin subsets (licenses in public/THIRD_PARTY_LICENSES.txt). */
 @font-face {

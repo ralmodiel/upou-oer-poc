@@ -1,9 +1,12 @@
 import {
   useEffect,
+  useRef,
   useState,
   useSyncExternalStore,
   type FocusEvent,
   type KeyboardEvent,
+  type MouseEvent,
+  type PointerEvent,
 } from 'react'
 import { useLocation, useNavigationType } from 'react-router'
 
@@ -243,3 +246,19 @@ export function useRovingRow(count: number, initial = 0) {
 
 export const prefersReducedMotion = () =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+/**
+ * Handlers for a <dialog> that closes on a click on its backdrop (a click on the element itself).
+ * Only a press that began there counts: a drag out of the dialog, as when selecting text, does not.
+ */
+export function useBackdropClose(close: () => void) {
+  const pressed = useRef(false)
+  return {
+    onPointerDown: (e: PointerEvent<HTMLElement>) => {
+      pressed.current = e.target === e.currentTarget
+    },
+    onClick: (e: MouseEvent<HTMLElement>) => {
+      if (pressed.current && e.target === e.currentTarget) close()
+    },
+  }
+}

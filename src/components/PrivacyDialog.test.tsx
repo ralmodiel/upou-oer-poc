@@ -17,6 +17,18 @@ describe('PrivacyDialog', () => {
     expect(row).toHaveAttribute('aria-checked', 'false')
   })
 
+  it('closes on a press on the backdrop, not on a drag that ends there', () => {
+    render(<PrivacyDialog />)
+    act(() => openPrivacy())
+    const dialog = screen.getByRole('dialog')
+    fireEvent.pointerDown(screen.getByRole('heading', { level: 2 }))
+    fireEvent.click(dialog)
+    expect(dialog).toHaveAttribute('open')
+    fireEvent.pointerDown(dialog)
+    fireEvent.click(dialog)
+    expect(dialog).not.toHaveAttribute('open')
+  })
+
   it('shows history-based switches off and unavailable without watch history', () => {
     render(<PrivacyDialog />)
     act(() => openPrivacy())

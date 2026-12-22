@@ -994,3 +994,14 @@ Five agents in parallel on the production build: accessibility and remote, flows
 - **Header search at md:** the placeholder reads in full (no Clear-button padding while empty).
 
 Left as they are, for a decision: the 4K page at scale 1 keeps desktop sizes in a 1600px column (a TV at 1920 CSS px is unaffected); "More video resources below" still covers a title on short wide screens (accepted in round 9); Esc in an empty search field still goes Back (user requirement); focus is not moved on in-app navigation; the hero has no visible pause control; the deploy workflow still gives the build job Pages-write and OIDC permissions (a patch is in the PR; a workflow change needs the owner's push); `robots.txt` on a project site is ignored by crawlers.
+
+## Micro-interactions (user request: "beautify all the pages with UI micro interaction")
+
+Small answers to a press or a hover, in `src/micro.css`. Paint only (`scale`, `rotate`, `translate`, `opacity`, the check's stroke), 200–420 ms, no new dependency. All movement is off under reduced motion; every keyframe ends at the resting look, so the lite profile shows the right end state.
+
+- **Only after a press:** `lib/tapMarks.ts` puts `data-tapped` on the button or link that was pressed. An icon pops because the viewer pressed it, never because a page opened with the video already saved.
+- **Every page:** Save and Like pop; the theme icon turns in; the My List count bumps when a save changes it; the phone tab's icon dips under the finger and pops on arrival; a dialog's × turns under the pointer; carousel arrows lean the way they go.
+- **Watch page and quick look:** the check mark is drawn on Save, Share and Copy citation; external-link icons lean out.
+- **Collections, search, My List:** the sort pill slides over from the last choice (`--from`, CategoryPage); cards added by Load more fade in while the rest hold still; list-row chevrons nudge; the "All N collections" chevron turns; the empty-state icon settles in.
+- **Privacy:** a switch's knob stretches while pressed.
+- **Names match what is shown:** chips read "Research 3", My List "My List 4 saved", a saved card "Saved …", so voice control can say what it sees.

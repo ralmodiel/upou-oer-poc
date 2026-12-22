@@ -28,7 +28,13 @@ import VideoGrid from './VideoGrid'
 import { useFrozen } from './browse-hooks'
 import { FactsLine, LONG_TITLE, TEXT_LINK } from './browse-ui'
 import { AT_DETAILS, DetailsContext, detailsShortfall, wasOpenedInApp } from './details'
-import { LAND, prefersReducedMotion, useDocumentTitle, useMediaQuery } from './hooks'
+import {
+  LAND,
+  prefersReducedMotion,
+  useBackdropClose,
+  useDocumentTitle,
+  useMediaQuery,
+} from './hooks'
 import { ChevronDownIcon, CloseIcon, ExternalLinkIcon, PlayIcon } from './icons'
 import { stopPreview } from './preview'
 import { CardReasons, moreLikeThis, reasonsFor } from './recs'
@@ -72,7 +78,6 @@ function DetailDialog({ video }: { video: Video }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const closing = useRef(false)
   const exitTimer = useRef(0)
-  const pressedBackdrop = useRef(false)
   const titleId = useId()
   const navigate = useNavigate()
   const { search, hash, state } = useLocation()
@@ -270,6 +275,7 @@ function DetailDialog({ video }: { video: Video }) {
     el.dataset.closing = ''
     exitTimer.current = window.setTimeout(leave, EXIT_MS)
   }
+  const backdrop = useBackdropClose(close)
 
   const sourceUrl = /^https?:\/\//.test(video.sourceUrl) ? video.sourceUrl : undefined
   const long = video.title.length > LONG_TITLE
@@ -331,12 +337,7 @@ function DetailDialog({ video }: { video: Video }) {
         // Stale event from an earlier close while the dialog is open again: ignore it.
         if (!dialog.current?.open) close()
       }}
-      onPointerDown={(e) => {
-        pressedBackdrop.current = e.target === e.currentTarget
-      }}
-      onClick={(e) => {
-        if (pressedBackdrop.current && e.target === e.currentTarget) close()
-      }}
+      {...backdrop}
       // While the pill shows, focus and anchor scrolls stop short of it. On a short screen they also
       // stop short of the top, so the picture growing under focus (md) keeps its ring in view.
       className={`fixed inset-0 m-0 size-full max-h-none max-w-none overflow-y-auto overscroll-contain border-0 bg-transparent p-0 pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] text-ink outline-none backdrop:bg-overlay md:py-10 land:py-4 land:pb-[max(1rem,env(safe-area-inset-bottom))] land:scroll-pt-4 ${showPill ? 'scroll-pb-24' : 'scroll-pb-4'}`}
@@ -515,7 +516,7 @@ function ExternalLink({ href, children }: { href: string; children: ReactNode })
       className={`relative inline-flex min-h-10 items-center gap-1.5 ${TEXT_LINK}`}
     >
       {children}
-      <ExternalLinkIcon className="size-4" />
+      <ExternalLinkIcon className="nudge-out size-4" />
       <span className="sr-only">(opens in a new tab)</span>
     </a>
   )

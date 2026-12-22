@@ -44,6 +44,7 @@ const NAV_LINK =
 // in a file not fetched yet, so the count runs again once it completes.
 function useSavedCount() {
   const { ids } = useMyList()
+  const [first] = useState(ids)
   const [complete, setComplete] = useState(isCatalogComplete)
   useEffect(() => {
     if (complete) return
@@ -53,14 +54,25 @@ function useSavedCount() {
       live = false
     }
   }, [complete])
-  return ids.filter((id) => getVideo(id)).length
+  // bump: saved or removed since the page opened (not the catalog arriving).
+  return { saved: ids.filter((id) => getVideo(id)).length, bump: ids !== first }
 }
 
 // Decorative: the link carries the count in its name.
-function CountBadge({ count, className = '' }: { count: number; className?: string }) {
+function CountBadge({
+  count,
+  bump,
+  className = '',
+}: {
+  count: number
+  bump: boolean
+  className?: string
+}) {
   return (
     <span
+      key={count}
       aria-hidden="true"
+      data-bump={bump ? '' : undefined}
       className={`inline-grid h-5 min-w-5 place-items-center rounded-pill bg-action bg-(image:--gradient-action) px-1.5 text-xs leading-none font-bold text-on-action tabular-nums dark:bg-band-gold dark:bg-none dark:text-charcoal ${className}`}
     >
       {count}
@@ -68,7 +80,7 @@ function CountBadge({ count, className = '' }: { count: number; className?: stri
   )
 }
 
-const myListLabel = (saved: number) => (saved > 0 ? `My List, ${saved} saved` : undefined)
+const myListLabel = (saved: number) => (saved > 0 ? `My List ${saved} saved` : undefined)
 
 // <html data-header-focus> while focus is in the header (index.css, watch.css): set from focus
 // events, which come before the browser scrolls to the focused control. As html:has(header :focus)
@@ -80,7 +92,7 @@ const headerFocus = (e: FocusEvent<HTMLElement>) => {
 
 export default function Header() {
   const scrolled = useScrolledPast(8)
-  const saved = useSavedCount()
+  const { saved, bump } = useSavedCount()
 
   return (
     <header
@@ -103,8 +115,7 @@ export default function Header() {
               aria-label="UPOU OER, home"
               className="flex min-h-10 shrink-0 items-center gap-1 rounded-sm font-display text-[1.375rem] leading-none tracking-tight sm:text-2xl"
             >
-              <span className="text-ink">UPOU</span>
-              <span className="text-maroon">OER</span>
+              <span className="text-ink">UPOU</span> <span className="text-maroon">OER</span>
             </Link>
             <span
               role="note"
@@ -128,7 +139,12 @@ export default function Header() {
           </NavLink>
           <NavLink to="/my-list" aria-label={myListLabel(saved)} className={NAV_LINK}>
             My List
-            {saved > 0 && <CountBadge count={saved} className="ml-1.5" />}
+            {saved > 0 && (
+              <>
+                {' '}
+                <CountBadge count={saved} bump={bump} className="ml-1.5" />
+              </>
+            )}
           </NavLink>
         </nav>
         <SearchBox />
@@ -394,11 +410,11 @@ const TAB =
 // The icon's box (24px, as the icon alone); the disc is a ::before 4px wider all round, so nothing
 // moves. Warm grey on paper (white frost would vanish on the white bar), frost in dark.
 const TAB_ICON =
-  'relative isolate grid place-items-center before:absolute before:-inset-1 before:-z-10 before:rounded-full before:bg-surface-2 before:opacity-0 before:shadow-(--shadow-glass) before:transition-opacity group-aria-[current=page]/tab:before:opacity-100 dark:before:bg-frost-2'
+  'tab-icon relative isolate grid place-items-center before:absolute before:-inset-1 before:-z-10 before:rounded-full before:bg-surface-2 before:opacity-0 before:shadow-(--shadow-glass) before:transition-opacity group-aria-[current=page]/tab:before:opacity-100 dark:before:bg-frost-2'
 
 /** Phone navigation (< md): Browse · Collections · Search · My List, pinned to the bottom. */
 export function TabBar() {
-  const saved = useSavedCount()
+  const { saved, bump } = useSavedCount()
   return (
     <nav
       aria-label="Primary"
@@ -435,7 +451,9 @@ export function TabBar() {
           <NavLink to="/my-list" aria-label={myListLabel(saved)} className={TAB}>
             <span className={TAB_ICON}>
               <BookmarkIcon className="size-6" />
-              {saved > 0 && <CountBadge count={saved} className="absolute -top-1.5 -right-3" />}
+              {saved > 0 && (
+                <CountBadge count={saved} bump={bump} className="absolute -top-1.5 -right-3" />
+              )}
             </span>
             My List
           </NavLink>

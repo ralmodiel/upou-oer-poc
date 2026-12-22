@@ -1,0 +1,134 @@
+/*
+  Micro-interactions: small answers to a press, a hover or new content (docs/design.md,
+  "Micro-interactions"). Paint only (scale, rotate, translate, opacity, stroke), so nothing around
+  them moves. Every keyframe ends at the element's resting look, so the lite profile, which jumps
+  to the end, shows the right thing. [data-tapped] is set by lib/tapMarks.ts.
+*/
+@media (prefers-reduced-motion: no-preference) {
+  /* Saved, liked: the icon pops. */
+  [data-tapped][aria-pressed='true'] > svg:not(.icon-check),
+  [data-tapped][aria-current='page'] > .tab-icon > svg {
+    animation: micro-pop 320ms var(--ease-out-soft);
+  }
+  /* Saved, copied: the check mark is drawn. */
+  [data-tapped] > .icon-check path {
+    animation: micro-draw 260ms var(--ease-out-soft);
+  }
+  /* Theme: the sun or moon turns in. */
+  .theme-toggle[data-tapped] > svg {
+    animation: micro-turn 320ms var(--ease-out-soft);
+  }
+  /* My List count in the header and tab bar, when a save changes it. */
+  [data-bump] {
+    animation: micro-pop 320ms var(--ease-out-soft);
+  }
+  /* Sort: the dark pill slides over from the last choice (--from, CategoryPage). */
+  .sort-link[data-tapped][aria-current]::before {
+    animation: micro-slide 240ms var(--ease-out-soft);
+  }
+  /* The icon over an empty list or search settles in. */
+  .empty-icon > svg {
+    animation: micro-settle 420ms var(--ease-out-soft);
+  }
+
+  .icon-close,
+  .page-row > svg,
+  .nudge-out,
+  .row-button svg,
+  .more-below-pill svg,
+  .tab-icon > svg {
+    transition:
+      rotate 200ms var(--ease-out-soft),
+      scale 200ms var(--ease-out-soft),
+      translate 200ms var(--ease-out-soft);
+  }
+  a:active > .tab-icon > svg {
+    scale: 0.88;
+  }
+  .page-row:is(:focus-visible, :active) > svg {
+    translate: 3px 0;
+  }
+  a:focus-visible > .nudge-out {
+    translate: 1.5px -1.5px;
+  }
+  @media (hover: hover) {
+    button:hover > .icon-close {
+      rotate: 90deg;
+    }
+    .page-row:hover > svg {
+      translate: 3px 0;
+    }
+    a:hover > .nudge-out {
+      translate: 1.5px -1.5px;
+    }
+    .row-prev:hover svg {
+      translate: -2px 0;
+    }
+    .row-next:hover svg {
+      translate: 2px 0;
+    }
+    .more-below-pill:hover svg {
+      translate: 0 2px;
+    }
+  }
+}
+
+/* Cards added by Load more fade in; the ones already there do not. A fade is not movement, so it
+   stays under reduced motion. */
+[data-grown] li {
+  transition: opacity 250ms var(--ease-out-soft);
+}
+@starting-style {
+  [data-grown] li {
+    opacity: 0;
+  }
+}
+
+.sort-link {
+  position: relative;
+}
+.sort-link[aria-current]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--color-ink);
+}
+
+@keyframes micro-pop {
+  35% {
+    scale: 0.78;
+  }
+  70% {
+    scale: 1.18;
+  }
+}
+@keyframes micro-draw {
+  from {
+    stroke-dasharray: 20;
+    stroke-dashoffset: 20;
+  }
+  to {
+    stroke-dasharray: 20;
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes micro-turn {
+  from {
+    opacity: 0;
+    rotate: -90deg;
+    scale: 0.6;
+  }
+}
+@keyframes micro-slide {
+  from {
+    translate: var(--from, 0) 0;
+  }
+}
+@keyframes micro-settle {
+  from {
+    opacity: 0;
+    scale: 0.7;
+  }
+}

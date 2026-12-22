@@ -35,8 +35,8 @@ export const PlusIcon = (props: IconProps) => (
   </Icon>
 )
 
-export const CheckIcon = (props: IconProps) => (
-  <Icon {...props}>
+export const CheckIcon = ({ className = '', ...props }: IconProps) => (
+  <Icon {...props} className={`icon-check ${className}`.trim()}>
     <path d="m5 12.5 4.5 4.5L19 7.5" />
   </Icon>
 )
@@ -73,8 +73,8 @@ export const SearchIcon = (props: IconProps) => (
   </Icon>
 )
 
-export const CloseIcon = (props: IconProps) => (
-  <Icon {...props}>
+export const CloseIcon = ({ className = '', ...props }: IconProps) => (
+  <Icon {...props} className={`icon-close ${className}`.trim()}>
     <path d="M6 6l12 12M18 6 6 18" />
   </Icon>
 )

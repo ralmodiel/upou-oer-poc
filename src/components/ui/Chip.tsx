@@ -61,14 +61,11 @@ export default function Chip({
       {dot && (
         <span aria-hidden="true" data-dot="" className={`size-2 shrink-0 rounded-pill ${dot}`} />
       )}
-      <span className="truncate">{children}</span>
+      {/* The space makes the name "Research 3", not "Research3"; a flex row doesn't show it. */}
+      <span className="truncate">{children}</span>{' '}
       {count !== undefined && <span className="shrink-0 text-xs tabular-nums">{count}</span>}
     </>
   )
-  // "Research (3)" rather than "Research3". (No sr-only spans here: they are absolutely positioned
-  // and would stretch the page from inside a scroll row.)
-  const label =
-    count !== undefined && typeof children === 'string' ? `${children} (${count})` : undefined
   if (to !== undefined && active === undefined) {
     return (
       <NavLink
@@ -77,7 +74,6 @@ export default function Chip({
         onClick={onClick}
         title={title}
         tabIndex={tabIndex}
-        aria-label={label}
         data-chip=""
         className={({ isActive }) => chipClass(isActive, size, className)}
       >
@@ -93,7 +89,6 @@ export default function Chip({
         onClick={onClick}
         title={title}
         tabIndex={tabIndex}
-        aria-label={label}
         data-chip=""
         aria-current={on ? 'true' : undefined}
         className={chipClass(on, size, className)}
@@ -108,7 +103,6 @@ export default function Chip({
       onClick={onClick}
       title={title}
       tabIndex={tabIndex}
-      aria-label={label}
       data-chip=""
       aria-pressed={on}
       className={chipClass(on, size, className)}

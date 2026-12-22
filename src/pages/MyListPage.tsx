@@ -30,7 +30,7 @@ export default function MyListPage() {
     const item = button?.closest('li')
     if (item?.parentElement) {
       lost.current = Array.prototype.indexOf.call(item.parentElement.children, item)
-      const title = button?.getAttribute('aria-label')?.replace(/^Save /, '')
+      const title = button?.getAttribute('aria-label')?.replace(/^Saved? /, '')
       setRemoved(title ? `Removed “${title}” from My List` : 'Removed from My List')
     }
   }

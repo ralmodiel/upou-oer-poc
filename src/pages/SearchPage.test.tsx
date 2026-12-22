@@ -50,7 +50,7 @@ describe('SearchPage filter chips', () => {
     setCatalog(tenCollections)
     renderAt('/search?q=lecture&category=subject-10')
     const filters = screen.getByRole('navigation', { name: 'Filter by collection' })
-    expect(within(filters).getByRole('link', { name: 'Subject 10 (1)' })).toHaveAttribute(
+    expect(within(filters).getByRole('link', { name: 'Subject 10 1' })).toHaveAttribute(
       'aria-current',
       'true',
     )
@@ -75,7 +75,7 @@ describe('SearchPage', () => {
   it('shows matching titles for a query, keeping it in detail links', () => {
     renderAt('/search?q=climate')
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Results for “climate”')
-    expect(screen.getByRole('status')).toHaveTextContent('2 videos')
+    expect(screen.getAllByRole('status')[0]).toHaveTextContent('2 videos')
     expect(screen.getByRole('link', { name: 'Details: Climate Change Basics' })).toHaveAttribute(
       'href',
       '/search?q=climate&v=climate-basics',
@@ -86,25 +86,23 @@ describe('SearchPage', () => {
   it('filters by collection with chips that reflect ?category=', () => {
     renderAt('/search?q=science')
     const filters = screen.getByRole('navigation', { name: 'Filter by collection' })
-    expect(within(filters).getByRole('link', { name: /^All \(3\)$/ })).toHaveAttribute(
-      'aria-current',
-    )
-    expect(within(filters).getByRole('link', { name: /^Research \(2\)$/ })).toHaveAttribute(
+    expect(within(filters).getByRole('link', { name: /^All 3$/ })).toHaveAttribute('aria-current')
+    expect(within(filters).getByRole('link', { name: /^Research 2$/ })).toHaveAttribute(
       'href',
       '/search?q=science&category=research',
     )
-    expect(within(filters).getByRole('link', { name: /^Education \(1\)$/ })).not.toHaveAttribute(
+    expect(within(filters).getByRole('link', { name: /^Education 1$/ })).not.toHaveAttribute(
       'aria-current',
     )
   })
 
   it('shows only the chosen collection when ?category= is set', () => {
     renderAt('/search?q=science&category=education')
-    expect(screen.getByRole('status')).toHaveTextContent('1 video in Education')
+    expect(screen.getAllByRole('status')[0]).toHaveTextContent('1 video in Education')
     expect(screen.getByRole('link', { name: 'Play The Science of Learning' })).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Play Ocean Science 101' })).not.toBeInTheDocument()
     const filters = screen.getByRole('navigation', { name: 'Filter by collection' })
-    expect(within(filters).getByRole('link', { name: /^Education \(1\)$/ })).toHaveAttribute(
+    expect(within(filters).getByRole('link', { name: /^Education 1$/ })).toHaveAttribute(
       'aria-current',
     )
     expect(screen.getByRole('link', { name: 'Details: The Science of Learning' })).toHaveAttribute(
@@ -120,13 +118,13 @@ describe('SearchPage', () => {
       'href',
       '/search?q=Climate',
     )
-    expect(screen.getByRole('link', { name: /^Research \(3\)$/ })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /^Research 3$/ })).toHaveAttribute(
       'href',
       '/collections/research',
     )
     await userEvent.type(screen.getByRole('combobox', { name: 'Search videos' }), 'ocean{Enter}')
     expect(router.state.location.search).toBe('?q=ocean')
-    expect(screen.getByRole('status')).toHaveTextContent('1 video')
+    expect(screen.getAllByRole('status')[0]).toHaveTextContent('1 video')
   })
 
   it('records a query once it rests, and at once when a collection filter is chosen', async () => {
@@ -143,14 +141,14 @@ describe('SearchPage', () => {
   it('shows a friendly message with suggestions when nothing matches', () => {
     renderAt('/search?q=zzzz')
     expect(screen.getByRole('heading', { name: 'Nothing matched' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /^Education \(2\)$/ })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /^Education 2$/ })).toBeInTheDocument()
   })
 })
 
 describe('SearchPage spelling', () => {
   it('shows results for the fix under a note when nothing matches as typed', () => {
     renderAt('/search?q=climte')
-    expect(screen.getByRole('status')).toHaveTextContent(
+    expect(screen.getAllByRole('status')[0]).toHaveTextContent(
       'No videos match “climte”. Showing results for “climate”.',
     )
     expect(screen.getByRole('link', { name: 'Did you mean “climate”?' })).toHaveAttribute(
@@ -187,7 +185,7 @@ describe('SearchPage spelling', () => {
   ])('finds videos for “%s” and offers “%s”', (typed, fixed, topic) => {
     setCatalog(shipped)
     renderAt(`/search?q=${encodeURIComponent(typed)}`)
-    expect(screen.getByRole('status')).toHaveTextContent(
+    expect(screen.getAllByRole('status')[0]).toHaveTextContent(
       `No videos match “${typed}”. Showing results for “${fixed}”.`,
     )
     expect(screen.getByRole('link', { name: `Did you mean “${fixed}”?` })).toHaveAttribute(

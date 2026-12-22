@@ -1,13 +1,14 @@
 // PrivacyDialog: native modal <dialog> with the viewer's history and personalization switches.
 // Opens on OPEN_PRIVACY_EVENT (`openPrivacy()` from the Help menu, the footer or a row's link).
 // Everything it controls lives in this browser's localStorage. Mount once in AppLayout.
-import { useId, useRef, type MouseEvent, type ReactNode } from 'react'
+import { useId, useRef, type ReactNode } from 'react'
 import { useSearchHistory } from '../lib/history'
 import { OPEN_PRIVACY_EVENT, pickSources } from '../lib/privacy'
 import { useAppEvent } from '../lib/shortcuts'
 import { candidates } from '../lib/spatial'
 import { historyAllowed, usePrefs, useWatchHistory, type Prefs } from '../lib/storage'
 import { disconnectYt, useYtConnected, ytLikeEnabled } from '../lib/ytLike'
+import { useBackdropClose } from './hooks'
 import { CloseIcon } from './icons'
 import Button from './ui/Button'
 import IconButton from './ui/IconButton'
@@ -58,7 +59,7 @@ function Toggle({
           aria-hidden="true"
           className="relative h-6 w-11 rounded-pill border-2 border-ink-3 bg-surface transition-colors group-aria-checked:border-forest group-aria-checked:bg-forest motion-reduce:transition-none"
         >
-          <span className="absolute top-0.5 left-0.5 size-4 rounded-full bg-ink-3 transition-[translate,background-color] group-aria-checked:translate-x-5 group-aria-checked:bg-on-accent motion-reduce:transition-none" />
+          <span className="absolute top-0.5 left-0.5 size-4 rounded-full bg-ink-3 transition-[translate,background-color,width] group-aria-checked:translate-x-5 motion-safe:group-active:not-group-aria-disabled:w-5 motion-safe:group-active:group-aria-checked:translate-x-4 group-aria-checked:bg-on-accent motion-reduce:transition-none" />
         </span>
       </button>
     </div>
@@ -171,10 +172,7 @@ export default function PrivacyDialog() {
     returnFocus(opener.current)
     opener.current = null
   }
-  // A click on the dialog element itself is a click on the backdrop.
-  const onClick = (e: MouseEvent<HTMLDialogElement>) => {
-    if (e.target === e.currentTarget) close()
-  }
+  const backdrop = useBackdropClose(close)
   const set = (key: keyof Prefs) => (value: boolean) => setPrefs({ [key]: value })
   const seen = history.entries.length
   const watched = seen
@@ -195,7 +193,7 @@ export default function PrivacyDialog() {
       ref={dialog}
       tabIndex={-1}
       aria-labelledby={titleId}
-      onClick={onClick}
+      {...backdrop}
       onClose={onClose}
       className="tv-sheet m-auto max-h-[calc(100dvh-2rem)] w-[min(36rem,calc(100%-2rem-2*var(--inset-x)))] overflow-y-auto overscroll-contain shell-scroll rounded-card border border-glass-border bg-surface p-0 text-ink shadow-(--shadow-elev-3) outline-none backdrop:bg-overlay motion-safe:transition-[opacity,translate] motion-safe:duration-200 motion-safe:starting:open:translate-y-2 motion-safe:starting:open:opacity-0"
     >

@@ -13,7 +13,7 @@ const NAV_LINK =
 const TAB =
   'group/tab relative flex h-full min-w-0 flex-1 flex-col items-center justify-center gap-1 text-xs font-medium text-ink-3 transition-colors hover:text-ink focus-visible:-outline-offset-4 aria-[current=page]:font-semibold aria-[current=page]:text-maroon after:absolute after:inset-x-6 after:top-0 after:h-[3px] after:rounded-b-full after:bg-maroon after:opacity-0 after:shadow-[0_0_12px_2px_var(--color-glow-brand)] after:transition-opacity aria-[current=page]:after:opacity-100 dark:aria-[current=page]:text-band-gold dark:after:bg-band-gold'
 const TAB_ICON =
-  'relative isolate grid place-items-center before:absolute before:-inset-1 before:-z-10 before:rounded-full before:bg-surface-2 before:opacity-0 before:shadow-(--shadow-glass) before:transition-opacity group-aria-[current=page]/tab:before:opacity-100 dark:before:bg-frost-2'
+  'tab-icon relative isolate grid place-items-center before:absolute before:-inset-1 before:-z-10 before:rounded-full before:bg-surface-2 before:opacity-0 before:shadow-(--shadow-glass) before:transition-opacity group-aria-[current=page]/tab:before:opacity-100 dark:before:bg-frost-2'
 
 // icons.tsx
 const svg = (body, attrs = '') =>
@@ -50,7 +50,7 @@ export function chromeMarkup(base, section) {
     '<header class="shell-edge sticky top-0 z-40 border-b bg-glass backdrop-blur-lg backdrop-saturate-150 transition-[border-color,box-shadow] before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:h-1 before:brand-stripe border-line">',
     '<div class="flex min-h-(--header-h) flex-wrap items-center gap-x-2 px-(--gutter) md:flex-nowrap lg:gap-x-3">',
     '<div class="flex min-w-0 shrink grow basis-0 flex-col md:grow-0 md:basis-auto"><div class="flex min-w-0 items-center gap-2">',
-    `<a aria-label="UPOU OER, home" class="flex min-h-10 shrink-0 items-center gap-1 rounded-sm font-display text-[1.375rem] leading-none tracking-tight sm:text-2xl" href="${href('/')}" data-discover="true"><span class="text-ink">UPOU</span><span class="text-maroon">OER</span></a>`,
+    `<a aria-label="UPOU OER, home" class="flex min-h-10 shrink-0 items-center gap-1 rounded-sm font-display text-[1.375rem] leading-none tracking-tight sm:text-2xl" href="${href('/')}" data-discover="true"><span class="text-ink">UPOU</span> <span class="text-maroon">OER</span></a>`,
     '<span role="note" title="Proof of concept" aria-label="Proof of concept" class="min-w-0 truncate rounded-pill border border-glass-border bg-frost px-1 py-1 text-xs shadow-[inset_0_1px_0_var(--color-rim)] leading-none font-semibold tracking-wide text-ink-2 uppercase sm:px-1.5 sm:tracking-wider">Proof of concept</span>',
     '</div><p class="-mt-1.5 hidden text-xs leading-none tracking-wide text-ink-3 md:block">Open Educational Resources</p></div>',
     '<nav aria-label="Main" class="ml-3 hidden items-center gap-0.5 md:flex lg:ml-6">',
@@ -68,7 +68,7 @@ export function chromeMarkup(base, section) {
     '<ul id="shell-suggest" role="listbox" aria-label="Suggestions" hidden="" class="absolute top-full z-50 mt-1.5 max-h-[min(23rem,calc(100dvh-var(--header-h)-4.5rem))] overflow-y-auto overscroll-contain shell-scroll tv-suggest rounded-card border border-glass-border bg-surface p-1.5 text-sm shadow-(--shadow-elev-3) inset-x-0 md:left-auto md:w-[max(100%,26rem)]"></ul>',
     '</div></form>',
     '<div class="ml-auto flex shrink-0 items-center gap-x-2 md:ml-0 lg:gap-x-3">',
-    `<button type="button" aria-label="Switch theme" title="Switch theme" class="${iconButtonClass('ghost', 'sm', 'md:hidden lg:inline-flex')}" data-spatial="aside">`,
+    `<button type="button" aria-label="Switch theme" title="Switch theme" class="${iconButtonClass('ghost', 'sm', 'theme-toggle md:hidden lg:inline-flex')}" data-spatial="aside">`,
     svg(SUN, ' data-shell="light" class="dark:hidden"'),
     svg(MOON, ' data-shell="dark" class="hidden dark:block"'),
     '</button>',

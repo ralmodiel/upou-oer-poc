@@ -25,7 +25,7 @@ export default function MyListButton({
     <button
       type="button"
       aria-pressed={saved}
-      aria-label={`Save ${title}`}
+      aria-label={`${saved ? 'Saved' : 'Save'} ${title}`}
       onClick={toggle}
       tabIndex={tabIndex}
       className={className}

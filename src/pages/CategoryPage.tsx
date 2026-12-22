@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { MosaicBackdrop } from '../components/Backdrop'
 import { imagesOf } from '../components/media'
@@ -25,6 +25,11 @@ const SORTS: { value: CategorySort; label: string }[] = [
   { value: 'oldest', label: 'Oldest' },
   { value: 'title', label: 'A–Z' },
 ]
+// How far the pressed choice is from the one in force: its pill starts there (micro.css).
+const slideFrom = ({ currentTarget: link }: MouseEvent<HTMLElement>) => {
+  const now = link.parentElement?.querySelector<HTMLElement>('[aria-current]')
+  if (now) link.style.setProperty('--from', `${now.offsetLeft - link.offsetLeft}px`)
+}
 const isSort = (s: string | null): s is CategorySort => SORTS.some((o) => o.value === s)
 
 // How far each collection was expanded, so Back from the player shows the same page length.
@@ -126,7 +131,7 @@ export default function CategoryPage() {
           <div
             role="group"
             aria-label="Sort by"
-            className="inline-flex rounded-pill border border-glass-border bg-frost p-0.5 shadow-(--shadow-elev-1)"
+            className="isolate inline-flex rounded-pill border border-glass-border bg-frost p-0.5 shadow-(--shadow-elev-1)"
           >
             {SORTS.map((o) => (
               <Link
@@ -135,7 +140,8 @@ export default function CategoryPage() {
                 replace
                 preventScrollReset
                 aria-current={o.value === sort ? 'true' : undefined}
-                className="inline-flex h-10 items-center rounded-pill px-3.5 text-sm font-medium text-ink-2 transition-colors duration-200 hover:text-ink aria-[current]:bg-ink aria-[current]:text-paper"
+                className="sort-link inline-flex h-10 items-center rounded-pill px-3.5 text-sm font-medium text-ink-2 transition-colors duration-200 hover:text-ink aria-[current]:text-paper"
+                onClick={slideFrom}
               >
                 {o.label}
               </Link>
@@ -143,7 +149,7 @@ export default function CategoryPage() {
           </div>
         </div>
         <GridHint />
-        <div ref={grid} className="mt-6">
+        <div ref={grid} data-grown={state?.key === key ? '' : undefined} className="mt-6">
           <VideoGrid videos={visible} showCategory={false} />
         </div>
         <div className="page-more mt-10 flex flex-col items-center gap-3">

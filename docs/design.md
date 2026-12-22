@@ -287,15 +287,16 @@ the existing tokens:
 ## Round 3 addendum: reels and stills
 
 - **Frame filter (strict; when in doubt, flag):** a candidate still is flagged at build time
-  (`src/data/frame-flags.json`) when a face is not clearly smiling; mid-word (jaw dropped, or lips
-  parted without a clear smile) or mid-chew; with the mouth wide open, even in a laugh; stern,
+  (`src/data/frame-flags.json`) when a face is not clearly smiling (two readers, MediaPipe and an
+  expression net, must both see the smile; a raised chin with closed lips needs a broad one);
+  mid-word (jaw dropped, or lips parted without a clear smile) or mid-chew; with the mouth wide open, even in a laugh; stern,
   angry or sad (knit brows, a frown, a sneer, pressed or bitten lips, raised inner brows);
   mid-blink, half-shut or squinting; lopsided, forced or grimacing; turned (yaw > 18°), tipped
   down (> 7°) or up (> 10°) or tilted (> 15°); looking away, or down at notes, a laptop or a phone;
   hands raised above the shoulders or held at the face (MediaPipe Pose); near the frame's edge;
   blurred; or unreadable (a head the landmarker misses but YuNet finds;
   drawn faces excepted). Misses seen on contact sheets go to `scripts/faces/overrides.json` with a
-  reason. Flagged stills are never used in the thumbnail rotation, the reel or the canonical slots
+  reason, pleasant pictures refused by mistake too (`fine`). Flagged stills are never used in the thumbnail rotation, the reel or the canonical slots
   (hero, quick look, poster), where the first clean still stands in. When every candidate is
   flagged, the video's own picture (card, list row, poster) is its least bad one (never dark or
   blank); reels and previews never use a flagged frame, and a video without a clean still has no
@@ -552,7 +553,8 @@ a slide with an image; a title-tile slide stays one press away.
 When the frame filter flags every image of a video, cards, Up next rows, mosaics, the phone
 collections list and the player stage show its least bad image (the data's `poster`, never dark,
 blank or colour-cast) instead of a plain colour title tile; the tile is only a last resort when
-an image fails to load. Reels and previews still never use a flagged frame, and covers keep to
+an image fails to load. The designed title card (a thumbnail whose lettering repeats the video's
+title) comes first, before any still of an awkward face. Reels and previews still never use a flagged frame, and covers keep to
 clean images. Link previews follow the same rule: `og:image` is the video's `poster`, a
 collection's preview its newest video with a clean image.
 

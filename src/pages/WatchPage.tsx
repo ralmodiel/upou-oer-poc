@@ -267,7 +267,7 @@ function Watch({ video }: { video: Video }) {
                 onClick={goBack}
                 className="watch-back watch-back-float md:hidden"
               >
-                Back
+                <span className="max-[18rem]:sr-only">Back</span>
               </Button>
             )}
 

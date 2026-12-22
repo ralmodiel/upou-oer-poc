@@ -67,7 +67,9 @@
 .reel > * {
   --band: 30cqh;
   --pic: calc(100cqh - var(--band));
-  --ctl: clamp(0.75rem, min(1.15cqw, 2.3cqh), 1.1rem);
+  /* The text size asked for, as far as the stage has room: double text on a phone ran into the buttons. */
+  --rem: min(1rem, max(16px, 5cqh));
+  --ctl: clamp(0.75 * var(--rem), min(1.15cqw, 2.3cqh), 1.1rem);
   --copy-r: calc(5cqw + 18 * var(--ctl));
   /* Kinetic lines: the copy's width and most of the band's height. */
   --copy-w: calc(95cqw - var(--copy-r));
@@ -355,7 +357,7 @@
   max-width: 100%;
   margin-bottom: 2.4cqh;
   overflow: hidden;
-  font-size: clamp(0.5rem, min(1.6cqw, 4cqh), 1.25rem);
+  font-size: clamp(0.5 * var(--rem), min(1.6cqw, 4cqh), 1.25rem);
   font-weight: 600;
   letter-spacing: 0.2em;
   text-overflow: ellipsis;
@@ -369,7 +371,7 @@
   overflow: hidden;
   padding-bottom: 0.08em;
   font-family: var(--serif);
-  font-size: clamp(0.8rem, calc(min(8cqw, 15cqh) * var(--title-scale)), 7rem);
+  font-size: clamp(0.8 * var(--rem), calc(min(8cqw, 15cqh) * var(--title-scale)), 7rem);
   line-height: 1.06;
   letter-spacing: -0.01em;
   text-wrap: balance;
@@ -381,7 +383,7 @@
   max-width: 100%;
   margin-top: 2.6cqh;
   overflow: hidden;
-  font-size: clamp(0.5rem, min(1.7cqw, 4.2cqh), 1.3rem);
+  font-size: clamp(0.5 * var(--rem), min(1.7cqw, 4.2cqh), 1.3rem);
   font-weight: 500;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -488,7 +490,7 @@
 .reel-kicker {
   margin-bottom: 0.7em;
   overflow: hidden;
-  font-size: clamp(0.6rem, min(var(--kicker-size, 1.15cqw), 2.4cqh), 1.3rem);
+  font-size: clamp(0.6 * var(--rem), min(var(--kicker-size, 1.15cqw), 2.4cqh), 1.3rem);
   font-weight: 600;
   letter-spacing: 0.22em;
   text-overflow: ellipsis;
@@ -503,7 +505,7 @@
   overflow: hidden;
   padding-bottom: 0.08em;
   font-family: var(--serif);
-  font-size: clamp(0.8rem, calc(min(4.6cqw, 8.4cqh) * var(--title-scale)), 8rem);
+  font-size: clamp(0.8 * var(--rem), calc(min(4.6cqw, 8.4cqh) * var(--title-scale)), 8rem);
   font-weight: 400;
   line-height: 1.04;
   letter-spacing: -0.01em;
@@ -540,7 +542,7 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: max(0.4rem, 1.6cqh);
+  gap: max(0.4 * var(--rem), 1.6cqh);
   animation: reel-out 480ms var(--ease-in) var(--o) forwards;
 }
 
@@ -548,7 +550,7 @@
   display: -webkit-box;
   max-width: 48ch;
   overflow: hidden;
-  font-size: clamp(0.7rem, min(1.7cqw, 3.4cqh), 1.7rem);
+  font-size: clamp(0.7 * var(--rem), min(1.7cqw, 3.4cqh), 1.7rem);
   line-height: 1.4;
   text-wrap: balance;
   color: var(--ink-2);
@@ -565,7 +567,7 @@
   overflow: hidden;
   padding: 0;
   list-style: none;
-  font-size: clamp(0.6rem, min(1.05cqw, 2cqh), 1.1rem);
+  font-size: clamp(0.6 * var(--rem), min(1.05cqw, 2cqh), 1.1rem);
 }
 
 .reel-tags li {
@@ -635,7 +637,7 @@
 
 .reel[data-template='cinematic'] .reel-hook {
   font-family: var(--serif);
-  font-size: clamp(0.85rem, min(2.4cqw, 4.6cqh), 2.6rem);
+  font-size: clamp(0.85 * var(--rem), min(2.4cqw, 4.6cqh), 2.6rem);
   font-style: italic;
   line-height: 1.2;
   color: var(--ink);
@@ -659,7 +661,7 @@
   top: calc(var(--pic) + 2.6cqh);
   right: 3cqw;
   gap: 0.5em;
-  font-size: clamp(0.6rem, min(1.05cqw, 2cqh), 1.1rem);
+  font-size: clamp(0.6 * var(--rem), min(1.05cqw, 2cqh), 1.1rem);
   font-weight: 600;
   letter-spacing: 0.2em;
   color: var(--ink-2);
@@ -833,7 +835,7 @@
   display: grid;
   place-content: center;
   justify-items: center;
-  gap: max(0.25rem, 1cqh);
+  gap: max(0.25 * var(--rem), 1cqh);
   animation: reel-ident-out 480ms var(--ease-in) calc(var(--t1) - 320ms) forwards;
 }
 
@@ -841,7 +843,7 @@
   position: relative;
   padding: 0 0.12em;
   font-family: var(--serif);
-  font-size: clamp(1.1rem, min(6.4cqw, calc(var(--band) * 0.44)), 7rem);
+  font-size: clamp(1.1 * var(--rem), min(6.4cqw, calc(var(--band) * 0.44)), 7rem);
   line-height: 1.1;
   letter-spacing: -0.01em;
 }
@@ -874,7 +876,7 @@
 
 .reel-ident-sub {
   margin-right: -0.32em;
-  font-size: clamp(0.55rem, min(1cqw, 2.2cqh), 1.1rem);
+  font-size: clamp(0.55 * var(--rem), min(1cqw, 2.2cqh), 1.1rem);
   font-weight: 500;
   letter-spacing: 0.32em;
   text-transform: uppercase;
@@ -952,7 +954,7 @@
   flex-direction: column;
   justify-content: center;
   align-items: flex-start;
-  gap: max(0.25rem, 1cqh);
+  gap: max(0.25 * var(--rem), 1cqh);
   padding: 2.4cqh var(--copy-r) 2.4cqh 5cqw;
   /*
     Over the crisp poster rather than a blurred copy: nearly all paper, so its own text stays out
@@ -973,7 +975,7 @@
   display: flex;
   align-items: center;
   gap: 0.7em;
-  font-size: clamp(0.6rem, min(1.05cqw, 2cqh), 1.2rem);
+  font-size: clamp(0.6 * var(--rem), min(1.05cqw, 2cqh), 1.2rem);
   font-weight: 600;
   letter-spacing: 0.26em;
   text-transform: uppercase;
@@ -1003,7 +1005,7 @@
   overflow: hidden;
   padding-bottom: 0.06em;
   font-family: var(--serif);
-  font-size: clamp(0.9rem, calc(min(3.6cqw, 6.6cqh) * var(--title-scale)), 6rem);
+  font-size: clamp(0.9 * var(--rem), calc(min(3.6cqw, 6.6cqh) * var(--title-scale)), 6rem);
   font-weight: 400;
   line-height: 1.04;
   letter-spacing: -0.01em;
@@ -1015,7 +1017,7 @@
 
 .reel-end-meta,
 .reel-count {
-  font-size: clamp(0.62rem, min(1.2cqw, 2.3cqh), 1.3rem);
+  font-size: clamp(0.62 * var(--rem), min(1.2cqw, 2.3cqh), 1.3rem);
 }
 
 .reel-end-meta {
@@ -1098,7 +1100,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.5em;
-  min-height: 2.5rem;
+  min-height: calc(2.5 * var(--rem));
   padding: 0 1em;
   border: 1px solid rgb(255 255 255 / 0.75);
   border-radius: 999px;
@@ -1300,7 +1302,7 @@
 @container (max-width: 560px) {
   .reel > * {
     --band: 36cqh;
-    --ctl: 0.72rem;
+    --ctl: min(0.72rem, 4.6cqw);
   }
 
   .reel-tags,
@@ -1310,15 +1312,15 @@
 
   .reel-kicker {
     margin-bottom: 0.5em;
-    font-size: clamp(0.5rem, 2.2cqw, 0.8rem);
+    font-size: clamp(0.5 * var(--rem), 2.2cqw, 0.8rem);
   }
 
   .reel-title {
-    font-size: clamp(0.75rem, calc(min(7cqw, 11cqh) * var(--title-scale)), 1.6rem);
+    font-size: clamp(0.75 * var(--rem), calc(min(7cqw, 11cqh) * var(--title-scale)), 1.6rem);
   }
 
   .reel-end-title {
-    font-size: clamp(0.75rem, calc(min(5.6cqw, 9cqh) * var(--title-scale)), 1.4rem);
+    font-size: clamp(0.75 * var(--rem), calc(min(5.6cqw, 9cqh) * var(--title-scale)), 1.4rem);
   }
 
   .reel-controls {
@@ -1340,15 +1342,15 @@
     --band: 48cqh;
     --copy-r: 5cqw;
     /* Kinetic lines keep above the controls' row. */
-    --title-h: calc((var(--band) - 3cqh - 2.5rem) * 0.7);
+    --title-h: calc((var(--band) - 3cqh - 2.5 * var(--rem)) * 0.7);
   }
 
   .reel:not([data-variant='preview']) :is(.reel-copy, .reel-ident) {
-    bottom: calc(3cqh + 2.5rem);
+    bottom: calc(3cqh + 2.5 * var(--rem));
   }
 
   .reel:not([data-variant='preview']) .reel-end-copy {
-    padding-bottom: calc(3cqh + 2.5rem);
+    padding-bottom: calc(3cqh + 2.5 * var(--rem));
   }
 
   .reel-controls {
@@ -1356,8 +1358,9 @@
     translate: none;
   }
 
-  .reel-wordmark {
-    font-size: clamp(1rem, 9cqw, 2.2rem);
+  /* The line under the name clears the controls' row. */
+  .reel-ident-sub {
+    line-height: 1;
   }
 
   /* The end card keeps the title, on one line, and the countdown. */

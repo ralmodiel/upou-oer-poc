@@ -8,7 +8,7 @@ import { SeeAllTile, type SeeAll } from './browse-ui'
 const LAYOUTS = {
   // Page grids sit right under the page h1; home rows under a section h2; compact under the modal's h3.
   page: {
-    list: 'grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5',
+    list: 'grid grid-cols-2 gap-x-4 gap-y-6 max-[18rem]:grid-cols-1 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5',
     item: undefined,
     sizes:
       '(min-width: 108rem) 307px, (min-width: 96rem) calc(18.4vw - 13px), (min-width: 64rem) calc(23vw - 12px), (min-width: 48rem) calc(30.7vw - 11px), calc(46vw - 8px)',
@@ -23,7 +23,7 @@ const LAYOUTS = {
     heading: 'h3',
   },
   compact: {
-    list: 'grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3',
+    list: 'grid grid-cols-2 gap-x-3 gap-y-5 max-[18rem]:grid-cols-1 sm:grid-cols-3',
     item: undefined,
     sizes: '(min-width: 48rem) 280px, (min-width: 40rem) 30vw, 45vw',
     heading: 'h4',

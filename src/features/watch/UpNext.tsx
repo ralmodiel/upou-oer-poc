@@ -270,8 +270,12 @@ export default function UpNext({ video, list }: { video: Video; list: UpNextList
   return (
     <section className="watch-upnext">
       {/* The actions take the rest of the row: refresh beside the title, Autoplay at the end. */}
-      <SectionHeading title="Up next" id="up-next-heading" className="[&>:last-child]:flex-1">
-        <span className="flex flex-1 items-center gap-2 text-sm font-medium text-ink-2">
+      <SectionHeading
+        title="Up next"
+        id="up-next-heading"
+        className="[&>:last-child]:flex-1 max-[18rem]:[&>:last-child]:contents"
+      >
+        <span className="flex flex-1 items-center gap-2 text-sm font-medium text-ink-2 max-[18rem]:contents">
           {list.refresh && (
             <button
               type="button"
@@ -287,26 +291,28 @@ export default function UpNext({ video, list }: { video: Video; list: UpNextList
           <span role="status" className="sr-only">
             {refreshed ? `Up next refreshed${refreshed % 2 ? '' : '\u00a0'}` : ''}
           </span>
-          {/* Names the switch; hidden itself, so screen readers do not read it twice. */}
-          <span id={switchId} aria-hidden="true" className="ml-auto">
-            Autoplay
-          </span>
-          {/* The privacy panel's switch: an outlined track off, a forest track on. */}
-          <button
-            type="button"
-            role="switch"
-            aria-checked={autoplay}
-            aria-labelledby={switchId}
-            onClick={() => setAutoplay(!autoplay)}
-            className="group inline-flex h-10 w-14 shrink-0 cursor-pointer items-center justify-center rounded-pill"
-          >
-            <span
-              aria-hidden="true"
-              className="watch-switch-track relative h-6 w-11 rounded-pill border-2 border-ink-3 bg-surface transition-colors group-aria-checked:border-forest group-aria-checked:bg-forest motion-reduce:transition-none"
-            >
-              <span className="watch-switch-knob absolute top-0.5 left-0.5 size-4 rounded-full bg-ink-3 transition-[translate,background-color] group-aria-checked:translate-x-5 group-aria-checked:bg-on-accent motion-reduce:transition-none" />
+          <span className="ml-auto flex items-center gap-2 text-sm font-medium text-ink-2">
+            {/* Names the switch; hidden itself, so screen readers do not read it twice. */}
+            <span id={switchId} aria-hidden="true">
+              Autoplay
             </span>
-          </button>
+            {/* The privacy panel's switch: an outlined track off, a forest track on. */}
+            <button
+              type="button"
+              role="switch"
+              aria-checked={autoplay}
+              aria-labelledby={switchId}
+              onClick={() => setAutoplay(!autoplay)}
+              className="group inline-flex h-10 w-14 shrink-0 cursor-pointer items-center justify-center rounded-pill"
+            >
+              <span
+                aria-hidden="true"
+                className="watch-switch-track relative h-6 w-11 rounded-pill border-2 border-ink-3 bg-surface transition-colors group-aria-checked:border-forest group-aria-checked:bg-forest motion-reduce:transition-none"
+              >
+                <span className="watch-switch-knob absolute top-0.5 left-0.5 size-4 rounded-full bg-ink-3 transition-[translate,background-color] group-aria-checked:translate-x-5 group-aria-checked:bg-on-accent motion-reduce:transition-none" />
+              </span>
+            </button>
+          </span>
         </span>
       </SectionHeading>
       <div className="watch-upnext-frame mt-3 border-y border-line">
@@ -339,7 +345,7 @@ export default function UpNext({ video, list }: { video: Video; list: UpNextList
                             () => void navigate(`/watch/${v.id}`, { state: linkState }),
                           )
                   }
-                  className="watch-next group -mx-2 flex gap-3 rounded-card px-2 py-3 transition-colors hover:bg-surface-2 active:bg-surface-2"
+                  className="watch-next group -mx-2 flex gap-3 max-[14rem]:flex-col rounded-card px-2 py-3 transition-colors hover:bg-surface-2 active:bg-surface-2"
                 >
                   {/* Never a flagged frame: a video with no clean image gets its title tile. */}
                   <Thumbnail
@@ -348,7 +354,10 @@ export default function UpNext({ video, list }: { video: Video; list: UpNextList
                     loading="eager"
                     className="watch-next-thumb w-28 max-w-2/5 shrink-0 self-start rounded-lg ring-1 ring-black/5 sm:w-36"
                   />
-                  <span key={v.id} className="watch-next-text min-w-0 self-center">
+                  <span
+                    key={v.id}
+                    className="watch-next-text min-w-0 self-center max-[14rem]:self-start"
+                  >
                     {current ? (
                       <span className="flex items-center gap-1.5 text-xs/snug font-semibold text-forest">
                         {/* Three level bars (watch.css). */}

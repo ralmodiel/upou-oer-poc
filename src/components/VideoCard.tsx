@@ -55,7 +55,7 @@ function VideoCard({
   // line has a fixed height (one-line eyebrow, two-line title; in a grid with reasons a two-line
   // reason slot, bottom-aligned), so cards in a row line up.
   return (
-    <article {...hostProps} className="card-lift group/card relative flex flex-col">
+    <article {...hostProps} className="card-lift group/card relative flex h-full flex-col">
       {reasons ? (
         <p
           className="order-2 mt-3 flex min-h-[2lh] items-end text-xs font-semibold text-forest"
@@ -93,18 +93,16 @@ function VideoCard({
         {/* Hidden while a preview runs. */}
         {!previewing && <PlayBadge />}
       </Thumbnail>
-      <p className="order-4 mt-1 flex h-5 items-center gap-1.5 text-sm text-ink-3">
+      {/* New goes under the date where both do not fit (320px, or large text). */}
+      <p className="order-4 mt-1 flex min-h-5 flex-wrap items-center gap-x-1.5 gap-y-1 text-sm text-ink-3">
         <time dateTime={video.publishedAt}>{formatDate(video.publishedAt)}</time>
         {isNew(id) && (
-          <>
-            <span aria-hidden="true">·</span>
-            <Badge tone="gold" className="card-new">
-              New
-            </Badge>
-          </>
+          <Badge tone="gold" className="card-new -my-0.5">
+            New
+          </Badge>
         )}
       </p>
-      <div className={`order-5 mt-1 print:hidden ${ACTIONS}`}>
+      <div className={`order-5 mt-auto pt-1 max-[18rem]:mt-0 print:hidden ${ACTIONS}`}>
         <MyListButton id={id} title={title} className={ACTION} tabIndex={tabIndex} />
         <DetailsLink
           id={id}

@@ -186,7 +186,7 @@ export const CategoryListItem = memo(function CategoryListItem({
       <span
         aria-hidden="true"
         data-pending={images && near ? '' : undefined}
-        className="page-row-cover relative aspect-video w-[min(5rem,22vw)] shrink-0 overflow-hidden rounded-md bg-surface-2"
+        className="page-row-cover relative aspect-video w-[min(5rem,22vw)] shrink-0 overflow-hidden rounded-md bg-surface-2 max-[18rem]:hidden"
       >
         {images && near && (
           <img
@@ -204,7 +204,7 @@ export const CategoryListItem = memo(function CategoryListItem({
         <span className="block leading-snug font-semibold text-ink">{name}</span>
         <span className="block truncate text-sm text-ink-3">{countOf(category)}</span>
       </span>
-      <ChevronRightIcon className="size-5 shrink-0 text-ink-3" />
+      <ChevronRightIcon className="size-5 shrink-0 text-ink-3 max-[18rem]:hidden" />
     </Link>
   )
 })

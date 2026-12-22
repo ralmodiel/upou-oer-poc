@@ -1032,6 +1032,12 @@ Small answers to a press or a hover, in `src/micro.css`. Paint only (`scale`, `r
 - **Chip rows** (`CHIP_ROW`): the scrolling row has room at its foot for the selected chip's shadow.
 - **Arrows as keys** (the shortcuts sheet) use the system font: Instrument Sans has ↑ and ↓ but not ← and →.
 - **Very large text or zoom:** below 16rem of height the header, Back and the picture scroll away with the page, as fixed they left no room to read; the tab labels shrink with the width (`min(0.75rem, 4.4vw)`) and below 14rem the theme button is in Help only.
+- **Large text (130 to 200%) and zoom on phones**, below 18rem of width (`rem` in a media query is the text size the
+  viewer chose, so 360px at 130% is 17rem): one card to a row and to a page, titles up to eight lines, words wider than
+  the screen break, and the "Proof of concept" chip and the floating pill go. Below 14rem an Up next picture sits above
+  its text. Back and the picture stop being pinned below 28rem of height on an upright or square window, where they left
+  a strip to read in. The preview's type follows its stage, not the text size (`--rem` in `reel.css`), since the page
+  below says the same in full; only its button labels grow, as far as the row has room.
 - **`land`** (a phone on its side) also asks for `min-width: 30rem`: zoomed to 400%, a laptop window is short and wide too, but too narrow for two columns.
 
 ## Printing and sharing (user request: "500 rounds of improvement")

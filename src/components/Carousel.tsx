@@ -76,7 +76,7 @@ export function CarouselDots({ carousel }: { carousel: CarouselState }) {
   const { page, pages } = carousel
   if (pages < 2) return null
   return (
-    <span aria-hidden="true" className="hidden items-center gap-1 pointer-fine:flex">
+    <span aria-hidden="true" className="hidden items-center gap-1 pointer-fine:min-[18rem]:flex">
       {Array.from({ length: pages }, (_, i) => (
         <span
           key={i}

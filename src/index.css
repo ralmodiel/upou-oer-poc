@@ -677,6 +677,18 @@ nav[aria-label='Primary'] a {
     display: none;
   }
 }
+/* Double text on a phone: a word wider than the screen breaks (the page scrolled sideways), and a
+   card's title and labels, cut to a line or two at normal size, take the lines they need. */
+@media (width < 18rem) {
+  body {
+    overflow-wrap: break-word;
+    hyphens: auto;
+  }
+  :is(main, dialog) :is(.truncate, .line-clamp-2):not(nav *, [data-chip] *) {
+    white-space: normal;
+    -webkit-line-clamp: 8;
+  }
+}
 /* A window this short (400% zoom): the header scrolls away with the page, or pinned bars would
    cover most of it (watch.css does the same for Back and the picture). */
 @media (height < 16rem) {

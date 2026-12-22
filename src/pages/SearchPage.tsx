@@ -366,7 +366,11 @@ function SearchField({ query }: { query: string }) {
   }
 
   return (
-    <form role="search" onSubmit={submit} className="relative mt-5 flex max-w-2xl gap-2 md:hidden">
+    <form
+      role="search"
+      onSubmit={submit}
+      className="relative mt-5 flex max-w-2xl gap-2 max-[18rem]:flex-wrap md:hidden"
+    >
       <label htmlFor="search-page-q" className="sr-only">
         Search videos
       </label>
@@ -385,7 +389,7 @@ function SearchField({ query }: { query: string }) {
         onFocus={fieldSuggestions.onFocus}
         onKeyDown={fieldSuggestions.onKeyDown}
         onBlur={fieldSuggestions.onBlur}
-        className="h-11 min-w-0 flex-1 rounded-pill border border-line bg-surface px-5 text-base text-ink placeholder:text-ink-3 focus:border-focus"
+        className="h-11 min-w-0 flex-1 max-[18rem]:basis-full rounded-pill border border-line bg-surface px-5 text-base text-ink placeholder:text-ink-3 focus:border-focus"
       />
       <Button type="submit" icon={<SearchIcon />}>
         Search

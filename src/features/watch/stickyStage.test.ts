@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest'
 // jsdom applies no stylesheets, so these read watch.css itself. Tests run from the repo root.
 type Fs = { readFileSync(path: string, encoding: 'utf8'): string }
 const node = (globalThis as unknown as { process: { getBuiltinModule(id: 'node:fs'): Fs } }).process
-const css = node.getBuiltinModule('node:fs').readFileSync('src/features/watch/watch.css', 'utf8')
+const read = (path: string) => node.getBuiltinModule('node:fs').readFileSync(path, 'utf8')
+const css = read('src/features/watch/watch.css')
 
 // The block that makes the Back row and the stage sticky: from its @media to the next top-level rule.
 const start = css.indexOf('@media (width < 64rem) {\n  html[data-watch] {\n    /* The stage')
@@ -61,6 +62,18 @@ describe('phone fixes read from watch.css', () => {
     expect(css).toMatch(
       /@media \(width < 48rem\) \{\s*html\[data-watch\] \{\s*--stage-cap: calc\(\s*\(var\(--screen-h\) - 8rem - var\(--tabbar-h\) - env\(safe-area-inset-bottom, 0px\)\) \* 16 \/ 9\s*\);/,
     )
+  })
+
+  it('lets Back and the picture scroll away where, pinned, they left a strip to read in', () => {
+    expect(css).toMatch(
+      /@media \(height < 16rem\), \(height < 28rem\) and \(max-aspect-ratio: 4 \/ 3\) \{[^@]*\.watch-stage-wrap \{\s*position: relative;/,
+    )
+  })
+
+  it("sizes the preview's type by its stage, so double text never runs into its buttons", () => {
+    const reel = read('src/features/reel/reel.css')
+    expect(reel).toContain('--rem: min(1rem, max(16px, 5cqh));')
+    expect(reel).not.toMatch(/clamp\(\s*[\d.]+rem/)
   })
 
   it('draws the stage buttons out by the stage scale, which animates with the stage', () => {

@@ -137,6 +137,12 @@ html[data-quick-look] {
     --row-width: calc(100vw - 2 * var(--gutter));
   }
 }
+/* Double text or zoom on a phone: one to a page, as two left no room for a word. */
+@media (width < 18rem) {
+  .row {
+    --row-cols: 1;
+  }
+}
 @media (width >= 48rem) {
   .row {
     --row-cols: 3;
@@ -154,7 +160,7 @@ html[data-quick-look] {
 }
 /* Recently viewed keeps its smaller cards. */
 .row.row-compact {
-  --row-card: 12rem;
+  --row-card: min(12rem, var(--row-width) - var(--row-peek));
 }
 @media (width >= 40rem) {
   .row.row-compact {

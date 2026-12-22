@@ -121,7 +121,7 @@ export default function Header() {
               role="note"
               title="Proof of concept"
               aria-label="Proof of concept"
-              className="min-w-0 truncate rounded-pill border border-glass-border bg-frost px-1 py-1 text-xs shadow-[inset_0_1px_0_var(--color-rim)] leading-none font-semibold tracking-wide text-ink-2 uppercase sm:px-1.5 sm:tracking-wider"
+              className="min-w-0 truncate rounded-pill border border-glass-border bg-frost px-1 py-1 text-xs shadow-[inset_0_1px_0_var(--color-rim)] leading-none font-semibold tracking-wide text-ink-2 uppercase sm:px-1.5 sm:tracking-wider max-[18rem]:hidden"
             >
               Proof of concept
             </span>
@@ -458,7 +458,7 @@ export function TabBar() {
               <CountBadge
                 count={saved}
                 bump={bump}
-                className="absolute top-0.5 right-[calc(50%-1.5rem)]"
+                className="absolute top-0.5 right-[max(0.125rem,calc(50%-1.5rem))]"
               />
             )}
           </NavLink>

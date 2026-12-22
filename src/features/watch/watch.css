@@ -1754,16 +1754,29 @@ html[data-watch-swap]::view-transition-new(watch-stage) {
   }
 }
 
-/* A window this short (400% zoom): the picture takes the width, not what little height is left, and
-   it and Back scroll away with the page (index.css does the same for the header). */
-@media (height < 16rem) {
+/* So short that what is pinned leaves only a strip to read in (400% zoom, double text on a phone,
+   half a split screen): Back and the picture scroll away with the page. */
+@media (height < 16rem), (height < 28rem) and (max-aspect-ratio: 4 / 3) {
   html[data-watch] {
-    --stage-cap: 100vw;
+    --stuck-h: var(--rest-h);
+  }
+  html[data-watch]:not([data-header-focus]) {
+    scroll-padding-top: calc(var(--header-h) + 1rem);
   }
   html[data-watch] .watch-back-row,
   html[data-watch] .watch-stage-wrap {
     position: relative;
     top: auto;
+  }
+}
+/* At 400% zoom the picture takes the width, not what little height is left, and index.css lets the
+   header scroll away too. */
+@media (height < 16rem) {
+  html[data-watch] {
+    --stage-cap: 100vw;
+  }
+  html[data-watch]:not([data-header-focus]) {
+    scroll-padding-top: 1rem;
   }
   .watch-back-float {
     top: 0.5rem;

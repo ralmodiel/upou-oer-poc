@@ -95,7 +95,8 @@ describe('Collection rows', () => {
   it('count the whole row in their page dots before the rest renders', async () => {
     renderAt(<Section row={getRows(16)[0]} />)
     const region = screen.getByRole('region', { name: 'Research' })
-    const dots = () => region.querySelectorAll('span[aria-hidden="true"].pointer-fine\\:flex > *')
+    const dots = () =>
+      region.querySelectorAll('span[aria-hidden="true"][class*="pointer-fine"] > *')
     // Six of the seventeen items are rendered, four to a page: still five pages, as once used.
     await layOut(region).scrollTo(0)
     expect(within(region).getAllByRole('listitem')).toHaveLength(6)

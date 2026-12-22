@@ -364,10 +364,11 @@ function Hero({ video, priority }: { video: Video; priority: boolean }) {
               {video.description}
             </p>
             {/* One row at every width (Play from start, Details and Save as icons on phones): ↓ from
-              Play leaves the hero instead of stopping on a wrapped Save. Play from start shows
+              Play leaves the hero instead of stopping on a wrapped Save. It wraps only when a reader
+              doubles the text size on a phone, where it ran off the screen. Play from start shows
               while Play would resume a saved place. Details opens the quick look on the video's
               details (title, facts and citation). */}
-            <div className="mt-5 flex items-center gap-3 @container">
+            <div className="mt-5 flex flex-wrap items-center gap-3 @container">
               <PlayLink video={video} data-spatial="entry" className={buttonClass('primary')}>
                 <PlayIcon />
                 Play
@@ -478,7 +479,7 @@ function MoreBelow() {
     <div
       data-more-below=""
       data-hidden={hidden ? '' : undefined}
-      className="more-below pointer-events-none fixed inset-x-0 bottom-0 z-30 flex justify-center pt-16 pb-[calc(4.75rem+env(safe-area-inset-bottom))] transition-opacity duration-300 data-hidden:invisible data-hidden:opacity-0 md:pb-6 land:pb-[calc(var(--tabbar-h)+0.5rem+env(safe-area-inset-bottom))]"
+      className="more-below pointer-events-none fixed inset-x-0 bottom-0 z-30 flex justify-center max-[18rem]:hidden pt-16 pb-[calc(4.75rem+env(safe-area-inset-bottom))] transition-opacity duration-300 data-hidden:invisible data-hidden:opacity-0 md:pb-6 land:pb-[calc(var(--tabbar-h)+0.5rem+env(safe-area-inset-bottom))]"
     >
       <button
         ref={pill}

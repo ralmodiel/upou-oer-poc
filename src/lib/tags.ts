@@ -62,6 +62,20 @@ const GENERIC = new Set([
   'experience',
   'interview',
   'interviews',
+  'nonoer',
+  'avp',
+  'made',
+  'january',
+  'february',
+  'march',
+  'april',
+  'june',
+  'july',
+  'august',
+  'september',
+  'october',
+  'november',
+  'december',
 ])
 
 // People are tagged with a title ("Dr. Myra Oruga", "aProf. Benjamin Gonzales", "Mayor Noel Rosal").

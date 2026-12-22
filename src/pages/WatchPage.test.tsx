@@ -695,6 +695,23 @@ describe('WatchPage', () => {
       expect(rowsOf()[2]).toHaveAttribute('aria-current', 'true')
     })
 
+    it('gives reasons for the video now playing, not the one that first listed the rows', () => {
+      const plain = (id: string, category: string) => ({
+        ...similar[0],
+        id,
+        youtubeId: id.padEnd(11, 'x'),
+        title: `About ${id}`,
+        category,
+        tags: [],
+      })
+      setCatalog([plain('crops', 'Farming'), plain('soils', 'Farming'), plain('nursing', 'Health')])
+      warmRecommender()
+      const playlist = { from: 'crops', ids: ['crops', 'soils', 'nursing'] }
+      renderAt([{ pathname: '/watch/nursing', state: { playlist } }])
+      expect(rowsOf()[1]).toHaveTextContent('About soils')
+      expect(rowsOf()[1]).not.toHaveTextContent('this collection')
+    })
+
     it('keeps focus on a row chosen by keyboard or remote; after a click the stage takes it', async () => {
       renderAt([`/watch/${testVideo.id}`])
       fireEvent.keyDown(rowsOf()[2], { key: 'Enter' })

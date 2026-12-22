@@ -74,6 +74,14 @@ describe('upNextFor', () => {
     setCatalog([testVideo, copy, clone('other', 'Another title')])
     expect(upNextFor(testVideo, profile).map((i) => i.video.id)).not.toContain('copy')
   })
+
+  it('offers a watched video only once nothing else is left', () => {
+    const unrelated = { ...clone('new', 'Soil basics'), category: 'Agriculture', tags: [] }
+    setCatalog([testVideo, clone('seen', 'Statistics for all', '2025-01-01'), unrelated])
+    const watched = [{ id: 'seen', at: 1 }]
+    const ids = upNextFor(testVideo, { ...profile, watched }).map((i) => i.video.id)
+    expect(ids).toEqual(['new', 'seen'])
+  })
 })
 
 describe('upNextPlaceholder', () => {

@@ -489,6 +489,16 @@ describe('explainList', () => {
     const [x, y] = videos
     expect(explain(y, x)).toBe('Also about Climate Change')
   })
+
+  it('names no month and never ends on half a name', () => {
+    setCatalog([
+      make('x', { title: 'Learner Support in Online Teaching (Nov 5)', category: 'Policy' }),
+      make('y', { title: 'Online Tutors and Learner Support, Nov 12', category: 'Science' }),
+      ...filler,
+    ])
+    const [x, y] = videos
+    expect(explain(y, x)).toBe('Also about Learner Support, Online')
+  })
 })
 
 describe('warmRecommenderAsync', () => {

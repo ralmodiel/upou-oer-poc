@@ -22,7 +22,8 @@ import {
 describe('tags', () => {
   it('drops housekeeping, brand, numeric and tiny tags', () => {
     const junk = ['Past Post', 'up open university', 'upou', 'TVUP', 'Video Post', 'eLearning']
-    for (const tag of [...junk, '2020', 'DE', 'Open']) expect(isGenericTag(tag), tag).toBe(true)
+    const notes = ['2020', 'DE', 'Open', 'August', 'avp', 'Non-OER']
+    for (const tag of [...junk, ...notes]) expect(isGenericTag(tag), tag).toBe(true)
     for (const tag of ['ODeL', 'gender', 'Climate Change', 'FMDS']) {
       expect(isGenericTag(tag), tag).toBe(false)
     }

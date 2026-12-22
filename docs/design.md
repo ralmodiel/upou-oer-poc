@@ -429,7 +429,8 @@ a slide with an image; a title-tile slide stays one press away.
 
 - **Playlist:** a click (or Enter) on an Up next row keeps the list: the next page shows the same
   videos in the same order, with that row marked "Now playing" in place. The list travels with the
-  history entry, so Back, Forward and reload keep each list.
+  history entry, so Back, Forward and reload keep each list. The rows stay, but their reasons are
+  about the video now playing.
 - **More…** under the list adds the next eight picks without reordering and focuses the first new
   row. From lg the list scrolls inside its own area, the player column's height; under the stage
   it is part of the page (see "Below lg: Up next and the stage"). More… works out the next picks only when needed: on a click, when autoplay reaches the

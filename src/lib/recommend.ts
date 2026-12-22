@@ -914,7 +914,9 @@ class seminar workshop training meeting summit symposium congress colloquium con
 celebration anniversary story experience perspective insight reflection conversation interview
 documentary feature update report review guide primer fundamental essential challenge opportunity
 issue trend future role impact toward beyond initiative prepare preparing masterclass microvideo
-briefing phase first second third fourth fifth upou university faculty
+briefing phase first second third fourth fifth jan january feb february mar march apr april may jun
+june jul july aug august sep sept september oct october nov november dec december am pm avp final
+co upou university faculty
 office department college institute center centre de del dela la los san amid amidst person people
 towards based various different way thing pro proceedings`
     .split(/\s+/)
@@ -1206,8 +1208,12 @@ function sharedRuns(
     const shouty = isShouty(phrase)
     let run: string[] = []
     let gap = ''
-    const flush = () => {
-      if (run.length) out.runs.push(run.join(' '))
+    // Cut by a word only this title has, what follows the last joiner is part of a longer name
+    // ("Learner Support in Online" Teaching): an item of its own.
+    const flush = (cut = false) => {
+      const at = cut && !gap ? run.findLastIndex(isJoiner) : -1
+      if (at > 0) out.runs.push(run.slice(0, at).join(' '))
+      if (run.length) out.runs.push(run.slice(at + 1).join(' '))
       run = []
       gap = ''
     }
@@ -1230,7 +1236,7 @@ function sharedRuns(
         run.push(shouty && own?.toLowerCase() === word.toLowerCase() ? own : calm(word, shouty))
       } else if (!subs.length && run.length && !gap && isJoiner(word)) {
         gap = word.toLowerCase()
-      } else flush()
+      } else flush(subs.length > 0)
     }
     flush()
   }

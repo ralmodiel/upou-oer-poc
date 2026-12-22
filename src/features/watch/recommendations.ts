@@ -56,8 +56,11 @@ export function upNextFor(video: Video, profile: Profile, limit = 8): UpNextItem
   const take = taker(video, picks, limit)
   recommendFor(video, { profile, limit: limit * 2, exclude }).forEach(take)
   if (picks.length < limit) {
-    similarTo(video, undefined, limit * 2).forEach(take)
-    getLatest(limit * 2).forEach(take)
+    // Watched ones only once nothing else is left.
+    const watched = (v: Video) => Number(exclude.includes(v.id))
+    ;[...similarTo(video, undefined, limit * 2), ...getLatest(limit * 2)]
+      .sort((a, b) => watched(a) - watched(b))
+      .forEach(take)
   }
   return explainList(video, picks, profile).map((reason, i) => ({
     video: picks[i],
@@ -108,20 +111,22 @@ export const withPlaylist = (state: unknown, playlist: Playlist) => ({
   playlist,
 })
 
-const reasonsAfter = (origin: Video, videos: Video[], profile: Profile) =>
-  isRecommenderReady() ? explainList(origin, videos, profile).map(onWatchPage) : []
+// About the video being watched, not the one that first listed the rows: "Same series" is read as
+// the same as this one.
+const reasonsOf = (current: Video, videos: Video[], profile: Profile) =>
+  isRecommenderReady() ? explainList(current, videos, profile).map(onWatchPage) : []
 
 /**
- * A playlist's rows, ids no longer in the catalog dropped. Reasons are relative to the video that
- * first listed them, when the recommender is ready (else the collection eyebrows stand in).
+ * A playlist's rows on the page of `current`, ids no longer in the catalog dropped. They have
+ * reasons when the recommender is ready (else the collection eyebrows stand in).
  */
 export function playlistRows(
   ids: readonly string[],
-  origin: Video,
+  current: Video,
   profile: Profile,
 ): UpNextItem[] {
   const videos = ids.map((id) => getVideo(id)).filter((v): v is Video => !!v)
-  const reasons = reasonsAfter(origin, videos, profile)
+  const reasons = reasonsOf(current, videos, profile)
   return videos.map((v, i) => ({ video: v, reason: reasons[i] ?? '' }))
 }
 
@@ -145,6 +150,6 @@ export function moreUpNext(
     picks.push(v)
   }
   upNextFor(origin, profile, shown.length + count * 2 + 1).forEach(({ video: v }) => take(v))
-  const reasons = reasonsAfter(origin, [...shown, ...picks], profile).slice(shown.length)
+  const reasons = reasonsOf(current, [...shown, ...picks], profile).slice(shown.length)
   return picks.map((v, i) => ({ video: v, reason: reasons[i] ?? '' }))
 }

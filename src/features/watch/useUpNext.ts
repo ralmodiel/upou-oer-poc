@@ -79,7 +79,7 @@ export function useUpNext(video: Video, profile: Profile): UpNextList {
   const [ready, setReady] = useState(isRecommenderReady)
   const [rows, setRows] = useState<Rows>(() =>
     playlist
-      ? { items: playlistRows(without(playlist.ids, playlist.from), origin, picked), final: true }
+      ? { items: playlistRows(without(playlist.ids, playlist.from), video, picked), final: true }
       : isRecommenderReady()
         ? { items: upNextFor(video, picked), final: true }
         : { items: upNextPlaceholder(video), final: false },

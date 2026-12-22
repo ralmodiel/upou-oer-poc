@@ -45,7 +45,7 @@ export function chromeMarkup(base, section) {
     return `<a${on ? ' aria-current="page"' : ''} class="${cls}${on ? ' active' : ''}" href="${href(path)}" data-discover="true">${body}</a>`
   }
   const tab = (path, name, icon, label) =>
-    `<li class="flex flex-1">${link(path, TAB, name, `<span class="${TAB_ICON}">${svg(icon, ' class="size-6"')}</span>${label}`)}</li>`
+    `<li class="flex min-w-0 flex-1">${link(path, TAB, name, `<span class="${TAB_ICON}">${svg(icon, ' class="size-6"')}</span><span class="max-w-full truncate">${label}</span>`)}</li>`
   return [
     '<header class="shell-edge sticky top-0 z-40 border-b bg-glass backdrop-blur-lg backdrop-saturate-150 transition-[border-color,box-shadow] before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:h-1 before:brand-stripe border-line">',
     '<div class="flex min-h-(--header-h) flex-wrap items-center gap-x-2 px-(--gutter) md:flex-nowrap lg:gap-x-3">',

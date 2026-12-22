@@ -208,7 +208,7 @@ export default function SearchPage() {
         id={RESULTS_HEADING}
         tabIndex={-1}
         eyebrow="Search"
-        className="tv-heading break-words"
+        className="tv-heading"
         title={
           q ? (
             <>

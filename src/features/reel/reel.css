@@ -80,6 +80,16 @@
   --copy-r: 5cqw;
 }
 
+/*
+  Text enlarged alone (an in-app browser follows the phone's font size, lengths stay): the copy is
+  sized to the stage, where it ran into the buttons and the picture, so it takes the extra back.
+*/
+.reel-titleblock,
+.reel-story,
+:is(.reel-card-copy, .reel-ident, .reel-end-copy) > * {
+  zoom: calc(1 / var(--text-zoom, 1));
+}
+
 /* Seeded accent: shapes use --accent, text --accent-text, the kinetic marker --hot. */
 .reel[data-accent='forest'] {
   --accent: var(--forest);

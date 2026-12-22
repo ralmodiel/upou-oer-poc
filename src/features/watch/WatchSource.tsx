@@ -3,7 +3,7 @@ import { watchUrl } from '../../lib/youtube'
 import type { Video } from '../../types'
 
 const LINK =
-  'group inline-flex h-10 items-center gap-1.5 text-sm font-semibold text-maroon underline-offset-4 hover:text-maroon-2 hover:underline'
+  'group inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-maroon underline-offset-4 hover:text-maroon-2 hover:underline'
 
 /** Where the video comes from, beside a label like the topics': YouTube and the source page. */
 export default function WatchSource({ video }: { video: Video }) {

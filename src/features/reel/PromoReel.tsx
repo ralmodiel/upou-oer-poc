@@ -3,6 +3,7 @@ import {
   memo,
   useEffect,
   useEffectEvent,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -58,8 +59,6 @@ export interface PromoReelProps {
   muted?: boolean
 }
 
-/** Ten-second preview generated from the video's data; calls `onComplete` once when done or skipped. */
-
 // The card image previews open on, never a flagged frame (none: the title card's own ground).
 const coverOf = (video: Video) => {
   const safe = reelImages(video)
@@ -69,6 +68,18 @@ const coverOf = (video: Video) => {
 // Black bars baked into a still are zoomed out of the frame, as on its card and the player poster.
 const cropOf = (src: string) => zoomStyle(cropZoomOf(src))
 
+// How much the browser enlarges text alone, lengths unchanged: 1 as a rule (reel.css, --text-zoom).
+const textZoomIn = (root: HTMLElement) => {
+  const probe = document.createElement('i')
+  probe.textContent = 'x'
+  probe.style.cssText = 'position:absolute;visibility:hidden;font:100px/1 serif'
+  root.append(probe)
+  const zoom = probe.offsetHeight / 100 || 1
+  probe.remove()
+  return zoom
+}
+
+/** Ten-second preview generated from the video's data; calls `onComplete` once when done or skipped. */
 export default function PromoReel({
   video,
   onComplete,
@@ -107,6 +118,11 @@ export default function PromoReel({
   const onTimeUp = useEffectEvent(complete)
   const onCountdown = useEffectEvent(() => setCountdownOf(video.id))
   const soundWanted = useEffectEvent(() => soundOn)
+
+  useLayoutEffect(() => {
+    const root = rootRef.current
+    if (root && !preview) root.style.setProperty('--text-zoom', `${textZoomIn(root)}`)
+  }, [preview])
 
   // Sound is set up while the stills decode: starting an AudioContext can stall the main thread.
   useEffect(() => {

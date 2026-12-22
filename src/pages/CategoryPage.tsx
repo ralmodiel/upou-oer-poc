@@ -131,7 +131,7 @@ export default function CategoryPage() {
           <div
             role="group"
             aria-label="Sort by"
-            className="isolate inline-flex rounded-pill border border-glass-border bg-frost p-0.5 shadow-(--shadow-elev-1)"
+            className="isolate inline-flex flex-wrap rounded-pill border border-glass-border bg-frost p-0.5 shadow-(--shadow-elev-1)"
           >
             {SORTS.map((o) => (
               <Link

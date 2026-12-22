@@ -321,6 +321,8 @@
   }
   body {
     @apply min-h-dvh bg-paper text-ink antialiased;
+    /* A word wider than its box breaks, never leaves it (large text, a pasted search). */
+    overflow-wrap: break-word;
   }
   /* Themed scrollbar colours (the width stays the platform's, so the layout never shifts). The
      gutter is always kept: 100vw (in --gutter) then means the same width with or without the
@@ -677,11 +679,10 @@ nav[aria-label='Primary'] a {
     display: none;
   }
 }
-/* Double text on a phone: a word wider than the screen breaks (the page scrolled sideways), and a
-   card's title and labels, cut to a line or two at normal size, take the lines they need. */
+/* Double text on a phone: long words get a hyphen, and a card's title and labels, cut to a line or
+   two at normal size, take the lines they need. */
 @media (width < 18rem) {
   body {
-    overflow-wrap: break-word;
     hyphens: auto;
   }
   :is(main, dialog) :is(.truncate, .line-clamp-2):not(nav *, [data-chip] *) {

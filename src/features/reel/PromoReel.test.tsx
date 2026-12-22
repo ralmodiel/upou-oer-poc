@@ -187,6 +187,15 @@ describe('PromoReel', () => {
     expect(onComplete).toHaveBeenCalledTimes(1)
   })
 
+  it('takes back what the browser enlarges in its copy when only the text grows', () => {
+    const height = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(130)
+    const { container } = render(<PromoReel video={testVideo} onComplete={() => {}} />)
+    height.mockRestore()
+    expect(
+      container.querySelector<HTMLElement>('.reel')!.style.getPropertyValue('--text-zoom'),
+    ).toBe('1.3')
+  })
+
   it('zooms black bars baked into a still out of every frame it fills', async () => {
     vi.useFakeTimers()
     setFrameCrops({ abcDEF12345: [1.3, 1.25, 1.25, 1.25] })

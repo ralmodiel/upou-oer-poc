@@ -1038,6 +1038,10 @@ Small answers to a press or a hover, in `src/micro.css`. Paint only (`scale`, `r
   its text. Back and the picture stop being pinned below 28rem of height on an upright or square window, where they left
   a strip to read in. The preview's type follows its stage, not the text size (`--rem` in `reel.css`), since the page
   below says the same in full; only its button labels grow, as far as the row has room.
+- **Text enlarged alone** (in-app browsers that follow the phone's font size, the text control of Safari on
+  iPhone): lengths, `rem` and media queries stay, only letters grow. So text that can wrap has no fixed height,
+  rows of controls wrap, a word wider than its box breaks (`overflow-wrap` on `body`), and the preview's copy,
+  sized to its stage, takes the extra back (`--text-zoom`, measured once in `PromoReel.tsx`).
 - **`land`** (a phone on its side) also asks for `min-width: 30rem`: zoomed to 400%, a laptop window is short and wide too, but too narrow for two columns.
 
 ## Printing and sharing (user request: "500 rounds of improvement")

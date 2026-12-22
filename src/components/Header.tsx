@@ -412,6 +412,9 @@ const TAB =
 const TAB_ICON =
   'tab-icon relative isolate grid place-items-center before:absolute before:-inset-1 before:-z-10 before:rounded-full before:bg-surface-2 before:opacity-0 before:shadow-(--shadow-glass) before:transition-opacity group-aria-[current=page]/tab:before:opacity-100 dark:before:bg-frost-2'
 
+// Text enlarged alone (in-app browsers follow the phone's font size): cut, never over the next tab.
+const TAB_LABEL = 'max-w-full truncate'
+
 /** Phone navigation (< md): Browse · Collections · Search · My List, pinned to the bottom. */
 export function TabBar() {
   const { saved, bump } = useSavedCount()
@@ -423,36 +426,36 @@ export function TabBar() {
       className="fixed inset-x-0 bottom-0 z-40 border-t border-glass-border bg-surface/92 pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] shadow-[0_-8px_24px_-18px_rgb(27_26_23/0.18)] dark:shadow-[0_-12px_32px_-16px_rgb(0_0_0/0.6)] backdrop-blur-lg backdrop-saturate-150 md:hidden"
     >
       <ul className="flex h-(--tabbar-h)">
-        <li className="flex flex-1">
+        <li className="flex min-w-0 flex-1">
           <NavLink to="/" end className={TAB}>
             <span className={TAB_ICON}>
               <HomeIcon className="size-6" />
             </span>
-            Browse
+            <span className={TAB_LABEL}>Browse</span>
           </NavLink>
         </li>
-        <li className="flex flex-1">
+        <li className="flex min-w-0 flex-1">
           <NavLink to="/collections" className={TAB}>
             <span className={TAB_ICON}>
               <GridIcon className="size-6" />
             </span>
-            Collections
+            <span className={TAB_LABEL}>Collections</span>
           </NavLink>
         </li>
-        <li className="flex flex-1">
+        <li className="flex min-w-0 flex-1">
           <NavLink to="/search" className={TAB}>
             <span className={TAB_ICON}>
               <SearchIcon className="size-6" />
             </span>
-            Search
+            <span className={TAB_LABEL}>Search</span>
           </NavLink>
         </li>
-        <li className="flex flex-1">
+        <li className="flex min-w-0 flex-1">
           <NavLink to="/my-list" aria-label={myListLabel(saved)} className={TAB}>
             <span className={TAB_ICON}>
               <BookmarkIcon className="size-6" />
             </span>
-            My List{' '}
+            <span className={TAB_LABEL}>My List </span>
             {/* After the text, so the link reads in the order of its name; shown over the icon. */}
             {saved > 0 && (
               <CountBadge

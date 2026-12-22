@@ -81,7 +81,7 @@ export function chromeMarkup(base, section) {
     tab('/', 'home', HOME, 'Browse'),
     tab('/collections', 'collections', GRID, 'Collections'),
     tab('/search', 'search', SEARCH, 'Search'),
-    tab('/my-list', 'my-list', BOOKMARK, 'My List'),
+    tab('/my-list', 'my-list', BOOKMARK, 'My List '),
     '</ul></nav>',
   ].join('')
 }

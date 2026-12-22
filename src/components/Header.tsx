@@ -451,11 +451,16 @@ export function TabBar() {
           <NavLink to="/my-list" aria-label={myListLabel(saved)} className={TAB}>
             <span className={TAB_ICON}>
               <BookmarkIcon className="size-6" />
-              {saved > 0 && (
-                <CountBadge count={saved} bump={bump} className="absolute -top-1.5 -right-3" />
-              )}
             </span>
-            My List
+            My List{' '}
+            {/* After the text, so the link reads in the order of its name; shown over the icon. */}
+            {saved > 0 && (
+              <CountBadge
+                count={saved}
+                bump={bump}
+                className="absolute top-0.5 right-[calc(50%-1.5rem)]"
+              />
+            )}
           </NavLink>
         </li>
       </ul>

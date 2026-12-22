@@ -119,10 +119,10 @@ npm run dev        # http://localhost:5280
 
 ## Catalog data
 
-`src/data/catalog.json` is a static snapshot of the UPOU OER library (2,124 videos, taken on
-2026-10-03): a minified array of slim records (`CatalogRecord` in `src/types.ts`) holding the post
+`src/data/catalog.json` is a static snapshot of the UPOU OER library (2,262 videos, taken on
+2026-12-22): a minified array of slim records (`CatalogRecord` in `src/types.ts`) holding the post
 slug, YouTube id, title, category and publish date, plus description, tags, featured flag, channel
-and image flags only when they carry information. It is about 835 KB of JSON (190 KB gzipped),
+and image flags only when they carry information. It is about 895 KB of JSON (199 KB gzipped),
 built into its own cacheable chunk. `src/data/expand.ts` derives the full `Video` (source,
 thumbnail, backdrop and still-frame URLs) when the app starts; the image fields are worked out on
 first read, so startup skips them for the videos a page never shows. `src/data/catalog.ts` serves
@@ -195,7 +195,7 @@ tracking.
 - **Index.** On first use the app builds a TF-IDF index over every video's text. `src/lib/text.ts`
   tokenizes titles (with bigrams), tags, category, channel and description, drops English and
   Filipino function words and stems English plurals, -ing and -ed. The build takes about a tenth
-  of a second for 2,124 videos and is reused until the catalog changes; the home page builds it
+  of a second for 2,262 videos and is reused until the catalog changes; the home page builds it
   in ~8 ms slices while the browser is idle (`warmRecommenderAsync`). A query takes about 1 ms.
 - **Up next** (`recommendFor(video, { profile, limit })`) ranks by cosine similarity, plus boosts for
   the same category, shared topic tags and the same series (titles with a common prefix such as

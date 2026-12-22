@@ -2,7 +2,7 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { PlayIcon } from '../../components/icons'
 import Thumbnail from '../../components/Thumbnail'
 import Button from '../../components/ui/Button'
-import { formatDate } from '../../lib/format'
+import { formatDate, showTitle } from '../../lib/format'
 import { isEditable, topDialog } from '../../lib/shortcuts'
 import type { Video } from '../../types'
 import { swapWatchPage } from './useStageCentre'
@@ -84,7 +84,7 @@ export default function AutoplayNext({ next, onPlay, onCancel }: Props) {
             <span className="sr-only">Up next, playing in {AUTOPLAY_SECONDS} seconds</span>
           </p>
           <p id="autoplay-next-title" className="watch-autoplay-title">
-            {next.title}
+            {showTitle(next.title)}
           </p>
           {facts && <p className="watch-autoplay-facts">{facts}</p>}
           {/* The seconds, seen only: the group's name says it once for screen readers. */}

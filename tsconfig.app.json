@@ -2,8 +2,16 @@
   "compilerOptions": {
     "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo",
     "target": "ES2023",
-    // not ES2023: Vite lowers syntax for Chromium 79, not methods; src/lib/lite.ts adds the ES2022 ones
-    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    // ES2020 is what Chromium 79 has (Vite lowers syntax, not methods); src/lib/lite.ts adds .at() and Object.hasOwn
+    "lib": [
+      "ES2020",
+      "ES2021.Intl",
+      "ES2022.Array",
+      "ES2022.Object",
+      "ES2022.Error",
+      "DOM",
+      "DOM.Iterable"
+    ],
     "module": "ESNext",
     "moduleResolution": "bundler",
     "types": ["vite/client"],

@@ -72,7 +72,8 @@ html[data-quick-look] {
    bands; a flash frame must never wash the page) that drifts slowly once, then rests. */
 .backdrop-img {
   scale: 1.1;
-  filter: blur(32px) grayscale(1);
+  /* Light grey at its darkest: the quick look's text lies over it, black pictures included. */
+  filter: blur(32px) grayscale(1) contrast(0.4) brightness(1.4);
   transform-origin: 50% 40%;
 }
 [data-theme='dark'] .backdrop-img {
@@ -285,9 +286,15 @@ html[data-quick-look] {
     background-color: var(--color-frost-2);
   }
 }
+/* Those two pills float over text, which shows through glass: solid, in the colour the glass has on
+   the page. */
+.browse-solid {
+  background: linear-gradient(var(--color-frost), var(--color-frost)) var(--color-paper);
+}
 /* The See all tile's chevron sits on the tile's own plain fill: nothing to blur, so no resting
-   blur layer on every row. */
-.card-tile .browse-glass {
+   blur layer on every row. Nor under the solid pills. */
+.card-tile .browse-glass,
+.browse-solid {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
@@ -656,6 +663,28 @@ html[data-quick-look] {
       color-mix(in oklab, var(--color-paper) 85%, transparent) 55%,
       var(--color-paper)
     );
+}
+/* A video's facts (FactsLine), wrapping one by one. Each brings its own dot; the dot of a line's
+   first fact falls outside the clip, so no line starts or ends with one. */
+.facts {
+  margin-left: -0.625rem;
+  clip-path: inset(-1rem -1rem -1rem 0.3125rem);
+}
+.facts > span {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  padding-left: 0.625rem;
+}
+.facts > span::before {
+  content: '·';
+  /* Read as nothing: the dot only separates. */
+  content: '·' / '';
+  position: absolute;
+  left: 0;
+  width: 0.375rem;
+  text-align: center;
+  color: var(--color-ink-3);
 }
 /* The hero's details: display title with a faint lift off the backdrop in dark, calm facts. */
 [data-hero-text] h3 {

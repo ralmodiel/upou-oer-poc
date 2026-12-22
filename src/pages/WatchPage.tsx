@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { preconnect } from 'react-dom'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
+import { LONG_TITLE } from '../components/browse-ui'
 import { ChevronRightIcon } from '../components/icons'
 import Breadcrumbs, { type Crumb } from '../components/ui/Breadcrumbs'
 import Button from '../components/ui/Button'
@@ -24,6 +25,7 @@ import WatchMeta from '../features/watch/WatchMeta'
 import WatchSource from '../features/watch/WatchSource'
 import WatchTags from '../features/watch/WatchTags'
 import '../features/watch/watch.css'
+import { showTitle } from '../lib/format'
 import { useProfile } from '../lib/history'
 import { pageTitle, useSeo, videoSeo } from '../lib/seo'
 import { useGoBack } from '../lib/shortcuts'
@@ -38,7 +40,6 @@ const ORIGINS = [
   'https://www.youtube.com',
   'https://i.ytimg.com',
 ]
-const LONG_TITLE = 120
 // How far down counts as scrolled: more than a finger's slip.
 const SCROLLED_PX = 24
 
@@ -303,7 +304,7 @@ function Watch({ video }: { video: Video }) {
                 className="watch-title mt-3 font-display text-title text-balance text-ink"
                 data-long={video.title.length > LONG_TITLE || undefined}
               >
-                {video.title}
+                {showTitle(video.title)}
               </h1>
               <Speakers id={video.id} className="watch-speakers mt-2" />
               <WatchMeta video={video} category={category} />

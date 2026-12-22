@@ -19,10 +19,12 @@ export interface BreadcrumbsProps {
 export default function Breadcrumbs({ items, nowrap = false, className = '' }: BreadcrumbsProps) {
   return (
     <nav aria-label="Breadcrumb" className={`text-sm ${className}`}>
-      <ol className={`flex items-center gap-x-1 ${nowrap ? 'flex-nowrap' : 'flex-wrap gap-y-1'}`}>
+      <ol
+        className={`-mx-0.5 flex items-center gap-x-1 ${nowrap ? 'flex-nowrap' : 'flex-wrap gap-y-1'}`}
+      >
         {items.map((item, i) => {
           const last = i === items.length - 1
-          const fit = !nowrap ? '' : last ? 'shrink-[1000]' : i === 0 ? 'shrink-0' : 'max-w-[45%]'
+          const fit = !nowrap || last ? '' : i === 0 ? 'shrink-0' : 'max-w-[45%] shrink-0'
           return (
             <li key={`${item.label}-${i}`} className={`flex min-w-0 items-center gap-x-1 ${fit}`}>
               {item.to !== undefined && !last ? (

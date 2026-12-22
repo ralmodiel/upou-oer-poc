@@ -17,4 +17,11 @@ describe('format', () => {
     expect(formatDate('not a date')).toBe('')
     expect(yearOf('')).toBeNaN()
   })
+
+  it('keeps a title’s "|" on the line of the words before it', async () => {
+    const { showTitle } = await import('./format')
+    expect(showTitle('Simulation | Part 1 | Dr. Cruz')).toBe(
+      'Simulation\u00a0| Part 1\u00a0| Dr. Cruz',
+    )
+  })
 })

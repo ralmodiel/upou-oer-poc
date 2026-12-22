@@ -9,7 +9,7 @@ import { ChevronDownIcon, SearchIcon } from '../components/icons'
 import { slugOfCategory } from '../components/media'
 import { MARK, toneOf } from '../components/tones'
 import Button from '../components/ui/Button'
-import Chip from '../components/ui/Chip'
+import Chip, { CHIP_ROW } from '../components/ui/Chip'
 import EmptyState from '../components/ui/EmptyState'
 import SectionHeading from '../components/ui/SectionHeading'
 import {
@@ -249,13 +249,7 @@ export default function SearchPage() {
           )}
           {all.length > 0 && (
             <nav aria-label="Filter by collection" className="mt-2">
-              <ul
-                ref={row}
-                role="list"
-                data-spatial="group"
-                {...listProps}
-                className="-mx-(--gutter) flex gap-2 overflow-x-auto scroll-px-(--gutter) px-(--gutter) py-1 scrollbar-none md:mx-0 md:flex-wrap md:overflow-visible md:px-0"
-              >
+              <ul ref={row} role="list" data-spatial="group" {...listProps} className={CHIP_ROW}>
                 <li>
                   <Chip
                     to={{ search: filterLink() }}

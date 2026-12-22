@@ -126,7 +126,7 @@ export default function Header() {
               Proof of concept
             </span>
           </div>
-          <p className="-mt-1.5 hidden text-xs leading-none tracking-wide text-ink-3 md:block">
+          <p className="-mt-1.5 hidden text-xs leading-none tracking-wide text-ink-2 md:block">
             Open Educational Resources
           </p>
         </div>

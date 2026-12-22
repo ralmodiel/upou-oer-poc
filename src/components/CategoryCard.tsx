@@ -5,7 +5,7 @@ import type { Video } from '../types'
 import { useNear } from './browse-hooks'
 import { ChevronRightIcon } from './icons'
 import { cardSrcSet, imagesOf, thumbnailOf, zoomStyle } from './media'
-import { MARK, toneOf } from './tones'
+import { BAND, MARK, toneOf } from './tones'
 import './pages.css'
 
 // Covers below the first row load once they come within a quarter screen of the viewport.
@@ -57,13 +57,7 @@ function Tile({
   const { small, srcSet, zoom } = thumbnailOf(video, true)
   if (!load) return <div className={`page-tile bg-surface-2 ${className}`} />
   return (
-    // The tile is not 16:9 (the large one is 1.2:1), and a 4:3 still (YouTube's 480 and 640px ones,
-    // a denser screen's pick) carries its letterbox bars: there the picture is a centred 16:9 box the
-    // height of the tile, so those bars fall outside it as they do in any 16:9 slot.
-    <div
-      data-pending=""
-      className={`page-tile overflow-hidden bg-surface-2 hidpi:flex hidpi:items-center hidpi:justify-center ${className}`}
-    >
+    <div data-pending="" className={`page-tile overflow-hidden bg-surface-2 ${className}`}>
       <img
         src={small}
         srcSet={cardSrcSet(srcSet)}
@@ -74,7 +68,7 @@ function Tile({
         onLoad={markLoaded}
         onError={(e) => retryOrHide(e, small)}
         style={zoomStyle(zoom)}
-        className="size-full object-cover opacity-0 hidpi:aspect-video hidpi:w-auto hidpi:max-w-none hidpi:shrink-0 transition-opacity duration-300 data-loaded:opacity-100 data-failed:invisible motion-reduce:transition-none"
+        className="size-full object-cover opacity-0 transition-opacity duration-300 data-loaded:opacity-100 data-failed:invisible motion-reduce:transition-none"
       />
     </div>
   )
@@ -94,22 +88,26 @@ function coverVideos(slug: string, count: number): Video[] {
   return picked.length ? picked : list.slice(0, 1)
 }
 
-/** 16:9 cover from the newest three stills: a large one and two stacked beside it. */
-function Mosaic({ videos, load }: { videos: readonly Video[]; load: boolean }) {
+/**
+ * Cover from the newest three stills: a large one and two stacked beside it, the collection's colour
+ * where it has fewer. Just flatter than 8:3, at which every tile is 16:9: nothing of a title slide
+ * is lost, and a 4:3 still (YouTube's 480 and 640px ones) keeps its letterbox bars outside.
+ */
+function Mosaic({ videos, load, fill }: { videos: readonly Video[]; load: boolean; fill: string }) {
   const [main, ...rest] = videos
-  if (!main) return <div className="aspect-video bg-surface-2" />
-  const layout = rest.length >= 2 ? 'grid-cols-3 grid-rows-2' : rest.length ? 'grid-cols-2' : ''
+  if (!main) return <div className="aspect-[2.7] bg-surface-2" />
   return (
-    <div aria-hidden="true" className={`tv-cover grid aspect-video gap-0.5 bg-surface ${layout}`}>
-      <Tile
-        video={main}
-        sizes={MAIN_SIZES}
-        load={load}
-        className={rest.length >= 2 ? 'col-span-2 row-span-2' : ''}
-      />
-      {rest.slice(0, 2).map((v) => (
+    <div
+      aria-hidden="true"
+      className="tv-cover grid aspect-[2.7] min-h-0 grid-cols-3 grid-rows-2 gap-0.5 bg-surface"
+    >
+      <Tile video={main} sizes={MAIN_SIZES} load={load} className="col-span-2 row-span-2" />
+      {rest.map((v) => (
         <Tile key={v.id} video={v} sizes={SIDE_SIZES} load={load} />
       ))}
+      {rest.length < 2 && (
+        <span className={`page-tile ${fill} ${rest.length ? '' : 'row-span-2'}`} />
+      )}
     </div>
   )
 }
@@ -125,13 +123,14 @@ function CategoryCard({ category, eager = true }: { category: Category; eager?: 
   const { slug, name } = category
   const newest = getCategoryVideos(slug).slice(0, 3)
   const [ref, near] = useNear<HTMLElement>(eager, NEAR)
+  const tone = toneOf(slug)
   return (
     <article
       ref={ref}
       className="tv-card group/cat relative flex h-full flex-col overflow-hidden rounded-card border border-glass-border bg-surface"
     >
-      <span aria-hidden="true" className={`h-1.5 shrink-0 ${MARK[toneOf(slug)]}`} />
-      <Mosaic videos={coverVideos(slug, 3)} load={near} />
+      <span aria-hidden="true" className={`h-1.5 shrink-0 ${MARK[tone]}`} />
+      <Mosaic videos={coverVideos(slug, 3)} load={near} fill={BAND[tone].fill} />
       <div className="flex flex-1 flex-col p-4 sm:p-5">
         <h2
           title={name}
@@ -202,7 +201,7 @@ export const CategoryListItem = memo(function CategoryListItem({
         )}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="line-clamp-2 leading-snug font-semibold text-ink">{name}</span>
+        <span className="block leading-snug font-semibold text-ink">{name}</span>
         <span className="block truncate text-sm text-ink-3">{countOf(category)}</span>
       </span>
       <ChevronRightIcon className="size-5 shrink-0 text-ink-3" />

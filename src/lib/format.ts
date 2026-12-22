@@ -14,6 +14,9 @@ const toDate = (iso: string) => {
   return Number.isNaN(date.getTime()) ? null : date
 }
 
+/** A title for display: "|" stays with the words before it, so no line starts with one. */
+export const showTitle = (title: string): string => title.replace(/ \|/g, '\u00a0|')
+
 /** "Jan 25, 2026", or '' for an invalid date. */
 export function formatDate(iso: string): string {
   const date = toDate(iso)

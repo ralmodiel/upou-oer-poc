@@ -210,7 +210,8 @@ export default function PrivacyDialog() {
       <div className="px-5 pt-3 pb-5 sm:px-6 sm:pb-6">
         <p className="text-sm text-ink-2">
           Your watch history, searches and My List are kept only in this browser; this site has no
-          server of its own. Videos and their pictures load from YouTube, which sees what you play.
+          server of its own. Videos and their pictures load from YouTube, which sees
+          what&nbsp;you&nbsp;play.
         </p>
 
         <h3 className={GROUP}>Watch history</h3>

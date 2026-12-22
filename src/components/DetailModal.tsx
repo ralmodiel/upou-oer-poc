@@ -13,6 +13,7 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router'
 import { getVideo, isCatalogComplete } from '../data/catalog'
 import Speakers from '../features/watch/Speakers'
 import WatchCite from '../features/watch/WatchCite'
+import { showTitle } from '../lib/format'
 import { useProfile } from '../lib/history'
 import { lastInput } from '../lib/pointer'
 import { isRecommenderReady, warmRecommenderAsync } from '../lib/recommend'
@@ -60,7 +61,6 @@ const SCRIM = 'bg-linear-to-b from-surface/40 via-surface/80 via-60% to-surface'
 // html:has(dialog[open]), every node React added anywhere restyled the whole document.
 const lockPage = (on: boolean) => document.documentElement.toggleAttribute('data-quick-look', on)
 
-/** Quick look dialog driven by `?v=<id>`; unknown ids render nothing. */
 function focusPageTitle() {
   const title = document.querySelector<HTMLElement>('main h1') ?? document.getElementById('main')
   if (!title) return
@@ -68,6 +68,7 @@ function focusPageTitle() {
   title.focus({ preventScroll: true })
 }
 
+/** Quick look dialog driven by `?v=<id>`; unknown ids render nothing. */
 export default function DetailModal() {
   const [params] = useSearchParams()
   const video = getVideo(params.get('v'))
@@ -434,7 +435,7 @@ function DetailDialog({ video }: { video: Video }) {
                 long ? 'text-xl sm:text-2xl' : 'text-2xl sm:text-3xl'
               }`}
             >
-              {video.title}
+              {showTitle(video.title)}
             </h2>
             <Speakers id={video.id} className="mt-2" />
             <FactsLine video={video} className="mt-3" />
@@ -485,7 +486,7 @@ function DetailDialog({ video }: { video: Video }) {
         )}
       </div>
 
-      {/* At the foot of the view, above the content, in the glass of the home's "More video
+      {/* At the foot of the view, above the content, in the look of the home's "More video
           resources below". Fixed, not sticky: focusing it must not scroll the dialog (that would
           bring the row into view and take the pill, and its focus, away). From md it sits on the
           panel's own grid, centred under the details column, so it never covers How to cite. */}
@@ -495,7 +496,7 @@ function DetailDialog({ video }: { video: Video }) {
             <button
               type="button"
               onClick={toSimilar}
-              className={`browse-glass pointer-events-auto flex cursor-pointer items-center gap-1.5 rounded-pill border px-4 py-2 text-sm font-semibold text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus motion-safe:transition-[opacity,background-color] motion-safe:duration-300 motion-safe:starting:opacity-0 md:col-span-6 land:col-span-6 md:col-start-7 land:col-start-7 md:mr-8 land:mr-8 md:justify-self-center land:justify-self-center lg:col-span-5 lg:col-start-8 ${aside}`}
+              className={`browse-glass browse-solid pointer-events-auto flex cursor-pointer items-center gap-1.5 rounded-pill border px-4 py-2 text-sm font-semibold text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus motion-safe:transition-[opacity,background-color] motion-safe:duration-300 motion-safe:starting:opacity-0 md:col-span-6 land:col-span-6 md:col-start-7 land:col-start-7 md:mr-8 land:mr-8 md:justify-self-center land:justify-self-center lg:col-span-5 lg:col-start-8 ${aside}`}
             >
               More like this
               <ChevronDownIcon className="size-4" />

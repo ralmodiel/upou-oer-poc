@@ -378,9 +378,11 @@ settings panels the switches and their buttons share one column, so ↑ / ↓ vi
 ### Collections page
 
 - **Phones (below md):** one card holding a compact list: the collection's brand bar, a 16:9 cover
-  80px wide, the name (up to two lines), the count and a chevron; 64px rows, the whole row is the
+  80px wide, the full name, the count and a chevron; rows of at least 64px, the whole row is the
   link. 360px went from 15.8 screens of mosaic cards to 4.3.
-- **From md:** the mosaic cards. The first row loads its stills at once; the others load within a
+- **From md:** the mosaic cards. The cover is 2.7:1, just flatter than 8:3, so its large still and
+  the two beside it are all 16:9: a title slide shows whole and letterbox bars stay outside. Where a
+  collection has fewer than three usable stills, its band colour fills the rest. The first row loads its stills at once; the others load within a
   quarter screen of the viewport (IntersectionObserver), which cut the first load at 1440 @2x from
   662 KB to 338 KB.
 - Covers and the category header strip use only videos with a usable image (below).
@@ -648,7 +650,8 @@ Refinement only: same tokens, type and identity (`WatchPage`, `src/features/watc
   Phones get 2 clean lines instead of 3 ragged ones.
 - **Actions and Source:** only Save and Share stay as pills. The source links ("Watch on YouTube",
   "View on oer.upou.edu.ph") moved to a labelled **Source** row beside Topics. Both rows use
-  `.watch-row`: the label sits above on phones and in a 4.5rem column from 40rem.
+  `.watch-row`: the label sits above on phones and in an 8rem column from 40rem (room
+  for "Original source" on one line).
 - **Description:** set at 33rem (median 65 to 70 characters a line, 76 at most from 768 up).
   Descriptions over 320 characters (`FOLD_AT`) open folded to 4 lines, with the last line trailing
   off, and get a "Show more / Show less" button (`aria-expanded`). Whether it folds depends only on
@@ -724,7 +727,7 @@ The user asked for "a really beautiful TV app like disney plus, netflix, amazon 
 
 ### Chrome and tokens
 
-- **Glass header.** It is always `bg-glass` (paper at 86%, near-black at 80% in dark) with `backdrop-blur-lg backdrop-saturate-150`. It keeps the same size, stripe and position. Once scrolled it gains `shadow-elev-2` and a glass hairline. The opacity is the floor at which ink-2 nav text keeps AA (4.67:1) over a black picture beneath.
+- **Glass header.** It is always `bg-glass` (paper at 86%, near-black at 80% in dark) with `backdrop-blur-lg backdrop-saturate-150`. It keeps the same size, stripe and position. Once scrolled it gains `shadow-elev-2` and a glass hairline. The opacity is the floor at which ink-2 text keeps AA (4.67:1) over a black picture beneath, so no text in the header is lighter than ink-2 (the tagline in ink-3 had 3.48:1 over a white picture in dark).
 - **Glass tab bar.** It uses `bg-surface/92` with the same blur, so the ink-3 labels keep AA (4.62:1) over black. The active tab has a semibold label, a glowing top bar (`--color-glow-brand`) and a soft halo on its icon. The focus ring sits inside the tab (`-outline-offset-4`), because the bar is flush with the screen edge.
 - **Header search field.** It is part of the glass family: `bg-surface/90`, a glass hairline and `shadow-elev-1`, turning opaque on hover and focus. The proof-of-concept pill is frosted.
 - **Primary (Play).** It keeps the maroon fill and adds `--gradient-action`, a top sheen and a soft drop (`--shadow-action`). On hover and focus it brightens to 110% and lifts 2px (a transform, motion-safe only). On focus it adds a paper ring inside the outline and the glow outside it.
@@ -744,12 +747,13 @@ The user asked for "a really beautiful TV app like disney plus, netflix, amazon 
   - Selected chips take the primary's gradient and sheen.
 - **Badges.** They get a 12% currentColor inset hairline.
 - **Section headings.** The gold rule runs gold to amber with a faint gold glow, stronger in dark.
-- **Menus.** They use `bg-surface/95` with blur, a glass hairline and `shadow-elev-3`. Items frost on hover and focus, and the focus ring sits inside the item. The menu was 78% glass at first, which let the band's "How it works" button read through it; 95% fixed that.
+- **Menus.** They use solid `bg-surface`, a glass hairline and `shadow-elev-3`. Items frost on hover and focus, and the focus ring sits inside the item. The menu was 78% glass at first and 95% later: words and pictures still read through it.
 - **Skeleton.** It shows a slow sheen sweep (`animate-shimmer`) in place of the pulse. With reduced motion it shows no gradient and no animation.
 - **Selection and scrollbar.** The selection colour is maroon at 16% (gold at 30% in dark). The page scrollbar is themed by colour only: `scrollbar-width: thin` would shrink the Windows gutter from 15px to 10px and reflow the page (measured), so it is left out.
 - **PageBand and footer.** Both use `--gradient-band`: a light top-left corner and a deeper foot, on brand bands only (they hold no imagery).
   - Gold bands skip it, because the darker foot would drop charcoal/90 text to 3.67:1 in dark.
   - The band rule glows gold.
+  - The eyebrow uses `--color-gold`, not the band's gold: over the light corner of a forest band in dark that had 3.97:1, now 5.4:1.
   - The footer's bottom strip is 10% deeper.
 - **`.light-scope`.** Always-light surfaces opt into the light values of the depth, glass and action tokens. `--gradient-action` and `--shadow-glow` are re-declared there, so they resolve from the scope's colours rather than from `:root`.
 
@@ -758,9 +762,9 @@ The user asked for "a really beautiful TV app like disney plus, netflix, amazon 
 - **Cards, TV style** (`browse.css` `.card-lift` on the article, `.card-media` on its image box; VideoCard, Recently viewed, See all tile `.card-tile`): at rest a 1px hairline. Under the pointer or keyboard focus the box rises 2px, gains a soft neutral glow ring (ink-tinted in light, white in dark) and a two-layer elevation shadow, and the picture inside eases in to 1.05 (`transform`, so it composes with the bar-crop `scale`); the box itself never scales. A press settles it (120ms). The keyboard focus keeps its instant 3px outline (maroon, gold in dark). Reduced motion: no rise, no scale, no transitions; ring and shadow still mark the card.
 - **The preview reel scales with the picture** (`.card-preview` gets the same 1.05), so the still-to-reel cross-fade has no size jump. It fades in over 400ms and, after the end card, fades out over the last 350ms of END_HOLD_MS (`data-ending`) before it unmounts: the still returns by a cross-fade, never a pop.
 - **Streaming-row edges**: rows that scroll show the next (and, once paged on, the previous) card in the gutter, fading out under a mask (never a tint). The fade is driven by the track's own scroll timeline (`animation-timeline: scroll(self inline)` on registered `--row-fade-l/r`), so it switches off at each end and in rows that do not scroll; it spans the gutter beyond the 0.75rem an edge card's focus ring and lift need, so rings stay at full strength. Browsers without scroll timelines keep the old clip. Rows render six cards at first (FIRST_ITEMS), so the sixth peeks at rest from lg.
-- **Glass controls** (`.browse-glass`): the row arrows and "More video resources below" are small frosted circles or pills (translucent surface, light rim, 16px backdrop blur, soft shadow). Kept to small controls: backdrop blur is never put on big areas.
+- **Glass controls** (`.browse-glass`): the row arrows are small frosted circles (translucent surface, light rim, 16px backdrop blur, soft shadow). Kept to small controls: backdrop blur is never put on big areas. The two pills that float over text, "More video resources below" and the quick look's "More like this", have the same look on a solid fill (`.browse-solid`).
 - **Featured row's active card**: the gold outline (2px, 3px offset) gains a soft gold halo outside the picture; the countdown is a rounded gold line inset 10px from the picture's sides and 8px from its foot, on a faint light track, so it reads as a progress bar. Reduced motion hides the line and its track.
-- **Hero**: the scrim over the grey backdrop is paper only (`.hero-scrim`: the old top-to-bottom fade plus a soft vignette at the edges); the eyebrow tracks a little wider (0.14em); the title gets kerning and, in dark, a faint shadow lifting it off the backdrop; the facts line's separators drop to ink-3; the summary wraps with `text-wrap: pretty`.
+- **Hero**: the scrim over the grey backdrop is paper only (`.hero-scrim`: the old top-to-bottom fade plus a soft vignette at the edges); the eyebrow tracks a little wider (0.14em); the title gets kerning and, in dark, a faint shadow lifting it off the backdrop; the facts line's separators drop to ink-3.
 - **Family panels** (`.browse-panel`): How it works steps and the history-off note get a faint top light and a soft elevation over their hairline border. The "New" badge on cards gets a soft top sheen (`.card-new`); its ring comes from ui/Badge.
 - **Page dots**: inactive dots at ink-3/35, the active one maroon (gold in dark), colour eased over 300ms; no width animation (no layout shift).
 - **Class names**: the card classes are `card-*` / `browse-*`, not `tv-*`: pages.css (R8-4) owns a global `.tv-card` and the two collided in the first pass.
@@ -971,7 +975,7 @@ Paint only. Shadows move to the var form (`shadow-(--shadow-elev-N)`), because T
 
 ## TVs, older browsers and the lite profile (user report: LG TV crash, 3 GB in Chrome)
 
-- **Older engines:** the build targets `chrome79`: LG webOS 6 / 22 / 23 ship Chromium 79 / 87 / 94, Samsung Tizen 6.5 / 7 ship 85 / 94. Engines without `@layer` (before Chromium 99) get `legacy-layers.css`, the same Tailwind rules unlayered, loaded by `src/lib/lite.ts`; it also shims `Object.hasOwn` and `.at()`. An engine drops a whole rule for one word it does not know, so `tools/legacy-css.ts` says those words in older ones at build time: `:is()` / `:where()`, `translate`, `dvh`, `lh`, `cqi`, flex `gap` (margins, before 84), `:focus-visible` (`:focus`, before 87) and "narrower than" media queries. It also keeps `@property` from engines before 93: Chromium 85 to 87 crash on the second page load when a stylesheet with it comes from the cache. In the app's own CSS the fallbacks stand in the source: `@supports not (aspect-ratio …)` keeps 16:9 boxes and reel slides their size, `not (scale: 1)` the crop zoom, `not (color: revert)` stands for "no flex `gap`" (the build prefixes `appearance` inside `@supports`, so do not test for that). Accepted there: no `color-mix()` tints before 111, no gaps in wrapping rows on 79. webOS 4.x and 5.x (Chromium 53 / 68) are not supported.
+- **Older engines:** the build targets `chrome79`: LG webOS 6 / 22 / 23 ship Chromium 79 / 87 / 94, Samsung Tizen 6.5 / 7 ship 85 / 94. Engines without `@layer` (before Chromium 99) get `legacy-layers.css`, the same Tailwind rules unlayered, loaded by `src/lib/lite.ts`; it also shims `Object.hasOwn` and `.at()`; `lib` in `tsconfig.app.json` names only what Chromium 79 has plus those two, so a newer method (`replaceAll`) fails the type check. An engine drops a whole rule for one word it does not know, so `tools/legacy-css.ts` says those words in older ones at build time: `:is()` / `:where()`, `translate`, `dvh`, `lh`, `cqi`, flex `gap` (margins, before 84), `:focus-visible` (`:focus`, before 87) and "narrower than" media queries. It also keeps `@property` from engines before 93: Chromium 85 to 87 crash on the second page load when a stylesheet with it comes from the cache. In the app's own CSS the fallbacks stand in the source: `@supports not (aspect-ratio …)` keeps 16:9 boxes and reel slides their size, `not (scale: 1)` the crop zoom, `not (color: revert)` stands for "no flex `gap`" (the build prefixes `appearance` inside `@supports`, so do not test for that). Accepted there: no `color-mix()` tints before 111, no gaps in wrapping rows on 79. webOS 4.x and 5.x (Chromium 53 / 68) are not supported.
 - **Lite profile** (`data-lite` on `<html>`, `lite` in `src/lib/lite.ts`): on for TV user agents (webOS, Tizen, HbbTV and the like), `navigator.deviceMemory <= 2` and Chrome before 100; `?lite=1` / `?lite=0` force it. Same layout and remote navigation; it drops only memory-heavy decoration: the blurred backdrops, the watch poster band and ambient light, every `backdrop-filter` (glass tokens turn near-opaque), motion (end states, as under reduced motion), View Transitions, and the hidden preloaded player (the player loads when the preview ends). The preview reel, the autoplay countdown, the Esc tip and the copy toast keep their animations (their end states are blank or spent). Engines without container queries (before Chromium 105, so every current webOS TV up to webOS 23) skip the reel and card previews: the watch page opens on the player, because the reel's layout is built on container units. Measured on desktop Chrome at 1080p: preview phase about 850 → 570 MB total.
 - **Where memory goes:** the app's JS heap stays under about 16 MB with no leaks (30-step journeys, 20 quick looks, 80 Up next steps). The large numbers are Chrome's GPU-process cache (0.7–0.9 GB peaks while stepping through videos, decaying to about 0.4 GB) and each YouTube iframe (about 300 MB with its process). LG recommends under 250 MB per web app.
 
@@ -1008,3 +1012,15 @@ Small answers to a press or a hover, in `src/micro.css`. Paint only (`scale`, `r
 - **Collections, search, My List:** the sort pill slides over from the last choice (`--from`, CategoryPage); cards added by Load more fade in while the rest hold still; list-row chevrons nudge; the "All N collections" chevron turns; the empty-state icon settles in.
 - **Privacy:** a switch's knob stretches while pressed.
 - **Names match what is shown:** chips read "Research 3", My List "My List 4 saved", a saved card "Saved …", so voice control can say what it sees.
+
+## Text and edges, page by page (user request: "500 rounds of improvement", visual pass)
+
+- **Line ends:** headings wrap with `text-wrap: balance` and paragraphs with `pretty` (index.css), so no lone word ends a block. A title's "|" stays with the words before it (`showTitle`), never at the start of a line.
+- **Facts line** (`.facts`: date, collection, channel): it wraps fact by fact, and a dot shows only between two facts on the same line.
+- **Nothing readable through a floating control:** menus and pills over text are solid; glass is for controls over pictures.
+- **Left edges line up:** the text of breadcrumbs, facts, headings and a card's Save starts on the edge of the block; what pads a target hangs outside it.
+- **Text over a picture's glow:** in light, the blurred still is lifted to a light grey at its darkest (`.backdrop-img`), as the quick look's facts lie over it: over a black picture they had 3.96:1.
+- **Chip rows** (`CHIP_ROW`): the scrolling row has room at its foot for the selected chip's shadow.
+- **Arrows as keys** (the shortcuts sheet) use the system font: Instrument Sans has ↑ and ↓ but not ← and →.
+- **Very large text or zoom:** below 16rem of height the header, Back and the picture scroll away with the page, as fixed they left no room to read; the tab labels shrink with the width (`min(0.75rem, 4.4vw)`) and below 14rem the theme button is in Help only.
+- **`land`** (a phone on its side) also asks for `min-width: 30rem`: zoomed to 400%, a laptop window is short and wide too, but too narrow for two columns.

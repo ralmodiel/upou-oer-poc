@@ -11,6 +11,7 @@ import {
 import { flushSync } from 'react-dom'
 import { useLocation, useNavigationType } from 'react-router'
 import { getVideo } from '../data/catalog'
+import { showTitle } from '../lib/format'
 import { lastInput } from '../lib/pointer'
 import { useSavedPosition } from '../lib/storage'
 import type { Video } from '../types'
@@ -306,7 +307,7 @@ function Hero({ video, priority }: { video: Video; priority: boolean }) {
   }
 
   return (
-    <div data-lead={video.id} className="relative isolate overflow-hidden">
+    <div data-lead={video.id} className="relative isolate">
       {!hold && <Backdrop video={video} scrim={SCRIM} sizes={HERO_SIZES} />}
       {/* Phones: Featured, the picture, the details. From lg, and on a phone on its side (land:),
           the details sit beside the picture, Featured on top of them. */}
@@ -356,10 +357,10 @@ function Hero({ video, priority }: { video: Video; priority: boolean }) {
                 long ? 'line-clamp-3 text-2xl sm:text-3xl' : 'line-clamp-3 text-title'
               }`}
             >
-              {video.title}
+              {showTitle(video.title)}
             </h3>
             <FactsLine video={video} className="hero-facts mt-3" passOver />
-            <p className="mt-3 line-clamp-3 min-h-18 max-w-2xl text-base text-pretty text-ink-2">
+            <p className="mt-3 line-clamp-3 min-h-18 max-w-2xl text-base text-ink-2">
               {video.description}
             </p>
             {/* One row at every width (Play from start, Details and Save as icons on phones): ↓ from
@@ -484,7 +485,7 @@ function MoreBelow() {
         type="button"
         data-spatial="skip"
         onClick={onClick}
-        className="more-below-pill browse-glass pointer-events-auto flex cursor-pointer items-center gap-1.5 rounded-pill border px-4 py-2 text-sm max-md:min-h-10 font-semibold text-ink transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        className="more-below-pill browse-glass browse-solid pointer-events-auto flex cursor-pointer items-center gap-1.5 rounded-pill border px-4 py-2 text-sm max-md:min-h-10 font-semibold text-ink transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus"
       >
         More video resources below
         <ChevronDownIcon className="size-4" />

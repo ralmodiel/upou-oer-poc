@@ -70,6 +70,10 @@ describe('CollectionsPage', () => {
     const tiles = research.querySelectorAll('img')
     expect(tiles).toHaveLength(3)
     expect(tiles[0]).toHaveAttribute('src', expect.stringContaining('climate-basics'))
+    // Fewer stills: the collection's colour fills the rest of the same grid.
+    const covers = cards.map((c) => c.querySelector('.tv-cover')!)
+    expect(covers.map((c) => c.querySelectorAll('img').length)).toEqual([3, 3, 2])
+    expect(covers.map((c) => c.querySelectorAll('[class*="bg-band-"]').length)).toEqual([0, 0, 1])
   })
 })
 

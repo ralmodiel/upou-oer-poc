@@ -39,7 +39,7 @@ export default function PageBand({
   className = '',
 }: Props) {
   const band = BAND[tone]
-  const eyebrowColor = tone === 'gold' ? 'text-charcoal' : 'text-band-gold'
+  const eyebrowColor = tone === 'gold' ? 'text-charcoal' : 'text-gold'
   return (
     <div
       className={`grid ${aside ? 'md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]' : ''} ${className}`}

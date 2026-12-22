@@ -52,7 +52,7 @@ export function chromeMarkup(base, section) {
     '<div class="flex min-w-0 shrink grow basis-0 flex-col md:grow-0 md:basis-auto"><div class="flex min-w-0 items-center gap-2">',
     `<a aria-label="UPOU OER, home" class="flex min-h-10 shrink-0 items-center gap-1 rounded-sm font-display text-[1.375rem] leading-none tracking-tight sm:text-2xl" href="${href('/')}" data-discover="true"><span class="text-ink">UPOU</span> <span class="text-maroon">OER</span></a>`,
     '<span role="note" title="Proof of concept" aria-label="Proof of concept" class="min-w-0 truncate rounded-pill border border-glass-border bg-frost px-1 py-1 text-xs shadow-[inset_0_1px_0_var(--color-rim)] leading-none font-semibold tracking-wide text-ink-2 uppercase sm:px-1.5 sm:tracking-wider">Proof of concept</span>',
-    '</div><p class="-mt-1.5 hidden text-xs leading-none tracking-wide text-ink-3 md:block">Open Educational Resources</p></div>',
+    '</div><p class="-mt-1.5 hidden text-xs leading-none tracking-wide text-ink-2 md:block">Open Educational Resources</p></div>',
     '<nav aria-label="Main" class="ml-3 hidden items-center gap-0.5 md:flex lg:ml-6">',
     link('/', NAV_LINK, 'home', 'Browse'),
     link('/collections', NAV_LINK, 'collections', 'Collections'),

@@ -40,6 +40,10 @@ const OFF =
 const ON =
   'border-action bg-action bg-(image:--gradient-action) text-on-action shadow-(--shadow-action) focus-visible:shadow-[var(--shadow-action),var(--shadow-glow)] [&_[data-dot]]:ring-1 [&_[data-dot]]:ring-on-action'
 
+/** A list of chips: scrolls sideways on phones (the foot leaves room for their shadow), wraps from md up. */
+export const CHIP_ROW =
+  '-mx-(--gutter) -mb-4 flex gap-2 overflow-x-auto scroll-px-(--gutter) px-(--gutter) pt-1 pb-5 scrollbar-none md:mx-0 md:flex-wrap md:overflow-visible md:px-0'
+
 const chipClass = (active: boolean, size: 'md' | 'sm', extra: string) =>
   `${BASE} ${SIZE[size]} ${active ? ON : OFF} ${extra}`.trim()
 

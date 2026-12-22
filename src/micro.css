@@ -35,7 +35,7 @@
   .page-row > svg,
   .nudge-out,
   .row-button svg,
-  .more-below-pill svg,
+  .browse-solid svg,
   .tab-icon > svg {
     transition:
       rotate 200ms var(--ease-out-soft),
@@ -67,7 +67,7 @@
     .row-next:hover svg {
       translate: 2px 0;
     }
-    .more-below-pill:hover svg {
+    .browse-solid:hover svg {
       translate: 0 2px;
     }
   }

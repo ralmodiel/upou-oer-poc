@@ -138,8 +138,6 @@
 /* A phone on its side (or any window that short): about 480px or less of height, and at least 480px
    wide (a page at 400% zoom is short too, but has no room for two columns). Utilities here
    come after md: and lg:, so a land: twin of an md: or lg: class applies the same layout there. */
-/* A screen denser than 1x: the browser may pick a 4:3 still (640px) over the 16:9 320px one. */
-@custom-variant hidpi (@media (min-resolution: 1.1dppx));
 @custom-variant land (@media (max-height: 30rem) and (min-width: 30rem) and (min-aspect-ratio: 3 / 2));
 
 @layer base {
@@ -334,6 +332,10 @@
   h1,
   h2 {
     text-wrap: balance;
+  }
+  /* No lone word on a paragraph's last line. */
+  p {
+    text-wrap: pretty;
   }
   /* The one keyboard focus ring (components may swap it for a ring of their own with outline-none). */
   :focus-visible {
@@ -582,29 +584,37 @@ html[data-lite] *::backdrop {
     position: relative;
   }
   /* A box of its own, so the height goes by the element's width, not its parent's. */
-  .aspect-video::before {
+  .aspect-video::before,
+  .tv-cover::before {
     content: '';
     display: block;
     grid-area: 1 / 1 / -1 / -1;
     padding-top: 56.25%;
   }
+  .tv-cover::before {
+    padding-top: 37.04%;
+  }
   .aspect-video > .size-full,
-  .aspect-video > .page-tile {
+  .tv-cover > .page-tile {
     position: absolute;
     top: 0;
     left: 0;
     width: 100%;
     height: 100%;
   }
-  /* A collection's two or three stills: cells by name, as nothing places a positioned child. */
-  .tv-cover[class*='grid-cols'] > :nth-child(1) {
+  /* A collection's cover: cells by name, as nothing places a positioned child. */
+  .tv-cover > :nth-child(1) {
     grid-area: 1 / 1 / -1 / -2;
   }
-  .tv-cover[class*='grid-cols'] > :nth-child(2) {
+  .tv-cover > :nth-child(2) {
     grid-area: 1 / -2 / 2 / -1;
   }
-  .tv-cover[class*='grid-cols'] > :nth-child(3) {
+  .tv-cover > :nth-child(3) {
     grid-area: 2 / -2 / 3 / -1;
+  }
+  /* All the room beside a single still. */
+  .tv-cover > .row-span-2:nth-child(2) {
+    grid-row-end: 3;
   }
   /* The Featured card up next draws a line with its ::before (browse.css); the card is as wide as
      its parent, so its own padding does. */
@@ -657,10 +667,6 @@ html[data-lite] *::backdrop {
   }
 }
 
-/*
-  Printing a watch page gives its title, description, speakers and citation on white paper: the
-  site chrome, the player and the controls stay off the page.
-*/
 /* Browser text at 150% and more on a phone: the four tab labels keep to their own tab, and the
    theme button gives way to the wordmark (Help has the theme too). Nothing changes at 100%. */
 nav[aria-label='Primary'] a {
@@ -682,6 +688,10 @@ nav[aria-label='Primary'] a {
   }
 }
 
+/*
+  Printing a watch page gives its title, description, speakers and citation on white paper: the
+  site chrome, the player and the controls stay off the page.
+*/
 @media print {
   html {
     color-scheme: light;

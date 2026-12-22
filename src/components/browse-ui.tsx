@@ -62,29 +62,26 @@ export function FactsLine({
   className?: string
   passOver?: boolean
 }) {
-  // Inline text (not flex items), so the separators keep their spaces for assistive tech.
+  // Inline text (not flex items), so the facts keep their spaces for assistive tech.
   return (
-    <p className={`text-sm/relaxed text-ink-2 ${className}`}>
-      {factsOf(video).map((fact, i) => (
+    <p className={`facts text-sm/relaxed text-ink-2 ${className}`}>
+      {factsOf(video).map((fact) => (
         <Fragment key={fact.label}>
-          {i > 0 && (
-            <span aria-hidden="true" className="text-ink-3">
-              {' · '}
-            </span>
-          )}
-          {fact.to ? (
-            <Link
-              to={fact.to}
-              data-spatial={passOver ? 'heading' : undefined}
-              className="-my-2.5 inline-block py-2.5 font-semibold text-ink underline-offset-4 hover:text-maroon hover:underline"
-            >
-              {fact.label}
-            </Link>
-          ) : fact.dateTime ? (
-            <time dateTime={fact.dateTime}>{fact.label}</time>
-          ) : (
-            <span>{fact.label}</span>
-          )}
+          <span>
+            {fact.to ? (
+              <Link
+                to={fact.to}
+                data-spatial={passOver ? 'heading' : undefined}
+                className="-my-2.5 inline-block py-2.5 font-semibold text-ink underline-offset-4 hover:text-maroon hover:underline"
+              >
+                {fact.label}
+              </Link>
+            ) : fact.dateTime ? (
+              <time dateTime={fact.dateTime}>{fact.label}</time>
+            ) : (
+              fact.label
+            )}
+          </span>{' '}
         </Fragment>
       ))}
     </p>

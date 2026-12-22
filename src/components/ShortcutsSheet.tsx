@@ -41,7 +41,7 @@ export default function ShortcutsSheet() {
       tabIndex={-1}
       aria-labelledby={titleId}
       {...backdrop}
-      className="tv-sheet m-auto w-[min(28rem,calc(100%-2rem-2*var(--inset-x)))] shell-scroll rounded-card border border-glass-border bg-surface p-0 text-ink shadow-(--shadow-elev-3) outline-none backdrop:bg-overlay motion-safe:transition-[opacity,translate] motion-safe:duration-200 motion-safe:starting:open:translate-y-2 motion-safe:starting:open:opacity-0"
+      className="tv-sheet m-auto w-[min(32rem,calc(100%-2rem-2*var(--inset-x)))] shell-scroll rounded-card border border-glass-border bg-surface p-0 text-ink shadow-(--shadow-elev-3) outline-none backdrop:bg-overlay motion-safe:transition-[opacity,translate] motion-safe:duration-200 motion-safe:starting:open:translate-y-2 motion-safe:starting:open:opacity-0"
     >
       <div className="p-5 sm:p-6">
         <div className="tv-sheet-bar flex items-start justify-between gap-4">
@@ -58,12 +58,13 @@ export default function ShortcutsSheet() {
         </p>
         <dl className="mt-3 divide-y divide-line text-sm">
           {KEYS.map(({ keys, text }) => (
-            <div key={text} className="flex items-center gap-4 py-2.5">
-              <dt className="flex w-24 shrink-0 flex-wrap gap-1">
+            <div key={text} className="flex items-center gap-4 py-2">
+              <dt className="flex w-24 shrink-0 flex-wrap gap-1 sm:w-31">
                 {keys.map((key) => (
+                  // The system's font: the web font has ↑ and ↓ but not ← and →.
                   <kbd
                     key={key}
-                    className="inline-block min-w-7 rounded-md border border-glass-border bg-surface-2 px-1.5 py-0.5 text-center font-sans text-xs font-semibold text-ink"
+                    className="inline-block min-w-7 rounded-md border border-glass-border bg-surface-2 px-1.5 py-0.5 text-center font-[system-ui] text-xs font-semibold text-ink"
                   >
                     {key}
                   </kbd>

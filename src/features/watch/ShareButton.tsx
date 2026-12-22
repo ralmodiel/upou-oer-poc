@@ -1,14 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 import { CheckIcon, ShareIcon } from '../../components/icons'
 import Button from '../../components/ui/Button'
+import { hasFinePointer } from '../../lib/pointer'
 import './watch.css'
 
 type State = 'idle' | 'copied' | 'manual'
 const COPIED_MS = 2000
 
 /**
- * Copies the page link and shows it on the button for two seconds (plus a toast); falls back to
- * the share sheet, then to a read-only field with the link selected for copying by hand.
+ * Phones and tablets get the system's share sheet (their apps, and Copy). With a mouse the page link
+ * is copied, shown on the button for two seconds (plus a toast). Each is the other's fallback, then
+ * a read-only field with the link selected for copying by hand.
  */
 export default function ShareButton({ title }: { title: string }) {
   const [state, setState] = useState<State>('idle')
@@ -22,22 +24,25 @@ export default function ShareButton({ title }: { title: string }) {
   }, [state])
 
   const share = async () => {
-    const href = window.location.href
-    setUrl(href)
-    try {
-      await navigator.clipboard.writeText(href)
+    // Without the query: the page has none of its own, only what a visitor's link brought (?fbclid=…).
+    const link = window.location.origin + window.location.pathname
+    setUrl(link)
+    const copy = async () => {
+      await navigator.clipboard.writeText(link)
       setState('copied')
       clearTimeout(timer.current)
       timer.current = setTimeout(() => setState('idle'), COPIED_MS)
-    } catch {
+    }
+    const sheet = () => navigator.share({ title, url: link })
+    for (const way of hasFinePointer() ? [copy, sheet] : [sheet, copy]) {
       try {
-        await navigator.share({ title, url: href })
+        return await way()
       } catch (err) {
         // The user closing the share sheet is not a failure.
         if (err instanceof DOMException && err.name === 'AbortError') return
-        setState('manual')
       }
     }
+    setState('manual')
   }
 
   const copied = state === 'copied'

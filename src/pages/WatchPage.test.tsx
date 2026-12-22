@@ -845,6 +845,24 @@ describe('WatchPage', () => {
     expect(screen.queryByText('Copied to clipboard')).not.toBeInTheDocument()
   })
 
+  it('opens the share sheet on a touch screen, with the plain link and nothing copied', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    setClipboard(writeText)
+    const share = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, 'share', { value: share, configurable: true })
+    window.history.replaceState(null, '', `/watch/${testVideo.id}?fbclid=abc#main`)
+    try {
+      renderAt([`/watch/${testVideo.id}`])
+      fireEvent.click(screen.getByRole('button', { name: 'Share' }))
+      const url = `${window.location.origin}/watch/${testVideo.id}`
+      expect(share).toHaveBeenCalledWith({ title: testVideo.title, url })
+      expect(writeText).not.toHaveBeenCalled()
+    } finally {
+      Reflect.deleteProperty(navigator, 'share')
+      window.history.replaceState(null, '', '/')
+    }
+  })
+
   it('falls back to a read-only link field when neither clipboard nor share sheet works', async () => {
     setClipboard(() => Promise.reject(new Error('denied')))
     renderAt([`/watch/${testVideo.id}`])

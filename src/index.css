@@ -717,7 +717,30 @@ nav[aria-label='Primary'] a {
   .watch-back-row,
   .watch-hint,
   .watch-stage-wrap,
-  .watch-aside {
+  .watch-aside,
+  dialog:not([data-details]),
+  html[data-quick-look] main {
+    display: none !important;
+  }
+  /* An open quick look prints alone, once: fixed over the page, it came out on each of its sheets. */
+  html[data-quick-look] {
+    overflow: visible;
+  }
+  dialog[data-details] {
+    position: absolute !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+  /* A card stays whole on one sheet. */
+  li {
+    break-inside: avoid;
+  }
+  /* On paper a link needs its address (the citation has the source page's). */
+  a[href*='youtube.com/watch']:has(.nudge-out)::after {
+    content: attr(href);
+    font-weight: 400;
+  }
+  .nudge-out {
     display: none !important;
   }
   main,

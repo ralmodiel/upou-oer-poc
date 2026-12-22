@@ -19,13 +19,19 @@ const listOf = (query: string) => {
   return list
 }
 
-/** True while `query` matches; re-renders only when that flips. */
+/**
+ * True while `query` matches; re-renders only when that flips. Not while printing: the sheets are
+ * counted before the new layout comes, so a shorter one left blank sheets at the end.
+ */
 export function useMediaQuery(query: string): boolean {
   return useSyncExternalStore(
     (onChange) => {
       const list = listOf(query)
-      list.addEventListener('change', onChange)
-      return () => list.removeEventListener('change', onChange)
+      const changed = () => {
+        if (!listOf('print').matches) onChange()
+      }
+      list.addEventListener('change', changed)
+      return () => list.removeEventListener('change', changed)
     },
     () => listOf(query).matches,
     () => false,

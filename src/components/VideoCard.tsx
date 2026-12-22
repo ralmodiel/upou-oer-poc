@@ -104,7 +104,7 @@ function VideoCard({
           </>
         )}
       </p>
-      <div className={`order-5 mt-1 ${ACTIONS}`}>
+      <div className={`order-5 mt-1 print:hidden ${ACTIONS}`}>
         <MyListButton id={id} title={title} className={ACTION} tabIndex={tabIndex} />
         <DetailsLink
           id={id}

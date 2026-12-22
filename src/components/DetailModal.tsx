@@ -379,7 +379,7 @@ function DetailDialog({ video }: { video: Video }) {
             </PlayLink>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 @container md:col-span-6 land:col-span-6 md:col-start-1 land:col-start-1 md:row-start-2 land:row-start-2 lg:col-span-7">
+          <div className="flex flex-wrap items-center gap-3 @container print:hidden md:col-span-6 land:col-span-6 md:col-start-1 land:col-start-1 md:row-start-2 land:row-start-2 lg:col-span-7">
             <PlayLink video={video} data-spatial="entry" className={buttonClass('primary')}>
               <PlayIcon />
               Play
@@ -518,7 +518,7 @@ function ExternalLink({ href, children }: { href: string; children: ReactNode })
     >
       {children}
       <ExternalLinkIcon className="nudge-out size-4" />
-      <span className="sr-only">(opens in a new tab)</span>
+      <span className="sr-only"> (opens in a new tab)</span>
     </a>
   )
 }

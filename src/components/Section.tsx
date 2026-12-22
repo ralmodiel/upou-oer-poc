@@ -38,7 +38,7 @@ function Section({ row, eager = true }: Props) {
     <section
       ref={ref}
       aria-labelledby={headingId}
-      className="lazy-section px-(--gutter) py-8 sm:py-10"
+      className={`lazy-section px-(--gutter) py-8 sm:py-10 ${near ? '' : 'print:hidden'}`}
     >
       <SectionHeading
         id={headingId}

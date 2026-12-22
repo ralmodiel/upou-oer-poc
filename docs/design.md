@@ -1024,3 +1024,10 @@ Small answers to a press or a hover, in `src/micro.css`. Paint only (`scale`, `r
 - **Arrows as keys** (the shortcuts sheet) use the system font: Instrument Sans has ↑ and ↓ but not ← and →.
 - **Very large text or zoom:** below 16rem of height the header, Back and the picture scroll away with the page, as fixed they left no room to read; the tab labels shrink with the width (`min(0.75rem, 4.4vw)`) and below 14rem the theme button is in Help only.
 - **`land`** (a phone on its side) also asks for `min-width: 30rem`: zoomed to 400%, a laptop window is short and wide too, but too narrow for two columns.
+
+## Printing and sharing (user request: "500 rounds of improvement")
+
+- **On paper** (`@media print`, index.css): no header, player, Up next or card buttons; light colours in both themes; a card stays whole on one sheet; the YouTube link shows its address, the citation has the source page's.
+- **An open quick look prints alone, once.** As a fixed layer it came out on every sheet of the page behind it (7 sheets, now 2). Home rows not loaded yet are left out (7 sheets, now 3).
+- **The layout holds while printing:** Chrome counts the sheets first and reports the paper's width after, so `useMediaQuery` ignores changes in print. Collections had swapped its cards for the phone list and left 3 of 6 sheets blank.
+- **Share:** a touch screen opens the system's share sheet, a mouse copies the link; each is the other's fallback, then a field with the link selected. The link leaves out the query, which holds only what a visitor's own link brought (`?fbclid=…`).

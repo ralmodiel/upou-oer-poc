@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -9,11 +9,14 @@ import CollectionsPage from './CollectionsPage'
 
 // Width queries answer from `wide` (the hooks keep one MediaQueryList per query).
 let wide = false
+let printing = false
+const resized = new Set<() => void>()
 const baseMatchMedia = window.matchMedia
 window.matchMedia = (query: string) => {
   const list = baseMatchMedia(query)
+  list.addEventListener = (_: string, onChange: unknown) => resized.add(onChange as () => void)
   return Object.defineProperty(list, 'matches', {
-    get: () => wide && query.includes('min-width'),
+    get: () => (query === 'print' ? printing : wide && query.includes('min-width')),
   })
 }
 
@@ -51,6 +54,18 @@ describe('CollectionsPage', () => {
       expect.stringContaining('climate-basics'),
     )
     expect(screen.getAllByRole('listitem')).toHaveLength(3)
+  })
+
+  it('keeps the screen’s layout while printing on narrower paper', () => {
+    wide = true
+    renderAt('/collections')
+    wide = false
+    printing = true
+    act(() => resized.forEach((onChange) => onChange()))
+    expect(screen.getAllByRole('article')).toHaveLength(3)
+    printing = false
+    act(() => resized.forEach((onChange) => onChange()))
+    expect(screen.queryAllByRole('article')).toHaveLength(0)
   })
 
   it('from md up shows mosaic cards with cover, count and sample titles', () => {

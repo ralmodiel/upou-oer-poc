@@ -106,6 +106,42 @@ describe('searchCatalog', () => {
     expect(searchVideos('analysis r').map((v) => v.id)).toEqual(['r'])
   })
 
+  it('takes one or two last letters as the start of a word when no video has them as one', () => {
+    setCatalog([
+      video('change', { title: 'Climate Change Basics' }),
+      video('managing', { title: 'Managing Sustainability' }),
+      video('s', { title: 'Managing the S Curve' }),
+      video('six', { title: 'Episode 6' }),
+      video('sixty', { title: 'Episode 60' }),
+    ])
+    const ids = (q: string, titles = false) => searchVideos(q, { titles }).map((v) => v.id)
+    expect(ids('climate c')).toEqual(['change'])
+    expect(ids('climate ch', true)).toEqual(['change'])
+    expect(ids('cl')).toEqual(['change'])
+    // A title typed up to here stays beside a video that has the letter as a word; a number is whole.
+    expect(ids('managing s').sort()).toEqual(['managing', 's'])
+    expect(ids('episode 6')).toEqual(['six'])
+  })
+
+  it('finds one word in its several spellings', () => {
+    setCatalog([
+      video('hyphen', { title: 'e-Learning Trends' }),
+      video('joined', { title: 'Shifting to eLearning' }),
+      video('child', { title: 'Caring for the Special Child' }),
+      ...['a', 'b', 'c'].map((id) => video(id, { title: 'Teaching Online' })),
+    ])
+    const ids = (q: string) =>
+      searchVideos(q)
+        .map((v) => v.id)
+        .sort()
+    for (const q of ['e-learning', 'elearning', 'e-Lear'])
+      expect(ids(q)).toEqual(['hyphen', 'joined'])
+    expect(ids('e learning')).toEqual(['hyphen'])
+    expect(ids('children')).toEqual(['child'])
+    expect(ids('on-line')).toEqual(['a', 'b', 'c'])
+    expect(searchCatalog('on-line').correction).toBe('online')
+  })
+
   it('keeps every word required, each one allowed a near spelling', () => {
     setCatalog(fixtureVideos)
     expect(searchVideos('climte chnge').map((v) => v.id)).toEqual(['climate-basics'])

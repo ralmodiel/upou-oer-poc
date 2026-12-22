@@ -13,6 +13,7 @@ import {
   NEAR,
   nearWords,
   normalize,
+  PREFIX,
   splitNumbers,
   splitPairs,
   vocabularyOf,
@@ -378,6 +379,7 @@ export function queryTerms(query: string): Term[] {
   if (last?.query === query) return last.terms
   const words = normalize(query)
     .replace(/['’‘`´]/g, '')
+    .replace(/\be-(?=[a-z])/g, 'e')
     .split(/\s+/)
     // Edge punctuation is dropped so quoted or comma-separated queries still match; inside a
     // word it splits it as in the index ("covid-19" and "covid19" → "covid 19").
@@ -388,8 +390,11 @@ export function queryTerms(query: string): Term[] {
     )
     .filter(Boolean)
     .map((word): Term => {
-      // "policy" finds "policies": matchTier adds the "es".
-      const root = /[^aeiou]y$/.test(word) ? `${word.slice(0, -1)}i` : stem(word)
+      // "policy" finds "policies": matchTier adds the "es". "Children" is the one common plural
+      // the stemmer cannot undo.
+      const root = /[^aeiou]y$/.test(word)
+        ? `${word.slice(0, -1)}i`
+        : stem(word).replace(/^children$/, 'child')
       const extra = root !== word && root.length >= 4 ? { stem: root } : {}
       // A plural is as common as its root ("seeds" is no misspelling of "needs").
       const hits = maxEdits(word)
@@ -400,11 +405,11 @@ export function queryTerms(query: string): Term[] {
       const near = nearWords(vocabulary(), word).filter(
         (n) => n.count > hits && !(extra.stem && n.word.startsWith(extra.stem)),
       )
-      // Found nowhere, nor near anything: perhaps two words typed as one, which stand side by side.
-      const pairs =
-        hits || near.length
-          ? []
-          : splitPairs(vocabulary(), word).filter((pair) => hitsOf(` ${pair} `))
+      // One word typed as two ("on-line"), or two as one, which stand side by side ("wellbeing").
+      const joined = word.replace(/ /g, '')
+      const pairs = (
+        joined !== word ? [joined] : near.length ? [] : splitPairs(vocabulary(), word)
+      ).filter((w) => hitsOf(` ${w} `) > hits)
       return { word, near: [...near.map((n) => n.word), ...pairs], ...extra }
     })
   // Function words ("introduction to statistics") count when present but never exclude a video,
@@ -432,29 +437,35 @@ export function searchCatalog(
   const terms = queryTerms(query)
   if (!terms.length) return { videos: [], exact: 0 }
   const asked = wordsOf(query)
-  const hits: { v: Video; score: number }[] = []
-  let exact = 0
-  // One or two letters ("R", the "C" of "C++", "AI", "IT") are inside nearly every field, so on
-  // the results page they count only as a whole word; suggestions (titles) take two letters as the
-  // start of a word still being typed ("climate ch").
+  const last = terms[terms.length - 1]
+  const hits: { v: Video; title: string; score: number; typed: boolean; begun: boolean }[] = []
+  // One or two letters ("R", the "C" of "C++", "AI", "IT") are inside nearly every field, so they
+  // count only as a whole word.
   const tier = (field: string, t: Term) =>
-    t.word.length > (titles ? 1 : 2)
-      ? matchTier(field, t)
-      : field.includes(` ${t.word} `)
-        ? EXACT
-        : 0
+    t.word.length > 2 ? matchTier(field, t) : field.includes(` ${t.word} `) ? EXACT : 0
+  // The last ones may also be the start of a word still being typed ("climate c").
+  const starts = (field: string) => (field.includes(` ${last.word}`) ? PREFIX : 0)
   for (const { v, title, meta, body } of index()) {
     if (wanted && v.category !== wanted) continue
     let score = 0
     let typed = true
+    let begun = false
     for (const t of terms) {
-      const a = tier(title, t)
-      const b = titles ? 0 : tier(meta, t)
-      const c = titles ? 0 : tier(body, t)
+      let a = tier(title, t)
+      let b = titles ? 0 : tier(meta, t)
+      let c = titles ? 0 : tier(body, t)
       if (!a && !b && !c) {
         if (t.optional) continue
-        score = 0
-        break
+        if (t === last && t.word.length < 3) {
+          a = starts(title)
+          b = titles ? 0 : starts(meta)
+          c = titles ? 0 : starts(body)
+          begun = true
+        }
+        if (!a && !b && !c) {
+          score = 0
+          break
+        }
       }
       // Field weights: title 5, collection, tags and channel 3, description 1.
       score += Math.max(a * 5, b * 3, c)
@@ -462,15 +473,20 @@ export function searchCatalog(
     }
     if (!score) continue
     // The very title asked for comes first.
-    hits.push({ v, score: title === asked ? 1000 : score })
-    if (typed) exact++
+    hits.push({ v, title, score: title === asked ? 1000 : score, typed, begun })
   }
+  // Where a video has those last letters as a word, that is the word meant ("analysis r"); a title
+  // typed up to here stays ("managing s"), but a number is whole ("episode 6" is not 60).
+  const typedTo = terms.length > 1 && /\D$/.test(last.word) ? asked.trimEnd() : undefined
+  const found = hits.some((h) => !h.begun)
+    ? hits.filter((h) => !h.begun || (typedTo && h.title.startsWith(typedTo)))
+    : hits
   return {
-    videos: hits
+    videos: found
       .sort((a, b) => b.score - a.score)
       .slice(0, limit)
       .map((h) => h.v),
-    exact,
+    exact: found.filter((h) => h.typed).length,
     correction: correctionOf(terms),
   }
 }

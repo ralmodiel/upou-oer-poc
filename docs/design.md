@@ -989,7 +989,7 @@ Five agents in parallel on the production build: accessibility and remote, flows
 - **Remote entry:** with nothing focused (a fresh page, the skip link's `main`), ↓ starts from the screen's whole top edge, not its left corner, and lands on the hero's Play (`data-spatial="entry"`) first; ties go in reading order. The search page's chips now come before the first result.
 - **The hero holds still** under reduced motion and while scrolled out of view.
 - **My List** says "Removed … from My List" in a polite status when a card goes; the header count runs again once the whole catalog is in (a cold load showed 1 of 5).
-- **Search:** a one-letter word (R, the C of C++, the 1 of #1) matches only as a whole word on the results page (2,124 results to 39 for "R"); suggestions still take it as a word start.
+- **Search:** a word of one or two letters (R, the C of C++, the 1 of #1) matches only as a whole word (2,124 results to 39 for "R"). The last one is taken as the start of a word when no video has it as a word: the page searches 250 ms after a keystroke, and said "No results" at 18% of the letters of a title typed out ("climate c"). One word in its spellings finds the same videos: "e-learning" and "elearning" (148 results to 1,204), "on-line" and "online", "wellbeing" and "well-being", "children" and "child".
 - **Stored lists** are read once per id, and history is capped at 20 on read too.
 - **Reel:** when every large still fails (no maxres file), it retries the card-sized ones, then plays the title card, never an empty stage.
 - **A malformed `/watch/50%` URL** no longer stops the app loading; it shows "Video not found".

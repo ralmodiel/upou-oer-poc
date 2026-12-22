@@ -48,11 +48,13 @@ export const splitNumbers = (s: string) => s.replace(/(\p{L})(?=\p{N})/gu, '$1 '
 
 /** Text as words with a space at each end (" climate change basics "), for word tests. */
 // Apostrophes join ("Teacher’s" → "teachers"), as in text.ts's normalizeText; "COVID19" reads as
-// "COVID-19" does ("covid 19"), as tags.ts's tagKey has them the same.
+// "COVID-19" does ("covid 19"), as tags.ts's tagKey has them the same; "e-Learning" is also
+// "elearning", the way a query has it (see queryTerms).
 export const wordsOf = (text: string) =>
   ` ${splitNumbers(
     normalize(text)
       .replace(/['’‘`´]/g, '')
+      .replace(/\be-([a-z]+)/g, 'e $1 e$1')
       .replace(/[^\p{L}\p{N}]+/gu, ' '),
   ).trim()} `
 

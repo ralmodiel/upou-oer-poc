@@ -349,10 +349,9 @@ input[data-search-page]::-webkit-search-cancel-button {
   content: '';
   position: absolute;
   top: -1.25rem;
-  left: 50%;
+  left: max(0px, 50% - 20rem);
   width: min(100%, 40rem);
   height: 1px;
-  translate: -50% 0;
   background: linear-gradient(
     to right,
     transparent,

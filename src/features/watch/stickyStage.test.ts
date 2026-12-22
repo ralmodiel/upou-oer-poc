@@ -59,7 +59,7 @@ describe('phone fixes read from watch.css', () => {
 
   it('rests the stage wholly above the tab bar on a phone on its side', () => {
     expect(css).toMatch(
-      /@media \(width < 48rem\) \{\s*html\[data-watch\] \{\s*--stage-cap: calc\(\s*\(100dvh - 8rem - var\(--tabbar-h\) - env\(safe-area-inset-bottom, 0px\)\) \* 16 \/ 9\s*\);/,
+      /@media \(width < 48rem\) \{\s*html\[data-watch\] \{\s*--stage-cap: calc\(\s*\(var\(--screen-h\) - 8rem - var\(--tabbar-h\) - env\(safe-area-inset-bottom, 0px\)\) \* 16 \/ 9\s*\);/,
     )
   })
 

@@ -122,11 +122,19 @@ html[data-quick-look] {
   --row-gap: 1rem;
   --row-peek: 0rem;
   --row-bleed: min(var(--gutter), 4rem);
+  --row-width: 100cqi;
   --row-card: calc(
-    (100cqi - (var(--row-cols) - 1) * var(--row-gap) - var(--row-peek)) / var(--row-cols)
+    (var(--row-width) - (var(--row-cols) - 1) * var(--row-gap) - var(--row-peek)) / var(--row-cols)
   );
   position: relative;
   container-type: inline-size;
+}
+/* Before Chromium 105 (the TVs of 2021 to 2023) there are no container units, and without a width
+   every card would be as wide as its title. */
+@supports not (width: 1cqi) {
+  .row {
+    --row-width: calc(100vw - 2 * var(--gutter));
+  }
 }
 @media (width >= 48rem) {
   .row {
@@ -677,12 +685,12 @@ html[data-quick-look] {
   }
   [data-hero-text] p.text-base {
     -webkit-line-clamp: 2;
-    min-height: 2lh;
+    min-height: 3em;
   }
   /* Never less than a strip (a window 600px tall shows 120px): from about 520px down the sum would
      leave a sliver or nothing, a blank where the picture was. */
   .hero-still {
-    max-height: max(7.5rem, calc(100dvh - var(--header-h) - 26rem));
+    max-height: max(7.5rem, calc(var(--screen-h) - var(--header-h) - 26rem));
     overflow: hidden;
   }
   [data-featured-zone] > section {
@@ -705,7 +713,7 @@ html[data-quick-look] {
   }
   [data-hero-text] p.text-base {
     -webkit-line-clamp: 2;
-    min-height: 2lh;
+    min-height: 3em;
     font-size: 0.875rem;
   }
   [data-hero-text] .mt-5 {

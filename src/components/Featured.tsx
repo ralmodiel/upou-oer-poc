@@ -352,14 +352,14 @@ function Hero({ video, priority }: { video: Video; priority: boolean }) {
             <p className="eyebrow truncate tracking-[0.14em]">{video.category}</p>
             <h3
               title={video.title}
-              className={`mt-2 min-h-[2lh] font-display text-balance text-ink ${
+              className={`mt-2 min-h-[2.2em] font-display text-balance text-ink ${
                 long ? 'line-clamp-3 text-2xl sm:text-3xl' : 'line-clamp-3 text-title'
               }`}
             >
               {video.title}
             </h3>
             <FactsLine video={video} className="hero-facts mt-3" passOver />
-            <p className="mt-3 line-clamp-3 min-h-[3lh] max-w-2xl text-base text-pretty text-ink-2">
+            <p className="mt-3 line-clamp-3 min-h-18 max-w-2xl text-base text-pretty text-ink-2">
               {video.description}
             </p>
             {/* One row at every width (Play from start, Details and Save as icons on phones): ↓ from

@@ -36,4 +36,20 @@ describe('lite profile', () => {
     expect((await load(DESKTOP, '?lite=1')).lite).toBe(true)
     expect((await load(WEBOS, '?lite=0')).lite).toBe(false)
   })
+  it('says scrollend once the page rests, where the engine does not', async () => {
+    delete (window as { onscrollend?: unknown }).onscrollend
+    vi.useFakeTimers()
+    const ended = vi.fn()
+    window.addEventListener('scrollend', ended)
+    await load(DESKTOP)
+    for (let i = 0; i < 3; i++) {
+      window.dispatchEvent(new Event('scroll'))
+      vi.advanceTimersByTime(100)
+    }
+    expect(ended).not.toHaveBeenCalled()
+    vi.advanceTimersByTime(100)
+    expect(ended).toHaveBeenCalled()
+    window.removeEventListener('scrollend', ended)
+    vi.useRealTimers()
+  })
 })

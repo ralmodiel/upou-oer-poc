@@ -151,6 +151,12 @@
     --gutter: max(clamp(min(1rem, 5vw), 4vw, 4rem), (100vw - 100rem) / 2, var(--inset-x) + 1rem);
     --header-h: 3.5rem;
     --tabbar-h: 3.75rem;
+    --screen-h: 100vh;
+  }
+  @supports (height: 1dvh) {
+    :root {
+      --screen-h: 100dvh;
+    }
   }
   @media (width >= 48rem) {
     :root {
@@ -574,15 +580,52 @@ html[data-lite] *::backdrop {
 @supports not (aspect-ratio: 1 / 1) {
   .aspect-video {
     position: relative;
-    height: 0;
-    padding-bottom: 56.25%;
   }
-  .aspect-video > * {
+  /* A box of its own, so the height goes by the element's width, not its parent's. */
+  .aspect-video::before {
+    content: '';
+    display: block;
+    grid-area: 1 / 1 / -1 / -1;
+    padding-top: 56.25%;
+  }
+  .aspect-video > .size-full,
+  .aspect-video > .page-tile {
     position: absolute;
     top: 0;
     left: 0;
     width: 100%;
     height: 100%;
+  }
+  /* A collection's two or three stills: cells by name, as nothing places a positioned child. */
+  .tv-cover[class*='grid-cols'] > :nth-child(1) {
+    grid-area: 1 / 1 / -1 / -2;
+  }
+  .tv-cover[class*='grid-cols'] > :nth-child(2) {
+    grid-area: 1 / -2 / 2 / -1;
+  }
+  .tv-cover[class*='grid-cols'] > :nth-child(3) {
+    grid-area: 2 / -2 / 3 / -1;
+  }
+  /* The Featured card up next draws a line with its ::before (browse.css); the card is as wide as
+     its parent, so its own padding does. */
+  [data-row='featured'] > li[data-active] article > .aspect-video {
+    padding-top: 56.25%;
+    &::before {
+      padding-top: 0;
+    }
+  }
+  /* Sized by its height instead (the tiles beside a page band): 16:9 of the band's 12rem. */
+  .aspect-video.h-full {
+    width: 21.5rem;
+  }
+  .aspect-video.h-full::before {
+    content: none;
+  }
+}
+/* Chromium before 104 has no `scale` property: a still's crop zoom (zoomStyle) as a transform. */
+@supports not (scale: 1) {
+  .aspect-video img[style*='--zoom'] {
+    transform: scale(var(--zoom)) !important;
   }
 }
 

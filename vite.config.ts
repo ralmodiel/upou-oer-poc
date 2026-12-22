@@ -10,6 +10,7 @@ import tailwindcss from '@tailwindcss/vite'
 import { isValidRecord } from './src/data/records.ts'
 import { splitCatalog } from './src/data/split.ts'
 import { learnedNamesOf } from './src/lib/tags.ts'
+import { blocks, olderFocus, olderRules, olderWords } from './tools/legacy-css.ts'
 
 // Strict CSP for production builds only (the dev server needs inline scripts for HMR).
 // React style props go through CSSOM, so inline styles need no 'unsafe-inline'.
@@ -177,26 +178,21 @@ const legacyLayersPlugin = (): Plugin => ({
   name: 'legacy-layers',
   apply: 'build',
   generateBundle(_, bundle) {
-    let css = ''
+    let layered = ''
+    let own = ''
     for (const file of Object.values(bundle)) {
       if (file.type !== 'asset' || !file.fileName.endsWith('.css')) continue
-      const src = (file.source = physical(String(file.source)))
-      for (let at = src.indexOf('@layer'); at >= 0;) {
-        const open = src.indexOf('{', at)
-        const semi = src.indexOf(';', at)
-        if (open < 0 || (semi >= 0 && semi < open)) {
-          at = src.indexOf('@layer', semi + 1)
-          continue
-        }
-        let depth = 1
-        let end = open + 1
-        for (; end < src.length && depth > 0; end++)
-          depth += src[end] === '{' ? 1 : src[end] === '}' ? -1 : 0
-        css += src.slice(open + 1, end - 1)
-        at = src.indexOf('@layer', end)
-      }
+      file.source = olderRules(physical(String(file.source)))
+      for (const [head, body] of blocks(file.source))
+        if (head.startsWith('@layer')) layered += body
+        else own += `${head}{${body}}`
     }
-    if (css) this.emitFile({ type: 'asset', fileName: 'legacy-layers.css', source: css })
+    if (layered)
+      this.emitFile({
+        type: 'asset',
+        fileName: 'legacy-layers.css',
+        source: olderWords(layered) + olderFocus(own),
+      })
   },
 })
 

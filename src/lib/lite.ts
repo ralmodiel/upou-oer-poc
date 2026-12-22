@@ -60,3 +60,12 @@ for (const proto of [Array.prototype, String.prototype] as { at?: unknown }[]) {
     return this[n < 0 ? this.length + n : n]
   }
 }
+
+// Safari before 26.2 and Chromium before 114 have no `scrollend`: say it once the page rests.
+if (!('onscrollend' in window)) {
+  let rest = 0
+  addEventListener('scroll', () => {
+    clearTimeout(rest)
+    rest = setTimeout(() => dispatchEvent(new Event('scrollend')), 150)
+  })
+}

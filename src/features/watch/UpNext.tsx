@@ -346,7 +346,7 @@ export default function UpNext({ video, list }: { video: Video; list: UpNextList
                     video={v}
                     sizes="(min-width: 640px) 144px, 112px"
                     loading="eager"
-                    className="watch-next-thumb w-28 shrink-0 self-start rounded-lg ring-1 ring-black/5 sm:w-36"
+                    className="watch-next-thumb w-28 max-w-2/5 shrink-0 self-start rounded-lg ring-1 ring-black/5 sm:w-36"
                   />
                   <span key={v.id} className="watch-next-text min-w-0 self-center">
                     {current ? (

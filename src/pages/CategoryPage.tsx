@@ -140,7 +140,7 @@ export default function CategoryPage() {
                 replace
                 preventScrollReset
                 aria-current={o.value === sort ? 'true' : undefined}
-                className="sort-link inline-flex h-10 items-center rounded-pill px-3.5 text-sm font-medium text-ink-2 transition-colors duration-200 hover:text-ink aria-[current]:text-paper"
+                className="sort-link inline-flex h-10 items-center rounded-pill px-3.5 text-sm font-medium whitespace-nowrap text-ink-2 transition-colors duration-200 hover:text-ink aria-[current]:text-paper max-[18rem]:px-2 max-[18rem]:text-xs"
                 onClick={slideFrom}
               >
                 {o.label}

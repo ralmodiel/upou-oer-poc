@@ -38,7 +38,7 @@ html dialog.tv-sheet::backdrop {
   background-image: linear-gradient(to bottom, var(--page-sheen), transparent 14rem);
 }
 /* A phone on its side (land:) gets the wide, rounded panel. */
-@media (width < 48rem) and (not ((max-height: 30rem) and (min-aspect-ratio: 3 / 2))) {
+@media (width < 48rem) and (not ((max-height: 30rem) and (min-width: 30rem) and (min-aspect-ratio: 3 / 2))) {
   .ql-panel {
     box-shadow: none;
   }
@@ -71,7 +71,7 @@ html dialog.tv-sheet::backdrop {
   }
 }
 /* The same on a phone on its side (index.css land:), where the sheet (p-6 from sm) scrolls too. */
-@media (width >= 40rem) and (max-height: 30rem) and (min-aspect-ratio: 3 / 2) {
+@media (width >= 40rem) and (max-height: 30rem) and (min-width: 30rem) and (min-aspect-ratio: 3 / 2) {
   .tv-sheet-bar {
     position: sticky;
     top: 0;
@@ -110,7 +110,8 @@ html dialog.tv-sheet::backdrop {
 .ql-still {
   mask-image: linear-gradient(to bottom, #000 78%, transparent);
 }
-@media (width >= 48rem), ((max-height: 30rem) and (min-aspect-ratio: 3 / 2)) {
+@media (width >= 48rem),
+  ((max-height: 30rem) and (min-width: 30rem) and (min-aspect-ratio: 3 / 2)) {
   .ql-still {
     mask-image:
       linear-gradient(to right, transparent, #000 7% 93%, transparent),
@@ -121,7 +122,8 @@ html dialog.tv-sheet::backdrop {
 :focus-visible > .ql-still {
   mask-image: none;
 }
-@media (width >= 48rem), ((max-height: 30rem) and (min-aspect-ratio: 3 / 2)) {
+@media (width >= 48rem),
+  ((max-height: 30rem) and (min-width: 30rem) and (min-aspect-ratio: 3 / 2)) {
   :focus-visible > .ql-still {
     border-radius: var(--radius-card);
     box-shadow: 0 24px 50px -18px rgb(0 0 0 / 0.55);

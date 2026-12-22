@@ -689,7 +689,7 @@ html[data-watch] {
   eyebrow, or Now playing) and the facts at 13px, the title at 16px, still two lines at most.
 */
 @media ((width < 40rem) and (orientation: portrait)),
-  ((width < 64rem) and (max-height: 30rem) and (min-aspect-ratio: 3 / 2)) {
+  ((width < 64rem) and (max-height: 30rem) and (min-width: 30rem) and (min-aspect-ratio: 3 / 2)) {
   .watch-next-text > :first-child,
   .watch-next-text > :last-child {
     font-size: 0.8125rem;
@@ -707,7 +707,7 @@ html[data-watch] {
   height), which the larger type would overflow: the rows take 4px less padding above and below, so a
   whole row, text and all, still sits clear of the bar.
 */
-@media (width < 64rem) and (max-height: 30rem) and (min-aspect-ratio: 3 / 2) {
+@media (width < 64rem) and (max-height: 30rem) and (min-width: 30rem) and (min-aspect-ratio: 3 / 2) {
   .watch-next {
     padding-block: 0.5rem;
   }
@@ -1734,5 +1734,21 @@ html[data-watch-swap]::view-transition-new(watch-stage) {
   .watch-meta {
     margin-block: 0.25rem -0.5rem;
     padding-block: 0.5rem;
+  }
+}
+
+/* A window this short (400% zoom): the picture takes the width, not what little height is left, and
+   it and Back scroll away with the page (index.css does the same for the header). */
+@media (height < 16rem) {
+  html[data-watch] {
+    --stage-cap: 100vw;
+  }
+  html[data-watch] .watch-back-row,
+  html[data-watch] .watch-stage-wrap {
+    position: relative;
+    top: auto;
+  }
+  .watch-back-float {
+    top: 0.5rem;
   }
 }

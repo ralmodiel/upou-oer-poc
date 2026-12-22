@@ -131,7 +131,14 @@ export default function HowItWorks() {
               UPOU OER — Open Educational Resources, in three steps
             </h2>
           </div>
-          <Button variant="ghost" size="sm" icon={<CheckIcon />} onClick={dismiss}>
+          {/* No room beside the heading with very large text; the one at the foot stays. */}
+          <Button
+            variant="ghost"
+            size="sm"
+            icon={<CheckIcon />}
+            onClick={dismiss}
+            className="max-[18rem]:hidden"
+          >
             Got it
           </Button>
         </div>

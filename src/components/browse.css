@@ -27,12 +27,12 @@ html[data-quick-look] {
 /* A phone on its side (index.css land:). The size here is the content's; the section's padding (80px
    from sm) comes on top. Rows measured 437px (667 wide), 455 (740), 411 (844), 420 (896) and 426 (932)
    in all, so the glide to a lower row lands where it should. */
-@media (width < 48rem) and (max-height: 30rem) and (min-aspect-ratio: 3 / 2) {
+@media (width < 48rem) and (max-height: 30rem) and (min-width: 30rem) and (min-aspect-ratio: 3 / 2) {
   .lazy-section {
     contain-intrinsic-size: auto calc(25vw + 12rem);
   }
 }
-@media (48rem <= width < 80rem) and (max-height: 30rem) and (min-aspect-ratio: 3 / 2) {
+@media (48rem <= width < 80rem) and (max-height: 30rem) and (min-width: 30rem) and (min-aspect-ratio: 3 / 2) {
   .lazy-section {
     contain-intrinsic-size: auto calc(17vw + 11.75rem);
   }
@@ -692,7 +692,7 @@ html[data-quick-look] {
 /* A phone on its side (index.css land:): the picture beside the details (the grid is on the hero's
    classes), a two-line title and summary and no facts line, so Play, Details and Save are on
    screen as soon as the hero is. */
-@media (max-height: 30rem) and (min-aspect-ratio: 3 / 2) {
+@media (max-height: 30rem) and (min-width: 30rem) and (min-aspect-ratio: 3 / 2) {
   [data-featured-zone] > [data-lead] > section {
     padding-bottom: 0.25rem;
   }
@@ -717,7 +717,7 @@ html[data-quick-look] {
   }
 }
 /* The shortest (about 400px or less): no summary either; it is in Details. */
-@media (max-height: 25rem) and (min-aspect-ratio: 3 / 2) {
+@media (max-height: 25rem) and (min-width: 30rem) and (min-aspect-ratio: 3 / 2) {
   [data-hero-text] p.text-base {
     display: none;
   }
@@ -797,7 +797,7 @@ html[data-more-cue] {
 }
 /* A phone on its side (index.css land:): the pill hugs the tab bar (or the screen's foot), so it
    leaves more of a short screen to the content. */
-@media (max-height: 30rem) and (min-aspect-ratio: 3 / 2) {
+@media (max-height: 30rem) and (min-width: 30rem) and (min-aspect-ratio: 3 / 2) {
   .more-below {
     --more-foot: calc(var(--tabbar-h) + 0.5rem + env(safe-area-inset-bottom));
   }

@@ -351,7 +351,13 @@ function MoreCollections({ shown }: { shown: number }) {
       </p>
       {/* A full-width row for the remote: ↓ from any column of the last grid lands here. */}
       <div className="mt-4">
-        <LinkButton to="/collections" size="lg" data-spatial="wide" iconEnd={<ChevronRightIcon />}>
+        <LinkButton
+          to="/collections"
+          size="lg"
+          data-spatial="wide"
+          iconEnd={<ChevronRightIcon />}
+          className="max-[18rem]:px-3 max-[18rem]:text-sm"
+        >
           All {total} collections
         </LinkButton>
       </div>

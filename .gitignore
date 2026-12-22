@@ -19,3 +19,9 @@ tmp/
 
 # Playwright MCP session logs
 .playwright-mcp/
+# --- suggested by `aix ignore-check --suggest`: review, then append to .gitignore (aix never writes it) ---
+# Node
+.next/
+build/
+# any stack
+.env*

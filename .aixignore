@@ -1,0 +1,5 @@
+# .aixignore: what aix leaves out of its index, on top of .gitignore (same syntax).
+# Made from .gitignore. A plain line leaves files out; a ! line indexes a folder git ignores (scripts, scratch).
+!scripts/
+# aix index (local cache)
+.aix/

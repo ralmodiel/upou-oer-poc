@@ -98,12 +98,14 @@ function NavLoading() {
   )
 }
 
+// The browsers' words for a page's code that did not load, Vite's for its stylesheet, and a catalog
+// file that is not there (catalog.ts).
 const CHUNK_ERROR =
-  /dynamically imported module|Importing a module script failed|error loading dynamically/i
+  /dynamically imported module|Importing a module script failed|error loading dynamically|Unable to preload CSS|^catalog file .*: 404$/i
 const RELOADED_KEY = 'upou:chunk-reload'
 
-// A page's code that fails to load is usually a redeploy (new file names) or a blip, and the browser
-// remembers the failed import: one reload fixes both. Not again within a minute, so it never loops.
+// A file that fails to load is usually a redeploy (new file names) or a blip, and the browser
+// remembers a failed import: one reload fixes both. Not again within a minute, so it never loops.
 function reloadOnce(): boolean {
   try {
     const last = Number(sessionStorage.getItem(RELOADED_KEY))
@@ -118,7 +120,7 @@ function reloadOnce(): boolean {
 
 /**
  * The layout route's error page: header and tab bar stay, so the visitor can go elsewhere. A
- * catalog file that did not arrive can be tried again in place; a page's code that failed reloads.
+ * catalog file that did not arrive can be tried again in place; a file that is gone reloads.
  */
 export function AppError() {
   const error = useRouteError()

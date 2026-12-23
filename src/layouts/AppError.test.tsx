@@ -27,12 +27,16 @@ it('keeps the header on a catalog failure and tries again in place', async () =>
   await screen.findByRole('heading', { name: 'Loaded' })
 })
 
-it('reloads once when a page’s code fails to load, never in a loop', async () => {
+it.each([
+  ['a page’s code', 'Failed to fetch dynamically imported module: /assets/WatchPage-x.js'],
+  ['its stylesheet', 'Unable to preload CSS for /assets/WatchPage-x.css'],
+  ['a catalog file that a redeploy renamed', 'catalog file 3: Error: catalog file 3: 404'],
+])('reloads once when %s fails to load, never in a loop', async (_, message) => {
   const reload = vi.fn()
   vi.stubGlobal('location', { ...window.location, reload })
   try {
     const chunk = () => {
-      throw new TypeError('Failed to fetch dynamically imported module: /assets/WatchPage-x.js')
+      throw new TypeError(message)
     }
     const { unmount } = renderFailing(chunk)
     await vi.waitFor(() => expect(reload).toHaveBeenCalledTimes(1))

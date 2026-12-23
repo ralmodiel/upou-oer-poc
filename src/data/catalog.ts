@@ -614,9 +614,10 @@ function loadFile(i: number, low = false): Promise<void> {
           addFile(i, JSON.parse(body) as CatalogPart)
           break
         } catch (error) {
-          // Named so the error page can tell a catalog file from a crash (AppLayout's AppError).
-          if (attempt === 2)
-            throw new Error(`catalog file ${i}: ${String(error)}`, { cause: error })
+          // Named so the error page can tell a catalog file from a crash (AppLayout's AppError). A 404
+          // is a redeploy (new file names): no retry brings that file back, a reload does.
+          const message = `catalog file ${i}: ${String(error)}`
+          if (attempt === 2 || message.endsWith(': 404')) throw new Error(message, { cause: error })
           await new Promise((resolve) => setTimeout(resolve, 400 * 3 ** attempt))
         } finally {
           clearTimeout(timer)

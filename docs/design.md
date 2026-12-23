@@ -1056,6 +1056,10 @@ Small answers to a press or a hover, in `src/micro.css`. Paint only (`scale`, `r
   reader says them in a Filipino voice. A new place that shows a title or a description needs it too.
 - **A control over a picture** (the quick look's Close) fills the 2px gap inside its focus ring with the panel's
   colour (`focus-visible:ring-surface`): the ring then shows on any picture.
+- **The system's "more contrast" and "less transparency"** (`prefers-contrast`, `prefers-reduced-transparency`, one block
+  in `index.css`): glass and blur turn solid and no blurred picture lies behind text; more contrast also takes text to
+  7:1 and gives every button, chip and field an edge of 3:1. It works on the colour tokens, so a new surface needs
+  nothing if it uses them; one with its own `/90` or `rgb(… / 0.8)` background has to be added to the list.
 - **`land`** (a phone on its side) also asks for `min-width: 30rem`: zoomed to 400%, a laptop window is short and wide too, but too narrow for two columns.
 
 ## Printing and sharing (user request: "500 rounds of improvement")

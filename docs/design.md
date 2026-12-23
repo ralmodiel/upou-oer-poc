@@ -1114,7 +1114,7 @@ Small answers to a press or a hover, in `src/micro.css`. Paint only (`scale`, `r
 
 ## Printing and sharing (user request: "500 rounds of improvement")
 
-- **On paper** (`@media print`, index.css): no header, player, Up next or card buttons; light colours in both themes; a card stays whole on one sheet; the YouTube link shows its address, the citation has the source page's.
+- **On paper** (`@media print`, index.css): no header, player, Up next or card buttons; light colours in both themes; a card stays whole on one sheet, and so do the words beside the featured picture; an open quick look prints alone, without the blurred picture behind it (Chrome left most sheets blank with it); the YouTube link shows its address, the citation has the source page's.
 - **An open quick look prints alone, once.** As a fixed layer it came out on every sheet of the page behind it (7 sheets, now 2). Home rows not loaded yet are left out (7 sheets, now 3), and so are pictures nobody scrolled to.
 - **No heading alone, no empty sheet.** `SectionHeading` stays with what follows it; a home section stays whole, because that rule does not reach into a row (a size container). The last block of a page has no bottom padding on paper: that space alone started another sheet. Collections prints as a list without its covers (6 of 36 prints ended with an empty sheet, now 0, on half the paper), My List without what was watched.
 - **The layout holds while printing:** Chrome counts the sheets first and reports the paper's width after, so `useMediaQuery` ignores changes in print. Collections had swapped its cards for the phone list and left 3 of 6 sheets blank.

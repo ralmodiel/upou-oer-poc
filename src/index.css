@@ -881,17 +881,20 @@ nav[aria-label='Primary'] a {
   html[data-quick-look] main {
     display: none !important;
   }
-  /* An open quick look prints alone, once: fixed over the page, it came out on each of its sheets. */
+  /* An open quick look prints alone, once: fixed over the page, it came out on each of its sheets.
+     Held at the foot of the sheet as well (inset: 0), it lost what the first sheet had no room for. */
   html[data-quick-look] {
     overflow: visible;
   }
   dialog[data-details] {
     position: absolute !important;
+    bottom: auto !important;
     height: auto !important;
     overflow: visible !important;
   }
-  /* A card stays whole on one sheet. */
-  li {
+  /* A card stays whole on one sheet, and so do the words beside the featured picture. */
+  li,
+  [data-hero-text] {
     break-inside: avoid;
   }
   /* The space under a page's last line alone started another, empty sheet. */
@@ -905,6 +908,11 @@ nav[aria-label='Primary'] a {
     display: none !important;
   }
   .tv-cover {
+    display: none !important;
+  }
+  /* A grey haze on paper; and its size container left most printed quick looks blank (Chrome). */
+  .backdrop,
+  .watch-backdrop {
     display: none !important;
   }
   /* On paper a link needs its address (the citation has the source page's). */

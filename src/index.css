@@ -826,6 +826,8 @@ nav[aria-label='Primary'] a {
   }
   nav[aria-label='Primary'] {
     position: static;
+    /* Under the menu and the suggestions that open from the header. */
+    z-index: auto;
     border-width: 0 0 1px;
     box-shadow: none;
   }

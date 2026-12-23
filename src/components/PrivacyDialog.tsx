@@ -115,7 +115,7 @@ export default function PrivacyDialog() {
   const { ids: saved } = useMyList()
   // My List is the visitor's own work: what Clear took away can come back until the sheet closes.
   const [cleared, setCleared] = useState<string[]>([])
-  const undo = !saved.length && cleared.length > 0
+  const undo = cleared.length > 0
   const historyOn = historyAllowed(prefs)
   const ytConnected = useYtConnected()
 
@@ -249,11 +249,12 @@ export default function PrivacyDialog() {
 
         <h3 className={GROUP}>My List</h3>
         <ClearRow
-          status={undo ? 'My List is cleared.' : kept}
+          status={undo && !saved.length ? 'My List is cleared.' : kept}
           count={undo ? cleared.length : saved.length}
           onClear={() => {
-            setCleared(saved)
-            setMyList(undo ? cleared : [])
+            // A video saved in another tab meanwhile stays, in front as the newest.
+            setMyList(undo ? [...new Set([...saved, ...cleared])] : [])
+            setCleared(undo ? [] : saved)
           }}
         >
           {undo ? 'Undo' : 'Clear My List'}

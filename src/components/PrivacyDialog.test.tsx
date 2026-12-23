@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { openPrivacy, pickSources } from '../lib/privacy'
-import { readPrefs, setPrefs } from '../lib/storage'
+import { readPrefs, setPrefs, toggleMyList } from '../lib/storage'
 import PrivacyDialog from './PrivacyDialog'
 
 const toggle = (name: string) => screen.getByRole('switch', { name })
@@ -101,8 +101,12 @@ describe('PrivacyDialog', () => {
     expect(list()).toEqual([])
     expect(clear).toHaveAccessibleName('Undo')
     expect(clear).toHaveAccessibleDescription('My List is cleared.')
+    // Saved in another tab before the Undo: it stays, and so does the Undo.
+    act(() => toggleMyList('c'))
+    expect(clear).toHaveAccessibleName('Undo')
+    expect(clear).toHaveAccessibleDescription('1 video saved.')
     fireEvent.click(clear)
-    expect(list()).toEqual(['b', 'a'])
+    expect(list()).toEqual(['c', 'b', 'a'])
     fireEvent.click(clear)
     fireEvent.click(screen.getByRole('button', { name: 'Done' }))
     act(() => openPrivacy())

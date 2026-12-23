@@ -4,9 +4,11 @@ import { buildVocabulary } from '../lib/fuzzy'
 import type { Video } from '../types'
 import {
   getCategoryVideos,
+  queryParts,
   searchCatalog,
   searchVideos,
   slugifyCategory,
+  topicOf,
   videos,
   warmSearch,
 } from './catalog'
@@ -106,6 +108,17 @@ describe('searchCatalog', () => {
     expect(searchVideos('analysis r').map((v) => v.id)).toEqual(['r'])
   })
 
+  it('reads letters with points between them as one word only where that is the usual way', () => {
+    setCatalog([
+      video('ai', { title: 'AI in Schools' }),
+      video('other', { title: 'A Is for Apple' }),
+      video('rd', { title: 'R&D at Work' }),
+      video('road', { title: 'Lopez Rd' }),
+    ])
+    expect(searchVideos('A.I.').map((v) => v.id)).toEqual(['ai'])
+    expect(searchVideos('R&D').map((v) => v.id)).toEqual(['rd'])
+  })
+
   it('takes one or two last letters as the start of a word when no video has them as one', () => {
     setCatalog([
       video('change', { title: 'Climate Change Basics' }),
@@ -149,6 +162,23 @@ describe('searchCatalog', () => {
     expect(searchVideos('climte zzzz')).toEqual([])
   })
 
+  it('leaves a word some video has as it is, unless it is a slip or a longer form of a common one', () => {
+    const titles = (word: string, n: number) =>
+      Array.from({ length: n }, (_, i) => video(`${word}${i}`, { title: word }))
+    setCatalog(
+      ['Mountain', 'Goverment', 'Organizational', 'SDGs', 'Poet']
+        .flatMap((word) => titles(word, 1))
+        .concat(
+          ['Mounting', 'Government', 'Organization', 'SDG', 'Post'].flatMap((w) => titles(w, 3)),
+        ),
+    )
+    const found = (q: string) => searchVideos(q, { limit: Infinity }).length
+    expect(['mountain', 'poet'].map(found)).toEqual([1, 1])
+    expect(['goverment', 'organizational', 'sdgs'].map(found)).toEqual([4, 4, 4])
+    expect(searchCatalog('mountain').correction).toBeUndefined()
+    expect(searchCatalog('goverment').correction).toBe('government')
+  })
+
   it('never fixes words of three letters or fewer', () => {
     setCatalog(fixtureVideos)
     expect(searchCatalog('arx')).toEqual({ videos: [], exact: 0, correction: undefined })
@@ -159,6 +189,38 @@ describe('searchCatalog', () => {
     setCatalog([...fixtureVideos, video('talk', { title: 'A Talk', tags: ['Dr. Myra Oruga'] })])
     expect(searchVideos('oruga').map((v) => v.id)).toEqual(['talk'])
     expect(searchCatalog('orugo')).toMatchObject({ videos: [], correction: undefined })
+  })
+
+  it('finds a speaker however the name is written', () => {
+    setCatalog(shipped)
+    const all = searchVideos('Melinda Bandalaria', { limit: Infinity }).length
+    expect(all).toBeGreaterThan(50)
+    for (const name of ['Chancellor Melinda dP. Bandalaria', 'melinda bandelaria', 'M. Bandalaria'])
+      expect(searchVideos(name, { limit: Infinity }).length).toBeGreaterThanOrEqual(all)
+  })
+
+  it('leaves out words for the kind of video only when no video has every word', () => {
+    setCatalog([
+      video('climate', { title: 'Climate Change and Cities', publishedAt: '2023-05-02' }),
+      video('webinar', { title: 'A Writing Webinar' }),
+      video('intro', { title: 'Introduction to Statistics' }),
+      video('nurses', { title: 'Statistics for Nurses' }),
+    ])
+    const climate = searchCatalog('webinar on climate change')
+    expect(climate.videos.map((v) => v.id)).toEqual(['climate'])
+    expect(climate).toMatchObject({ exact: 0, correction: 'climate change' })
+    expect(searchCatalog('climate 2023')).toMatchObject({ exact: 1, correction: undefined })
+    const intro = searchCatalog('introduction to statistics')
+    expect(intro.videos.map((v) => v.id)).toEqual(['intro'])
+    expect(intro).toMatchObject({ exact: 1, correction: undefined })
+    expect(topicOf('introduction to statistics')).toBe('statistics')
+    expect(topicOf('statistics')).toBeUndefined()
+    // Two topics no video has together: each on its own, words found side by side as one.
+    expect(searchVideos('climate change statistics webinar')).toEqual([])
+    expect(queryParts('climate change statistics webinar')).toEqual([
+      'climate change',
+      'statistics',
+    ])
   })
 
   it('finds the videos a review found missing in the shipped catalog', () => {

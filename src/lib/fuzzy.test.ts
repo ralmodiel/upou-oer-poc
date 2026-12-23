@@ -84,5 +84,14 @@ describe('correctionOf', () => {
       ]),
     ).toBe('mental health')
     expect(correctionOf([{ word: 'mental', near: [] }])).toBeUndefined()
+    // "webinar on mental helth": the dropped word goes, and the "on" that led to it.
+    expect(
+      correctionOf([
+        { word: 'webinar', near: [], optional: true, dropped: true },
+        { word: 'on', near: [], optional: true },
+        { word: 'mental', near: [] },
+        { word: 'helth', near: ['health'] },
+      ]),
+    ).toBe('mental health')
   })
 })

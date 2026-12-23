@@ -318,8 +318,9 @@ export function similarTo(video: Video, list: readonly Video[] = videos, limit =
 const indexed = (v: Video): IndexedVideo => ({
   v,
   title: wordsOf(v.title),
+  // With the year it was published ("climate change 2023").
   meta: wordsOf(
-    `${v.category} ${v.tags.join(' ')} ${v.channel} ${speakersOf(v.youtubeId).join(' ')}`,
+    `${v.category} ${v.tags.join(' ')} ${v.channel} ${speakersOf(v.youtubeId).join(' ')} ${v.publishedAt.slice(0, 4)}`,
   ),
   body: wordsOf(v.description),
 })
@@ -336,22 +337,136 @@ const vocabulary = () =>
     ),
   )
 
+// The words of the speakers' names, for their initials and near spellings.
+const names = () =>
+  cached('names', () =>
+    buildVocabulary(videos.map((v) => wordsOf(speakersOf(v.youtubeId).join(' ')))),
+  )
+const isName = (word?: string) =>
+  !!word?.split(' ').some((w) => names().byLength[w.length]?.words.includes(w))
+
 // A word in fewer videos than this, as typed, also matches near spellings.
 const FEW_HITS = 3
 
-const hitsOf = (word: string) => {
+const hitsOf = (word: string, enough = FEW_HITS) => {
   let hits = 0
   for (const { title, meta, body } of index()) {
     if (title.includes(word) || meta.includes(word) || body.includes(word)) {
-      if (++hits >= FEW_HITS) break
+      if (++hits >= enough) break
     }
   }
   return hits
 }
 
+// One or two letters ("R", the "C" of "C++", "AI", "IT") and runs of them ("R&D", "U.P.") are inside
+// nearly every field, so they count only as whole words.
+const isShort = (word: string) => !/[^ ]{3}/.test(word)
+const tierOf = (field: string, t: Term) => {
+  if (!isShort(t.word)) return matchTier(field, t)
+  if (field.includes(` ${t.word} `)) return EXACT
+  return t.near.some((near) => field.includes(` ${near} `)) ? NEAR : 0
+}
+
+/** Whether a video has every one of these words, the last maybe only begun ("climate c"). */
+const hasAll =
+  (terms: readonly Term[]) =>
+  ({ title, meta, body }: IndexedVideo) =>
+    terms.every(
+      (t, i) =>
+        t.optional ||
+        [title, meta, body].some(
+          (field) => tierOf(field, t) || (i === terms.length - 1 && field.includes(` ${t.word}`)),
+        ),
+    )
+
+// Titles that are words of their own except beside a name (STOPWORDS has "Dr." and "Prof.").
+const NAME_TITLE = /^(professor|dean|chancellor|ambassador|mayor|president|senator|jr|sr)$/
+
+/** Whether a word is an initial or a title of the name beside it ("Dean Diego S. Maranan"). */
+function isNamePart(words: readonly Term[], i: number): boolean {
+  const { word } = words[i]
+  const title = NAME_TITLE.test(word)
+  // The last letters may be a word still being typed ("diego m").
+  if (!title && (!isShort(word) || /\d/.test(word) || i === words.length - 1)) return false
+  const long = (t: Term) => !isShort(t.word)
+  const before = isName(words.slice(0, i).reverse().find(long)?.word)
+  const after = isName(words.slice(i + 1).find(long)?.word)
+  // Two letters ("Melinda dP. Bandalaria") may be a word ("AI"), so they need a name on both sides.
+  return title || /^\p{L}( \p{L})*$/u.test(word) ? before || after : before && after
+}
+
+// Words for the kind of video or the side of a topic, not for the topic ("climate change webinar",
+// "statistics for beginners"), the least telling first. A year comes last.
+const KIND_WORDS =
+  `watch show find want need looking youtube free full short best good latest newest new recent online
+learn teach study beginner student teacher professor expert speaker webinar lecture talk tutorial class
+course lesson module session seminar forum podcast workshop training documentary interview discussion
+presentation conference symposium livestream recording clip guide tip example explained definition
+meaning importance important overview intro introduction basic fundamental effect cause type impact role problem
+issue challenge benefit advantage difference upou philippine`.split(/\s+/)
+const isYear = (word: string) => /^(19|20)\d\d$/.test(word)
+
+/** A word's place among KIND_WORDS, or -1; with `begun`, also for its first letters ("webi"). */
+const kindOf = (word = '', begun = false) => {
+  const one = word.endsWith('s') ? stem(word) : word
+  return isYear(word)
+    ? KIND_WORDS.length
+    : KIND_WORDS.findIndex((w) => w === one || (begun && word.length > 2 && w.startsWith(word)))
+}
+
+/** The words less those of KIND_WORDS, one after the other, until `enough` (by default: a video has all). */
+function topicTerms(
+  words: readonly Term[],
+  enough = (terms: readonly Term[]) => index().some(hasAll(terms)),
+): readonly Term[] {
+  const kinds = words
+    .map((t, i) => ({
+      i,
+      rank: t.optional ? -1 : Math.max(kindOf(t.word, i === words.length - 1), kindOf(t.near[0])),
+    }))
+    .filter(({ rank }) => rank >= 0)
+    .sort((a, b) => a.rank - b.rank)
+  let terms = words
+  for (const { i } of kinds) {
+    if (enough(terms)) break
+    const fewer = terms.map((t, j) =>
+      j === i ? { ...t, near: [], optional: true, dropped: true } : t,
+    )
+    // One word other than a number always stays.
+    if (fewer.some((t) => !t.optional && !/^\d+$/.test(t.word))) terms = fewer
+  }
+  return terms
+}
+
+/**
+ * The words with near spellings from the speakers' names, where that finds a video: "melinda
+ * bandelaria". Only for a query that finds nothing, so no other word turns into someone's name.
+ */
+function nameTerms(words: readonly Term[]): Term[] | undefined {
+  const terms = words.flatMap((t) =>
+    t.optional
+      ? [t]
+      : t.word.split(' ').map((word) => ({
+          ...t,
+          word,
+          near: [...nearWords(names(), word).map((n) => n.word), ...t.near],
+        })),
+  )
+  const found = index()
+    .filter(hasAll(terms))
+    .map(({ title, meta }) => title + meta)
+  if (!found.length) return undefined
+  // Of the near spellings, those that lead somewhere; none for a word found as typed.
+  const leads = (word: string) => found.some((text) => text.includes(word))
+  return terms.map((t) => ({
+    ...t,
+    near: leads(` ${t.word}`) ? [] : t.near.filter((near) => leads(` ${near} `)),
+  }))
+}
+
 /** A query's words, each with the near spellings it may stand for when it is rare as typed. */
-export function queryTerms(query: string): Term[] {
-  const last = memo.get('terms') as { query: string; terms: Term[] } | undefined
+export function queryTerms(query: string): readonly Term[] {
+  const last = memo.get('terms') as { query: string; terms: readonly Term[] } | undefined
   if (last?.query === query) return last.terms
   const words = normalize(query)
     .replace(/['’‘`´]/g, '')
@@ -372,17 +487,31 @@ export function queryTerms(query: string): Term[] {
         ? `${word.slice(0, -1)}i`
         : stem(word).replace(/^children$/, 'child')
       const extra = root !== word && root.length >= 4 ? { stem: root } : {}
+      const joined = word.replace(/ /g, '')
+      // "A.I." is "AI" too, where that is the usual way ("R&D" is no "Rd", nor "1.5" "15").
+      if (isShort(word) && joined !== word) {
+        const usual =
+          !/\d/.test(word) && hitsOf(` ${joined} `, Infinity) > hitsOf(` ${word} `, Infinity)
+        return { word, near: usual ? [joined] : [] }
+      }
       // A plural is as common as its root ("seeds" is no misspelling of "needs").
       const hits = maxEdits(word)
         ? Math.max(hitsOf(word), extra.stem ? hitsOf(` ${extra.stem}`) : 0)
         : FEW_HITS
-      if (hits >= FEW_HITS) return { word, near: [], ...extra }
-      // A misspelling is rarer than the word meant: "beta" (2 videos) never means "zeta" (1).
+      if (hits >= FEW_HITS || kindOf(word) >= 0) return { word, near: [], ...extra }
+      // A misspelling is rarer than the word meant: "beta" (2 videos) never means "zeta" (1). A word
+      // that some video has is mostly right as it is ("mountain" is no "mounting"), unless it is a
+      // letter off a far more common one ("goverment") or a longer form of it ("organizational").
       const near = nearWords(vocabulary(), word).filter(
-        (n) => n.count > hits && !(extra.stem && n.word.startsWith(extra.stem)),
+        (n) =>
+          n.count > hits &&
+          !(extra.stem && n.word.startsWith(extra.stem)) &&
+          (!hits ||
+            n.word === root ||
+            (word.length > 5 &&
+              (word.startsWith(n.word) || (n.edits === 1 && n.count >= 3 * hits)))),
       )
-      // One word typed as two ("on-line"), or two as one, which stand side by side ("wellbeing").
-      const joined = word.replace(/ /g, '')
+      // One word typed as two ("on-line"), or two as one, side by side ("wellbeing").
       const pairs = (
         joined !== word ? [joined] : near.length ? [] : splitPairs(vocabulary(), word)
       ).filter((w) => hitsOf(` ${w} `) > hits)
@@ -390,14 +519,44 @@ export function queryTerms(query: string): Term[] {
     })
   // Function words ("introduction to statistics") count when present but never exclude a video,
   // nor stand for a near spelling ("week" is no "weak"), unless the query has no other word but
-  // numbers ("lesson 1" keeps "lesson").
+  // numbers ("lesson 1" keeps "lesson"). So do a name's initials and titles: the same person is
+  // credited without them, too.
   const content = words.filter((t) => !STOPWORDS.has(t.word) && !/^\d+$/.test(t.word))
-  const terms = content.length
-    ? words.map((t) => (STOPWORDS.has(t.word) ? { ...t, near: [], optional: true } : t))
+  const plain = content.length
+    ? words.map((t, i) =>
+        STOPWORDS.has(t.word) || isNamePart(words, i) ? { ...t, near: [], optional: true } : t,
+      )
     : words
+  const topic = topicTerms(plain)
+  const terms = index().some(hasAll(topic)) ? topic : (nameTerms(topic) ?? topic)
 
   memo.set('terms', { query, terms })
   return terms
+}
+
+/** A query's topic, without its KIND_WORDS; undefined when it has none of them. */
+export const topicOf = (query: string) => correctionOf(topicTerms(queryTerms(query), () => false))
+
+/**
+ * What of a query finds videos on its own, when the whole finds none: its words, those that stand
+ * together in the catalogue as one ("climate change statistics": "climate change", "statistics").
+ */
+export function queryParts(query: string): string[] {
+  const parts: string[] = []
+  let between = ' '
+  for (const t of queryTerms(query)) {
+    const word = t.near[0] ?? t.word
+    if (t.optional) {
+      between += `${word} `
+      continue
+    }
+    const before = parts[parts.length - 1]
+    if (before && hitsOf(` ${before}${between}${word}`)) {
+      parts[parts.length - 1] += between + word
+    } else if (index().some(hasAll([t]))) parts.push(word)
+    between = ' '
+  }
+  return parts
 }
 
 /**
@@ -415,10 +574,6 @@ export function searchCatalog(
   const asked = wordsOf(query)
   const last = terms[terms.length - 1]
   const hits: { v: Video; title: string; score: number; typed: boolean; begun: boolean }[] = []
-  // One or two letters ("R", the "C" of "C++", "AI", "IT") are inside nearly every field, so they
-  // count only as a whole word.
-  const tier = (field: string, t: Term) =>
-    t.word.length > 2 ? matchTier(field, t) : field.includes(` ${t.word} `) ? EXACT : 0
   // The last ones may also be the start of a word still being typed ("climate c").
   const starts = (field: string) => (field.includes(` ${last.word}`) ? PREFIX : 0)
   for (const { v, title, meta, body } of index()) {
@@ -427,12 +582,13 @@ export function searchCatalog(
     let typed = true
     let begun = false
     for (const t of terms) {
-      let a = tier(title, t)
-      let b = titles ? 0 : tier(meta, t)
-      let c = titles ? 0 : tier(body, t)
+      let a = tierOf(title, t)
+      let b = titles ? 0 : tierOf(meta, t)
+      let c = titles ? 0 : tierOf(body, t)
       if (!a && !b && !c) {
+        if (t.dropped) typed = false
         if (t.optional) continue
-        if (t === last && t.word.length < 3) {
+        if (t === last && isShort(t.word)) {
           a = starts(title)
           b = titles ? 0 : starts(meta)
           c = titles ? 0 : starts(body)

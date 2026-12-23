@@ -4,6 +4,7 @@ import {
   getCategories,
   queryTerms,
   searchCatalog,
+  searchVideos,
   searchWarmup,
   videos,
   warmSearch,
@@ -125,9 +126,13 @@ export function* suggestSteps(query: string, limit = 6): Generator<void, Suggest
     .sort((a, b) => b.score - a.score || b.topic.count - a.topic.count)
   yield
 
-  // The fix first, unless a topic says the same ("Gender" for "gendr").
+  // The fix first, if it finds a video, unless a topic says the same ("Gender" for "gendr").
   const correction = correctionOf(terms)
-  if (correction && !topicMatches.some((m) => tagKey(m.topic.label) === tagKey(correction))) {
+  if (
+    correction &&
+    !topicMatches.some((m) => tagKey(m.topic.label) === tagKey(correction)) &&
+    searchVideos(correction, { limit: 1 }).length
+  ) {
     add('search', correction, searchPath(correction))
   }
   const collections = getCategories()

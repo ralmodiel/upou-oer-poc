@@ -6,6 +6,7 @@ import { setCatalog } from '../data/testing'
 import { useGlobalShortcuts } from '../lib/shortcuts'
 import { useSpatialNavigation } from '../lib/spatial'
 import { setPrefs } from '../lib/storage'
+import { suggest } from '../lib/suggest'
 import Header from './Header'
 import { fixtureVideos } from './test-fixtures'
 
@@ -142,6 +143,8 @@ describe('Header search suggestions', () => {
     expect(options[1]).toHaveTextContent('Climate Change BasicsVideo')
     await userEvent.keyboard('{ArrowDown}{Enter}')
     await waitFor(() => expect(router.state.location.search).toBe('?q=climate%20change'))
+    // Not when the fix finds nothing either.
+    expect(suggest('climte zzzz')).toEqual([])
   })
 
   it('stay closed for a single letter and close when the field is cleared', async () => {

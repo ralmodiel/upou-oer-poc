@@ -12,6 +12,8 @@ export interface Term {
   stem?: string
   /** A function word ("to", "of", "ang"): it adds to the score but a video may lack it. */
   optional?: boolean
+  /** Optional only because no video has every word ("webinar" in "climate change webinar"). */
+  dropped?: boolean
 }
 
 /** Catalog words by length, with the number of videos that use each. */
@@ -192,6 +194,15 @@ export function matchTier(field: string, term: Term): number {
   return 0
 }
 
-/** The query with each misspelt word replaced by its likeliest near spelling ("mental health"). */
-export const correctionOf = (terms: readonly Term[]) =>
-  terms.some((t) => t.near.length) ? terms.map((t) => t.near[0] ?? t.word).join(' ') : undefined
+/**
+ * The query with each misspelt word replaced by its likeliest near spelling ("mental health"), less
+ * the dropped words and the function words that led to them ("webinar on climate change").
+ */
+export function correctionOf(terms: readonly Term[]): string | undefined {
+  if (!terms.some((t) => t.near.length || t.dropped)) return undefined
+  const needed = terms.map((t) => !t.optional)
+  const kept = terms.some((t) => t.dropped)
+    ? terms.slice(needed.indexOf(true), needed.lastIndexOf(true) + 1).filter((t) => !t.dropped)
+    : terms
+  return kept.map((t) => t.near[0] ?? t.word).join(' ')
+}

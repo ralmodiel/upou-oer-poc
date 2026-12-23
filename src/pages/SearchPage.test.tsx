@@ -166,6 +166,40 @@ describe('SearchPage', () => {
     expect(screen.getByRole('heading', { name: 'Nothing matched' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /^Education 2$/ })).toBeInTheDocument()
   })
+
+  it('offers each word on its own when no video has them all', () => {
+    renderAt('/search?q=climate+zzzz+chemistry')
+    expect(screen.getByRole('heading', { name: 'Nothing matched' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'climate 2' })).toHaveAttribute(
+      'href',
+      '/search?q=climate',
+    )
+    expect(screen.queryByRole('link', { name: /^zzzz/ })).not.toBeInTheDocument()
+  })
+
+  it('offers the topic alone when few videos also have a word for their kind', () => {
+    const video = (id: string, title: string) => ({ ...fixtureVideos[2], id, title, tags: [] })
+    setCatalog([
+      video('intro', 'Introduction to Statistics'),
+      video('s1', 'Statistics for Nurses'),
+      video('s2', 'Statistics in R'),
+    ])
+    renderAt('/search?q=introduction+to+statistics')
+    expect(screen.getAllByRole('status')[0]).toHaveTextContent('1 video')
+    expect(screen.getByRole('link', { name: 'See all 3 videos for “statistics”' })).toHaveAttribute(
+      'href',
+      '/search?q=statistics',
+    )
+    cleanup()
+    // Nothing as typed: the topic's videos are here already, so the note says it all.
+    renderAt('/search?q=statistics+webinar')
+    expect(screen.getAllByRole('status')[0]).toHaveTextContent(
+      'No videos match “statistics webinar”. Showing results for “statistics”.',
+    )
+    expect(screen.queryByRole('link', { name: /See all|Did you mean/ })).not.toBeInTheDocument()
+    cleanup()
+    setCatalog(fixtureVideos)
+  })
 })
 
 describe('SearchPage spelling', () => {

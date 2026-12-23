@@ -15,10 +15,14 @@ import SectionHeading from '../components/ui/SectionHeading'
 import {
   getCategories,
   getCategory,
+  queryParts,
   searchCatalog,
+  searchVideos,
+  topicOf,
   videos,
   type SearchResults,
 } from '../data/catalog'
+import { wordsOf } from '../lib/fuzzy'
 import { useSearchHistory } from '../lib/history'
 import { searchSeo, useSeo } from '../lib/seo'
 import { focusSearch } from '../lib/shortcuts'
@@ -40,6 +44,8 @@ const SUBMITTED = { submitted: true }
 const NO_RESULTS: SearchResults = { videos: [], exact: 0 }
 // "Did you mean" is offered up to this many results as typed, when the fix finds clearly more.
 const FEW_RESULTS = 3
+// Words of a query that finds nothing, each offered as a search of its own.
+const MAX_PARTS = 6
 const clearlyMore = (fixed: number, typed: number) => (typed ? fixed >= 3 * typed : fixed > 0)
 
 // As typed: near spellings don't count.
@@ -93,13 +99,17 @@ export default function SearchPage() {
   const category = slug ? getCategory(slug) : undefined
 
   const found = useMemo(() => (q ? searchCatalog(q, { limit: Infinity }) : NO_RESULTS), [q])
-  // A likelier spelling ("nutrition" for "nutritoin"), offered when it finds clearly more.
+  // A likelier spelling ("nutrition" for "nutritoin") or the topic alone ("climate change" for
+  // "climate change webinar"), offered when it finds clearly more.
   const fix = useMemo(() => {
-    const text = found.correction
-    if (!text || found.exact > FEW_RESULTS) return undefined
+    if (!q || found.exact > FEW_RESULTS) return undefined
+    const text = found.correction ?? topicOf(q)
+    if (!text) return undefined
     const fixed = searchCatalog(text, { limit: Infinity })
-    return clearlyMore(fixed.exact, found.exact) ? { text, videos: fixed.videos } : undefined
-  }, [found])
+    if (!clearlyMore(fixed.exact, found.exact)) return undefined
+    const respelt = text.split(' ').some((word) => !wordsOf(q).includes(` ${word} `))
+    return { text, videos: fixed.videos, respelt }
+  }, [q, found])
   // Nothing as typed: the fix's results, under a note saying so.
   const showingFix = fix !== undefined && found.exact === 0
   const all = showingFix ? fix.videos : found.videos
@@ -199,6 +209,15 @@ export default function SearchPage() {
   }, [])
 
   const count = results.length
+  const parts = useMemo(
+    () =>
+      q && !all.length
+        ? queryParts(q)
+            .slice(0, MAX_PARTS)
+            .map((text) => ({ text, count: searchVideos(text, { limit: Infinity }).length }))
+        : [],
+    [q, all],
+  )
   const where = category ? ` in ${category.name}` : ''
 
   return (
@@ -237,14 +256,16 @@ export default function SearchPage() {
                 ? `No videos${where} match “${q}”`
                 : `${count.toLocaleString('en')} ${count === 1 ? 'video' : 'videos'}${where}`}
           </p>
-          {fix && (
+          {fix && (fix.respelt || !showingFix) && (
             <p>
               <Link
                 to={searchPath(fix.text)}
                 state={SUBMITTED}
                 className={`inline-flex min-h-10 items-center text-sm ${TEXT_LINK}`}
               >
-                {`Did you mean “${fix.text}”?`}
+                {fix.respelt
+                  ? `Did you mean “${fix.text}”?`
+                  : `See all ${fix.videos.length.toLocaleString('en')} videos for “${fix.text}”`}
               </Link>
             </p>
           )}
@@ -323,21 +344,46 @@ export default function SearchPage() {
             </>
           ) : (
             <>
-              <EmptyState icon={<SearchIcon />} title="Nothing matched" compact className="tv-spot">
-                <p key={category ? 'in' : 'all'}>
-                  Check the spelling, try fewer or broader words
-                  {category ? (
-                    <>
-                      , or{' '}
-                      <Link to={{ search: filterLink() }} className={TEXT_LINK}>
-                        search all collections
-                      </Link>
-                    </>
-                  ) : (
-                    ', or start from a topic below'
-                  )}
-                  .
-                </p>
+              <EmptyState
+                icon={<SearchIcon />}
+                title="Nothing matched"
+                compact
+                className="tv-spot"
+                action={
+                  parts.length > 0 && (
+                    <ul role="list" className="flex flex-wrap justify-center gap-2">
+                      {parts.map((part) => (
+                        <li key={part.text}>
+                          <Chip to={searchPath(part.text)} active={false} count={part.count}>
+                            {part.text}
+                          </Chip>
+                        </li>
+                      ))}
+                    </ul>
+                  )
+                }
+              >
+                {parts.length > 0 ? (
+                  <p key="parts">
+                    No video has all of these words. Search for one of them, or start from a topic
+                    below.
+                  </p>
+                ) : (
+                  <p key={category ? 'in' : 'all'}>
+                    Check the spelling, try fewer or broader words
+                    {category ? (
+                      <>
+                        , or{' '}
+                        <Link to={{ search: filterLink() }} className={TEXT_LINK}>
+                          search all collections
+                        </Link>
+                      </>
+                    ) : (
+                      ', or start from a topic below'
+                    )}
+                    .
+                  </p>
+                )}
               </EmptyState>
               <Suggestions />
             </>

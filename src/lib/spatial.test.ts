@@ -560,6 +560,9 @@ describe('sideways rows', () => {
       expect(document.activeElement?.id).toBe('a4-link')
       expect(scrollTo).toHaveBeenLastCalledWith(expect.objectContaining({ left: 320 }))
       expect(scrollIntoView.mock.contexts.at(-1)).toBe(track)
+      // In this order: Safari before 27 would stop the row.
+      const last = (f: typeof scrollTo) => f.mock.invocationCallOrder.at(-1)
+      expect(last(scrollTo)).toBeGreaterThan(last(scrollIntoView)!)
     } finally {
       delete (HTMLElement.prototype as Partial<HTMLElement>).scrollIntoView
     }

@@ -65,7 +65,7 @@ const profile = (over: Partial<Profile>): Profile => ({
   saved: [],
   ...over,
 })
-const NOW = 1_800_000_000_000
+const NOW = Date.now()
 
 const shipped = videos
 beforeEach(() => setCatalog(list))
@@ -413,6 +413,21 @@ describe('recommendForProfile search slots', () => {
     expect(
       recommendForProfile(taste, { limit: 4 }).filter((v) => v.tags.includes('Nursing')),
     ).toHaveLength(1)
+  })
+
+  it('weighs the views by their order where the clock was wrong for a while', () => {
+    setCatalog([...list, ...bakers, ...nurses])
+    const now = Date.now()
+    const seen = (...at: number[]) =>
+      ids(
+        recommendForProfile(
+          profile({ watched: ['n0', 'k0', 'a'].map((id, i) => ({ id, at: at[i] })) }),
+          { limit: 8 },
+        ),
+      )
+    const right = seen(now, now - 1, now - 2)
+    expect(seen(now, now + 1e11, now - 2)).toEqual(right)
+    expect(seen(0, now - 1, now - 2)).toEqual(right)
   })
 
   it('reserves nothing without a search', () => {

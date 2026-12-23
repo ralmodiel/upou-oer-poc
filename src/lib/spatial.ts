@@ -29,7 +29,7 @@
 // text; ↑ / ↓ leave them, except a search field whose suggestion list is open (an expanded
 // combobox), which walks the list with them.
 import { useEffect } from 'react'
-import { isEditable } from './shortcuts'
+import { isComposing, isEditable } from './shortcuts'
 
 export type Direction = 'up' | 'down' | 'left' | 'right'
 
@@ -477,9 +477,10 @@ export function focusAndReveal(target: HTMLElement, instant = false): boolean {
   // shows whole from there: on a phone it would sit below the fold, so it is centred as in any row.
   const whole = topKeeps(track?.closest<HTMLElement>('[data-reveal-whole]'), shape)
   if (track && left !== null && typeof track.scrollTo === 'function') {
-    track.scrollTo({ left, behavior })
+    // The row last: brought into view after that, it stands still again (Safari before 27).
     if (whole) whole.scrollIntoView?.({ block: 'start', inline: 'nearest', behavior })
     else track.scrollIntoView?.({ block: 'center', inline: 'nearest', behavior })
+    track.scrollTo({ left, behavior })
   } else if (whole) {
     whole.scrollIntoView?.({ block: 'start', inline: 'nearest', behavior })
   } else if (typeof shape.scrollIntoView === 'function') {
@@ -572,6 +573,7 @@ export function useSpatialNavigation() {
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
+      if (isComposing(e)) return
       const dir = DIRECTION_OF_KEY[e.key]
       if (dir) {
         if (keepsArrow(e.target, dir)) return

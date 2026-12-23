@@ -46,13 +46,15 @@ const VIEWER_INPUT = ['wheel', 'touchstart', 'pointerdown', 'keydown'] as const
 // Things the viewer does in the list that end the following of the row now playing (UpNext).
 const TAKE_OVER = ['wheel', 'touchstart', 'pointerdown', 'keydown', 'focusin'] as const
 
+/** A click that opens a tab or window (a modifier key): the browser's own. */
+const opensTab = (e: MouseEvent) => e.button > 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey
+
 /**
  * A row other than the one now playing, chosen: the page changes in one view transition
- * (swapWatchPage), unless motion is unwelcome. A click that opens a tab or window (a modifier key)
- * is left to the browser, unmarked.
+ * (swapWatchPage), unless motion is unwelcome.
  */
 function choose(e: MouseEvent, id: string, go: () => void) {
-  if (e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return
+  if (opensTab(e)) return
   keepFocusOn = lastInput() === 'keyboard' ? id : null
   if (swapWatchPage(go)) e.preventDefault()
 }
@@ -265,7 +267,9 @@ export default function UpNext({ video, list }: { video: Video; list: UpNextList
   if (!items.length) return null
   const linkState = withPlaylist(location.state, list.asPlaylist())
   // The row now playing stays where it is; choosing it again goes nowhere.
-  const stay = (e: MouseEvent) => e.preventDefault()
+  const stay = (e: MouseEvent) => {
+    if (!opensTab(e)) e.preventDefault()
+  }
 
   return (
     <section className="watch-upnext">

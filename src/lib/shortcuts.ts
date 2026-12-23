@@ -41,6 +41,12 @@ export function isEditable(target: EventTarget | null): boolean {
   return target instanceof HTMLInputElement && !NON_TEXT_INPUTS.has(target.type)
 }
 
+/**
+ * True for a key that a composing keyboard (Japanese, Chinese…) takes for itself, as ↓ to go through
+ * the characters it offers. On a Mac it still arrives as ArrowDown or Escape; only the code tells.
+ */
+export const isComposing = (e: KeyboardEvent): boolean => e.keyCode === 229
+
 // A field holding text keeps it on Esc; anything else steps back.
 const holdsText = (el: HTMLElement) =>
   el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement

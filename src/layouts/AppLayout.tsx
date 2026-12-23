@@ -109,7 +109,8 @@ const RELOADED_KEY = 'upou:chunk-reload'
 function reloadOnce(): boolean {
   try {
     const last = Number(sessionStorage.getItem(RELOADED_KEY))
-    if (last && Date.now() - last < 60_000) return false
+    // Either way: the clock may have been set back since.
+    if (last && Math.abs(Date.now() - last) < 60_000) return false
     sessionStorage.setItem(RELOADED_KEY, String(Date.now()))
   } catch {
     return false

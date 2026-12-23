@@ -17,6 +17,7 @@ import { useNavigate } from 'react-router'
 import { catalogComplete, isCatalogComplete } from '../data/catalog'
 import { langOf } from '../lib/format'
 import { useSearchHistory } from '../lib/history'
+import { isComposing } from '../lib/shortcuts'
 import { prefersReducedMotion } from './hooks'
 import {
   suggestionsWarmup,
@@ -184,7 +185,12 @@ export function useSearchSuggestions(
   }
 
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
-    if (!shown || e.altKey || e.ctrlKey || e.metaKey || e.nativeEvent.isComposing) return
+    if (isComposing(e.nativeEvent)) {
+      // Chrome would clear the whole field with the Esc that ends the composing.
+      if (e.key === 'Escape') e.preventDefault()
+      return
+    }
+    if (!shown || e.altKey || e.ctrlKey || e.metaKey) return
     const last = items.length - 1
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault()

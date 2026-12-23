@@ -132,6 +132,17 @@ describe('Up next and the row now playing', () => {
       .getAllByRole('link')
       .find((link) => link.getAttribute('aria-current') === 'true')!
     expect(row).toHaveTextContent('Similar video 6')
+    // Pressed, it goes nowhere; a click that opens a tab is the browser's.
+    const taken: boolean[] = []
+    const note = (e: Event) => {
+      taken.push(e.defaultPrevented)
+      e.preventDefault() // jsdom cannot follow a link
+    }
+    window.addEventListener('click', note)
+    fireEvent.click(row)
+    fireEvent.click(row, { ctrlKey: true })
+    window.removeEventListener('click', note)
+    expect(taken).toEqual([true, false])
     // A whole page load, on a playlist page too, plays the list's entrance.
     expect(ol).toHaveAttribute('data-entrance')
 

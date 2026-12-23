@@ -650,11 +650,17 @@ function profileVector(idx: Index, profile: Profile): Vec | undefined {
     }
   }
   const watched = profile.watched.filter((e) => idx.pos.has(e.id))
-  const latest = watched.reduce((t, e) => Math.max(t, stampOf(e.at)), 0)
-  for (const e of watched) {
-    const age = latest - stampOf(e.at)
-    add(idx.docs[idx.pos.get(e.id) as number], 0.5 ** (age / HALF_LIFE_MS))
+  // Newest first; no view lies before the one it followed, nor ahead of now. A clock that was wrong
+  // for a while (a TV that has not fetched the time yet) would make a view all that counts, or nothing.
+  const now = Date.now()
+  let at = 0
+  const times = watched.map(() => 0)
+  for (let i = watched.length - 1; i >= 0; i--) {
+    times[i] = at = Math.min(now, Math.max(at, stampOf(watched[i].at)))
   }
+  watched.forEach((e, i) => {
+    add(idx.docs[idx.pos.get(e.id) as number], 0.5 ** ((at - times[i]) / HALF_LIFE_MS))
+  })
   for (const s of profile.searches.slice(0, RECENT_SEARCHES)) {
     add(queryVector(idx, s.q), SEARCH_WEIGHT)
   }

@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, Outlet, RouterProvider } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
@@ -121,6 +121,23 @@ describe('Header search suggestions', () => {
     await userEvent.keyboard('{Escape}')
     expect(field()).not.toHaveFocus()
     expect(field()).toHaveValue('clim')
+    expect(router.state.location.key).toBe(at)
+  })
+
+  it('leave a composing keyboard its keys, in the list, the field and the app', async () => {
+    const router = renderShell()
+    await typeAndList('clim')
+    const at = router.state.location.key
+    // As Chrome and Safari on a Mac send them while characters are being chosen.
+    const press = (key: string) => fireEvent.keyDown(field(), { key, keyCode: 229 })
+    for (const key of ['ArrowDown', 'Enter', 'Escape']) press(key)
+    expect(field()).toHaveAttribute('aria-expanded', 'true')
+    expect(field()).not.toHaveAttribute('aria-activedescendant')
+    await userEvent.keyboard('{Escape}')
+    for (const key of ['ArrowDown', 'ArrowUp']) expect(press(key)).toBe(true)
+    // Not left to Chrome, which clears a search field on Esc.
+    expect(press('Escape')).toBe(false)
+    expect(field()).toHaveFocus()
     expect(router.state.location.key).toBe(at)
   })
 

@@ -178,6 +178,8 @@ phone LCP image starts with the HTML (360×780: median 352 vs 456 ms at CPU 1x, 
   so focus never has to enter the iframe.
 - A box that only scrolls (rows, chip rows, Up next's list) has `tabIndex={-1}`: Firefox would make
   it a Tab stop of its own, with no ring to show for it.
+- A key that a composing keyboard (Japanese, Chinese) takes for itself comes with code 229, whatever
+  its name: the app leaves it alone (`isComposing`).
 - Tab order follows the visual order; `/` focuses the search field; the My List toggle and
   Quick look are reachable from every card.
 

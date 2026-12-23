@@ -52,4 +52,22 @@ describe('lite profile', () => {
     window.removeEventListener('scrollend', ended)
     vi.useRealTimers()
   })
+  it('opens and closes a dialog where the engine has none (Safari before 15.4)', async () => {
+    vi.stubGlobal('HTMLDialogElement', undefined)
+    await load(DESKTOP)
+    // What such an engine makes of <dialog>.
+    const dialog = document.createElement('unheard') as unknown as HTMLDialogElement
+    const closed = vi.fn()
+    dialog.addEventListener('close', closed)
+    dialog.showModal()
+    expect(dialog.open).toBe(true)
+    dialog.close()
+    dialog.close()
+    expect(dialog.open).toBe(false)
+    expect(closed).toHaveBeenCalledOnce()
+    document.documentElement.removeAttribute('data-no-dialog')
+    for (const key of ['open', 'showModal', 'close']) {
+      Reflect.deleteProperty(HTMLUnknownElement.prototype, key)
+    }
+  })
 })

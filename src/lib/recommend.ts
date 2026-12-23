@@ -152,7 +152,7 @@ const dot = (lookup: ReadonlyMap<number, number>, v: Vec): number => {
 
 const YEAR_RE = /^(?:19|20)\d\d$/
 const SEPARATOR_RE = /\s[|:–—-]\s|[|:–—]/u
-const NUMBER_RE = /(?<=\s|^)#?(\d+)\b/g
+const NUMBER_RE = /(?:\s|^)#?(\d+)\b/g
 // A key made only of these words (or stopwords) names a format, not a series.
 const FORMAT_WORDS = new Set(
   'webinar lecture talk talks introduction intro overview opening closing remarks message welcome documentary interview special'.split(

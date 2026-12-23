@@ -130,7 +130,8 @@ const spaFallbackPlugin = (): Plugin => {
     configResolved: (config) => {
       outDir = resolve(config.root, config.build.outDir)
     },
-    closeBundle: () => copyFile(resolve(outDir, 'index.html'), resolve(outDir, '404.html')),
+    // Not closeBundle: that runs after a failed build too, and its own error would hide the reason.
+    writeBundle: () => copyFile(resolve(outDir, 'index.html'), resolve(outDir, '404.html')),
   }
 }
 
@@ -181,6 +182,9 @@ const legacyLayersPlugin = (): Plugin => ({
     let layered = ''
     let own = ''
     for (const file of Object.values(bundle)) {
+      // Safari before 16.4 cannot read a script that holds one: nothing of the app would start.
+      if (file.type === 'chunk' && /\(\?<[=!]/.test(file.code))
+        this.error(`${file.fileName}: a regular expression with a lookbehind, say it without`)
       if (file.type !== 'asset' || !file.fileName.endsWith('.css')) continue
       file.source = olderRules(physical(String(file.source)))
       for (const [head, body] of blocks(file.source))

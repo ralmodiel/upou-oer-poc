@@ -37,6 +37,12 @@ html dialog.tv-sheet::backdrop {
 /* Dark: Privacy and Shortcuts catch a faint light from above (no picture in them). */
 .tv-sheet {
   --sheet-pad: 1.25rem;
+  /* Older TVs (Chromium 79 to 87) lay an open dialog on the page, not on the screen, at any height. */
+  position: fixed;
+  inset-block: 0;
+  max-height: calc(var(--screen-h) - 2rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   background-image: linear-gradient(to bottom, var(--page-sheen), transparent 14rem);
 }
 /* A phone on its side (land:) gets the wide, rounded panel. */

@@ -27,7 +27,7 @@ describe('the sticky stage under lg', () => {
 
   it('keeps focused rows clear of the stack as it is stuck', () => {
     expect(sticky).toMatch(
-      /scroll-padding-top: calc\(var\(--header-h\) \+ var\(--stack\) \+ var\(--stuck-h\) \+ var\(--focus-air\)\)/,
+      /scroll-padding-top: calc\(\s*var\(--header-h\) \+ var\(--stack\) \+ var\(--stuck-h\) \+ var\(--focus-air, 1rem\)\s*\)/,
     )
   })
 
@@ -37,6 +37,13 @@ describe('the sticky stage under lg', () => {
     expect(sticky).toMatch(/--focus-air: clamp\(\s*0px,[^;]*- 6\.5rem[^;]*\/\s*2,\s*1rem\s*\);/)
     expect(sticky).toMatch(
       /--focus-air: clamp\([^;]*var\(--tabbar-h\) -\s*env\(safe-area-inset-bottom/,
+    )
+  })
+
+  it('leaves nothing pushed down sideways where the stage cannot shrink (before Safari 26)', () => {
+    // Relative, with the sticky place's `top` kept, the player stood 65px low, over the title.
+    expect(sticky).toMatch(
+      /@supports not \(\(animation-timeline[^@]*@media \(orientation: landscape\) \{[^@]*\.watch-stage-wrap \{\s*position: relative;\s*top: auto;/,
     )
   })
 

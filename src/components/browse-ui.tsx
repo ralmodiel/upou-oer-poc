@@ -163,11 +163,11 @@ export function SeeAllTile({ to, count, title, tone, tabIndex }: SeeAll & { tabI
         aria-hidden="true"
         className={`card-bar absolute inset-x-0 top-0 h-1.5 bg-(image:--gradient-band) ${MARK[tone]}`}
       />
-      <span className="flex size-full flex-col justify-end p-[7cqi]">
+      <span className="flex size-full flex-col justify-end p-[7%]">
         <span className="font-display text-[length:clamp(1.125rem,11cqi,2rem)] leading-tight text-ink transition-colors group-hover/all:text-maroon">
           See all
         </span>
-        <span className="mt-[2cqi] flex items-center justify-between gap-2 text-sm text-ink-2">
+        <span className="mt-[2.3%] flex items-center justify-between gap-2 text-sm text-ink-2">
           <span>{count.toLocaleString('en')} videos</span>
           <span
             aria-hidden="true"

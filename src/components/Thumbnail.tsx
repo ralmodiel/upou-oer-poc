@@ -22,7 +22,7 @@ const retryOrFail = (img: HTMLImageElement, fallback: string) => {
  * Stand-in for a video with no usable image (every still flagged): its title in the display serif
  * on the collection's brand band under a short rule, like the reel's type-only cards; never a blank
  * or dark box. Narrow tiles keep the title, in two lines. Decorative: the card names the video
- * already.
+ * already. Spaces in %, which go by the tile's width as cqi does, for engines without container units.
  */
 export function TitleTile({ video, className = '' }: { video: Video; className?: string }) {
   const band = BAND[tileToneOf(video)]
@@ -32,9 +32,9 @@ export function TitleTile({ video, className = '' }: { video: Video; className?:
       data-title-tile=""
       className={`absolute inset-0 overflow-hidden select-none @container ${band.fill} ${band.text} ${className}`}
     >
-      <div className="flex size-full flex-col justify-end p-[7cqi] @max-[8rem]:p-[6cqi]">
+      <div className="flex size-full flex-col justify-end p-[7%] @max-[8rem]:p-[6%]">
         <span
-          className={`mb-[4cqi] h-[clamp(2px,0.9cqi,5px)] w-[min(16cqi,4rem)] shrink-0 rounded-pill ${band.rule}`}
+          className={`mb-[4.6%] h-[clamp(2px,2.1%,5px)] w-[min(18.6%,4rem)] shrink-0 rounded-pill ${band.rule}`}
         />
         <span className="line-clamp-3 font-display text-[length:clamp(0.75rem,9.5cqi,2.25rem)] leading-[1.08] text-balance @max-[8rem]:line-clamp-2">
           {video.title}

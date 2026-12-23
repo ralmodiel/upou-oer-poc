@@ -109,7 +109,7 @@ export function hookFrom(text: string, max = 110): string {
     .trim()
     .replace(/^in this (video|episode|lecture|session|talk),\s*/i, '')
   if (!clean) return ''
-  const sentences = clean.split(/(?<=[.!?])\s+(?=["'“(\p{Lu}\d])/u)
+  const sentences = clean.replace(/([.!?]) (?=["'“(\p{Lu}\d])/gu, '$1\n').split('\n')
   // Join fragments so abbreviations like "Dr." never end the hook early.
   let hook = sentences[0]
   for (let i = 1; i < sentences.length && hook.length < 60; i++) hook += ` ${sentences[i]}`

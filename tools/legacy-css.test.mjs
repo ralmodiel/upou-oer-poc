@@ -25,13 +25,16 @@ test.each([
     '.x{height:100dvh;min-height:2lh;padding:10cqi}',
     '.x{height:100vh;min-height:2.75em;padding:1.7vw}',
   ],
+  ['.h-\\[100dvh\\]{height:100dvh}', '.h-\\[100dvh\\]{height:100vh}'],
 ])('older words for %s', (css, older) => {
   expect(olderWords(css).startsWith(older)).toBe(true)
 })
 
 test('a flex gap becomes margins, only where flex gap is unknown', () => {
   const css = olderWords('.x{color:red}.gap-1\\.5{gap:6px}')
-  expect(css).toContain('.x{color:red}.gap-1\\.5{gap:6px}@supports not (appearance:none){')
+  expect(css).toContain(
+    '.x{color:red}.gap-1\\.5{gap:6px}@supports (not (appearance:none)) and (not (inset:0)){',
+  )
   expect(css).toContain('>*+:not([class*=ml-]):not(.absolute):not(.sr-only){margin-left:6px}')
 })
 

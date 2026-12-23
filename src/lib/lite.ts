@@ -61,6 +61,27 @@ for (const proto of [Array.prototype, String.prototype] as { at?: unknown }[]) {
   }
 }
 
+// Safari before 15.4 has no <dialog>: opened and closed by hand, laid on top by index.css.
+// shortcut: Close and Back end it; no Esc, no tap beside it, and the page behind stays live.
+if (typeof HTMLDialogElement === 'undefined') {
+  document.documentElement.setAttribute('data-no-dialog', '')
+  const dialog = HTMLUnknownElement.prototype as unknown as HTMLDialogElement
+  Object.defineProperty(dialog, 'open', {
+    get(this: Element) {
+      return this.hasAttribute('open')
+    },
+  })
+  dialog.showModal = function () {
+    this.setAttribute('open', '')
+    this.focus()
+  }
+  dialog.close = function () {
+    if (!this.open) return
+    this.removeAttribute('open')
+    this.dispatchEvent(new Event('close'))
+  }
+}
+
 // Safari before 26.2 and Chromium before 114 have no `scrollend`: say it once the page rests.
 if (!('onscrollend' in window)) {
   let rest = 0

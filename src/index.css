@@ -650,6 +650,29 @@ html[data-lite] *::backdrop {
     transform: scale(var(--zoom)) !important;
   }
 }
+/* Safari before 15.4 has no <dialog> (src/lib/lite.ts opens and closes it): on top, the page dimmed. */
+html[data-no-dialog] dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+}
+html[data-no-dialog] dialog:not([open]) {
+  display: none;
+}
+html[data-no-dialog] dialog[data-details] {
+  background-color: rgb(14 13 14 / 0.62);
+}
+html[data-no-dialog] dialog.tv-sheet {
+  height: fit-content;
+  box-shadow: 0 0 0 100vmax rgb(14 13 14 / 0.62);
+}
+/* Without color-mix() Tailwind's fallback for a faint ring in the text's colour is that colour in
+   full. */
+@supports not (color: color-mix(in srgb, red, red)) {
+  [class*='ring-current/'] {
+    --tw-ring-color: transparent;
+  }
+}
 
 /*
   Windows High Contrast and other forced palettes drop every background, so a switch that is on, the

@@ -189,6 +189,16 @@ describe('Personal rows', () => {
     expect(region.querySelector('.row-still')).not.toBeNull()
   })
 
+  // jsdom applies no stylesheets, so this reads browse.css itself (tests run from the repo root).
+  it('fade no words of the whole card at the left between their ends', () => {
+    type Fs = { readFileSync(path: string, encoding: 'utf8'): string }
+    const node = (globalThis as unknown as { process: { getBuiltinModule(id: 'node:fs'): Fs } })
+      .process
+    const css = node.getBuiltinModule('node:fs').readFileSync('src/components/browse.css', 'utf8')
+    expect(css).toMatch(/98% \{[^}]*--row-tail-l: 0px;/)
+    expect(css).toMatch(/100% \{[^}]*--row-tail-l: var\(--row-peek\);/)
+  })
+
   it('include Recently viewed, with its own buttons', () => {
     renderAt(<RecentlyViewed videos={lectures.slice(0, 8)} />)
     const region = screen.getByRole('region', { name: 'Recently viewed' })

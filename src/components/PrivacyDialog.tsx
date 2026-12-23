@@ -145,7 +145,7 @@ export default function PrivacyDialog() {
       aria-labelledby={titleId}
       {...backdrop}
       onClose={onClose}
-      className="tv-sheet m-auto max-h-[calc(100dvh-2rem)] w-[min(36rem,calc(100%-min(2rem,10vw)-2*var(--inset-x)))] overflow-y-auto overscroll-contain shell-scroll rounded-card border border-glass-border bg-surface p-0 text-ink shadow-(--shadow-elev-3) outline-none backdrop:bg-overlay motion-safe:transition-[opacity,translate] motion-safe:duration-200 motion-safe:starting:open:translate-y-2 motion-safe:starting:open:opacity-0"
+      className="tv-sheet m-auto w-[min(36rem,calc(100%-min(2rem,10vw)-2*var(--inset-x)))] shell-scroll rounded-card border border-glass-border bg-surface p-0 text-ink shadow-(--shadow-elev-3) outline-none backdrop:bg-overlay motion-safe:transition-[opacity,translate] motion-safe:duration-200 motion-safe:starting:open:translate-y-2 motion-safe:starting:open:opacity-0"
     >
       {/* The title and Close stay in view while the panel scrolls (phones). */}
       <div className="tv-sheet-head sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-glass-border bg-surface px-(--sheet-pad) pt-(--sheet-pad) pb-3">

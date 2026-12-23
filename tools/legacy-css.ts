@@ -1,4 +1,5 @@
-// The last step for legacy-layers.css (vite.config.ts), which only engines before Chromium 99 load:
+// The last step for legacy-layers.css (vite.config.ts), which only engines before Chromium 99 load
+// (and Safari before 15.4, which needs less of it):
 // the TVs of 2021 to 2023 (LG webOS 6 to 23, Samsung Tizen 6.5 and 7) are Chromium 79 to 94. One
 // word such an engine does not know makes it drop the whole rule, and neither Tailwind nor Vite
 // rewrites these, so their few shapes are said in older words here.
@@ -33,7 +34,8 @@ const focusRules = (css: string): string =>
 export const olderFocus = (css: string) => beforeFocusVisible(focusRules(css))
 
 // Flex gap needs 84 (webOS 6 is 79). In a plain row or column a margin says the same; one that wraps
-// or turns with the screen's width goes without.
+// or turns with the screen's width goes without. `appearance` came with it in Chromium, `inset` in
+// Safari (14.1), which loads this file up to 15.3.
 const gapMargins = (css: string) => {
   const item = '>*+:not([class*=ml-]):not(.absolute):not(.sr-only)'
   const plain = ":not([class*=grid]):not([class*=flex-wrap]):not([class*=':flex-'])"
@@ -45,7 +47,7 @@ const gapMargins = (css: string) => {
       `${name}[class*=flex]${plain}>svg:only-child{margin-right:${size}}` +
       (name!.includes('-x-') ? '' : `${name}[class*=flex-col]${plain}${item}{margin-top:${size}}`),
   )
-  return `@supports not (appearance:none){${rules.join('')}}`
+  return `@supports (not (appearance:none)) and (not (inset:0)){${rules.join('')}}`
 }
 
 export const olderWords = (css: string) =>
@@ -77,11 +79,15 @@ export const olderWords = (css: string) =>
       /(?<=[{}])[^{}]*(?<!\\):focus-visible[^{}]*\{[^{}]*\}/g,
       (rule) => rule + beforeFocusVisible(rule),
     )
-    // dvh needs 108, lh 109 (its only use is card titles, set `/snug`).
-    .replace(/(\d)dvh\b/g, '$1vh')
-    .replace(/:([\d.]+)lh\b/g, (_, n) => `:${n * 1.375}em`)
-    // Container units need 105; all of them size a card's own text, and a card is about 17vw on a TV.
-    .replace(/([\d.]+)cqi\b/g, (_, n) => `${+(n * 0.17).toFixed(3)}vw`) + gapMargins(css)
+    // Units, in the values only: a class keeps its name (`max-h-[calc(100dvh-2rem)]`).
+    .replace(/\{[^{}]+\}/g, (values) =>
+      values
+        // dvh needs 108, lh 109 (its only use is card titles, set `/snug`).
+        .replace(/(\d)dvh\b/g, '$1vh')
+        .replace(/:([\d.]+)lh\b/g, (_, n) => `:${n * 1.375}em`)
+        // Container units need 105; all of them size a card's own text, and a card is about 17vw on a TV.
+        .replace(/([\d.]+)cqi\b/g, (_, n) => `${+(n * 0.17).toFixed(3)}vw`),
+    ) + gapMargins(css)
 
 /** Every stylesheet goes through this one. */
 export const olderRules = (css: string) =>

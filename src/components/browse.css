@@ -253,7 +253,8 @@ html[data-quick-look] {
     98% {
       --row-fade-l: calc(var(--row-bleed) - 0.75rem);
       --row-fade-r: calc(var(--row-bleed) - 0.75rem);
-      --row-tail-l: var(--row-peek);
+      /* Between the ends a whole card stands at the left; only the row's end cuts one there. */
+      --row-tail-l: 0px;
       --row-tail-r: var(--row-peek);
     }
     100% {

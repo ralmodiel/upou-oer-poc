@@ -894,6 +894,8 @@ describe('WatchPage', () => {
     const field = await screen.findByRole('textbox', { name: 'Page link' })
     expect(field).toHaveValue(canonicalUrl(`/watch/${testVideo.id}`))
     expect(field).toHaveAttribute('readonly')
+    // Focused, not only selected: it opens below the fold on a phone, and focus scrolls to it.
+    expect(field).toHaveFocus()
   })
 
   it('Back returns to the previous page, or home (replacing the entry) on a direct load', async () => {

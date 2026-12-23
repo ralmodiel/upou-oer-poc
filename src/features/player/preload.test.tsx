@@ -147,6 +147,26 @@ describe('a player loaded behind the preview', () => {
     expect(frame).toHaveClass('opacity-100')
   })
 
+  it('hands focus to the stage when the link or the key that has it leaves', () => {
+    vi.useFakeTimers()
+    const { container, send, reveal } = warmPlayer()
+    // The page's stage (WatchPage): its ↓ goes to the first control inside.
+    container.className = 'watch-stage'
+    container.tabIndex = -1
+    send('onReady')
+    reveal()
+    act(() => vi.advanceTimersByTime(1500))
+    act(() => vi.advanceTimersByTime(10_000))
+    screen.getByRole('link', { name: 'Try YouTube' }).focus()
+    fireEvent.load(screen.getByTitle(/YouTube video\)$/))
+    expect(screen.queryByRole('alert')).toBeNull()
+    expect(container).toHaveFocus()
+    screen.getByRole('button', { name: 'Play' }).focus()
+    send('onError', 150)
+    expect(screen.getByRole('alert')).toBeInTheDocument()
+    expect(container).toHaveFocus()
+  })
+
   it('keeps waiting while it buffers', () => {
     vi.useFakeTimers()
     const { frame, send, reveal } = warmPlayer()

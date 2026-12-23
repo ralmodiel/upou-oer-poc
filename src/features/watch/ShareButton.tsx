@@ -36,7 +36,8 @@ export default function ShareButton({ video, quick = false }: { video: Video; qu
 
   useEffect(() => () => clearTimeout(timer.current), [])
   useEffect(() => {
-    if (state === 'manual') fieldRef.current?.select()
+    // Focus, which selects it (onFocus) and, unlike select(), brings it into view on a phone.
+    if (state === 'manual') fieldRef.current?.focus()
   }, [state])
 
   const share = async () => {

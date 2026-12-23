@@ -156,14 +156,27 @@ export function PlayerPoster({ video }: { video: Video }) {
   )
 }
 
+/**
+ * As a ref: what leaves with focus in it (the note's link as the video starts after all, the Play key
+ * as YouTube refuses) hands focus to the stage, so ↓ goes on from there, not from the page's top.
+ */
+const handBack = (el: HTMLElement | null) => () => {
+  if (el?.contains(document.activeElement))
+    el.closest<HTMLElement>('.watch-stage')?.focus({ preventScroll: true })
+}
+
 /** In place of a video that does not show: why, and the way to YouTube. */
 function PlayerNote({ video, title, text }: { video: Video; title: string; text: string }) {
   return (
-    <div role="alert" className="@container absolute inset-0 z-10 flex overflow-y-auto bg-surface">
+    <div
+      ref={handBack}
+      role="alert"
+      className="@container absolute inset-0 z-10 flex overflow-y-auto bg-surface"
+    >
       <div className="m-auto grid max-w-sm justify-items-center gap-2 p-4 text-center text-sm text-pretty text-ink-2 sm:text-base">
         <p className="font-semibold text-ink">{title}</p>
         {/* A small phone held sideways has room for the first line and the link only. */}
-        <p className="@max-3xs:sr-only">{text}</p>
+        <p className="@max-[19rem]:sr-only">{text}</p>
         <LinkButton size="sm" external href={watchUrl(video.youtubeId)} className="mt-1">
           Try YouTube
         </LinkButton>
@@ -461,7 +474,11 @@ export default function YouTubePlayer({
       {/* The key and, beside it while it has focus, the time and how far along (seen only). */}
       {/* Paused or ended: Up next's Now playing bars hold still (watch.css). */}
       {!warm && (
-        <div className="watch-player-keys" data-paused={state === 2 || state === 0 || undefined}>
+        <div
+          ref={handBack}
+          className="watch-player-keys"
+          data-paused={state === 2 || state === 0 || undefined}
+        >
           <button
             ref={keyRef}
             type="button"

@@ -1382,14 +1382,18 @@
   }
 }
 
-/* A phone held sideways, under the browser's bars: too low for type, so pictures only, and a band for the controls. */
+/*
+  A phone held sideways, under the browser's bars: too low for type, so pictures only, and a band for
+  the controls. Clipped, not display: none, which would start the type's timeline over as the phone
+  is turned upright.
+*/
 @container (max-height: 170px) {
   .reel:not([data-variant='preview']) > * {
     --band: calc(6cqh + 2.5 * var(--rem));
   }
 
   .reel:not([data-variant='preview']) :is(.reel-copy, .reel-ident, .reel-end-copy) {
-    display: none;
+    clip-path: inset(50%);
   }
 }
 

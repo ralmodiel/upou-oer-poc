@@ -827,9 +827,12 @@ html[data-watch] {
   visibility: hidden;
   opacity: 0;
 }
-/* The page keeps its h1 for screen readers during the preview (the article's opacity still hides it). */
+/* The page keeps its h1 for screen readers during the preview (the article's opacity still hides it).
+   In a tall window the lowered stage reaches down over it: unseen, it took every press on Sound and
+   Skip preview. */
 .watch-page:has(.watch-stage .reel) .watch-stage-wrap ~ article h1 {
   visibility: visible;
+  pointer-events: none;
 }
 
 @media (width < 64rem) {

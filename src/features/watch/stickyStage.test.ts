@@ -65,6 +65,13 @@ describe('phone fixes read from watch.css', () => {
     expect(css).not.toMatch(/\.watch-page:not\(:has\(\.watch-stage \.reel\)\)/)
   })
 
+  it('lets presses through the hidden title, which the lowered stage covers in a tall window', () => {
+    // At 1920 x 1200 it lay over Sound and Skip preview and took every press.
+    expect(css).toMatch(
+      /:has\(\.watch-stage \.reel\) \.watch-stage-wrap ~ article h1 \{\s*visibility: visible;\s*pointer-events: none;/,
+    )
+  })
+
   it('rests the stage wholly above the tab bar on a phone on its side', () => {
     expect(css).toMatch(
       /@media \(width < 48rem\) \{\s*html\[data-watch\] \{\s*--stage-cap: calc\(\s*\(var\(--screen-h\) - 8rem - var\(--tabbar-h\) - env\(safe-area-inset-bottom, 0px\)\) \* 16 \/ 9\s*\);/,

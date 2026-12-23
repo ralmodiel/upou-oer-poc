@@ -13,7 +13,7 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router'
 import { getVideo, isCatalogComplete } from '../data/catalog'
 import Speakers from '../features/watch/Speakers'
 import WatchCite from '../features/watch/WatchCite'
-import { showTitle } from '../lib/format'
+import { langOf, showTitle } from '../lib/format'
 import { useProfile } from '../lib/history'
 import { lastInput } from '../lib/pointer'
 import { isRecommenderReady, warmRecommenderAsync } from '../lib/recommend'
@@ -351,7 +351,7 @@ function DetailDialog({ video }: { video: Video }) {
           variant="secondary"
           onClick={close}
           // On a short screen it stays in view while the panel scrolls (it clears the side insets).
-          className="absolute top-3 right-3 z-10 md:top-4 md:right-4 land:fixed land:top-8 land:right-[calc(var(--inset-x)+2.5rem)]"
+          className="absolute top-3 right-3 z-10 focus-visible:ring-2 focus-visible:ring-surface md:top-4 md:right-4 land:fixed land:top-8 land:right-[calc(var(--inset-x)+2.5rem)]"
         />
 
         {/* From md the picture column (picture, Play / Save, How to cite, links) sits beside the
@@ -364,6 +364,7 @@ function DetailDialog({ video }: { video: Video }) {
             <PlayLink
               video={video}
               aria-label={`Play ${video.title}`}
+              lang={langOf(video.title)}
               data-autofocus=""
               data-spatial="over-entry"
               className="relative block max-md:focus-visible:outline-none max-md:focus-visible:after:absolute max-md:focus-visible:after:inset-0 max-md:focus-visible:after:shadow-[inset_0_0_0_3px_var(--color-focus)] md:rounded-card land:rounded-card"
@@ -431,6 +432,7 @@ function DetailDialog({ video }: { video: Video }) {
           >
             <h2
               id={titleId}
+              lang={langOf(video.title)}
               className={`ql-title font-display leading-tight text-balance text-ink ${
                 long ? 'text-xl sm:text-2xl' : 'text-2xl sm:text-3xl'
               }`}
@@ -445,7 +447,10 @@ function DetailDialog({ video }: { video: Video }) {
               </div>
             )}
             {video.description && (
-              <p className="mt-4 text-base leading-relaxed whitespace-pre-line text-ink-2">
+              <p
+                lang={langOf(video.description)}
+                className="mt-4 text-base leading-relaxed whitespace-pre-line text-ink-2"
+              >
                 {video.description}
               </p>
             )}

@@ -1,5 +1,6 @@
 import { useId, useState } from 'react'
 import { ChevronRightIcon } from '../../components/icons'
+import { langOf } from '../../lib/format'
 import './watch.css'
 
 // Four lines at the description's measure (watch.css) hold about 290 characters at most, so a
@@ -16,6 +17,7 @@ export default function WatchDescription({ text }: { text: string }) {
     <div className="watch-desc">
       <p
         id={id}
+        lang={langOf(text)}
         data-folded={(long && !open) || undefined}
         className="text-base leading-relaxed whitespace-pre-line text-ink-2"
       >

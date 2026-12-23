@@ -4,13 +4,31 @@
 // it from the home intro band, near the top. Keyboard wording appears only on mouse/trackpad devices.
 import { useEffect, useId, useRef } from 'react'
 import { HOW_IT_WORKS_EVENT, takeHowItWorksFocus, useHelp, useHowItWorks } from '../lib/howitworks'
-import { openShortcuts, useAppEvent } from '../lib/shortcuts'
+import { openShortcuts, useAppEvent, useCharacterKeys } from '../lib/shortcuts'
 import { prefersReducedMotion } from './hooks'
 import { BookmarkIcon, CheckIcon, FilmIcon, GridIcon, HelpIcon } from './icons'
 import Button from './ui/Button'
 
 const KBD =
   'rounded-md border border-line bg-surface-2 px-1.5 py-0.5 font-sans text-xs font-semibold text-ink'
+
+// The key is named only where it works.
+function SearchTip() {
+  const [characterKeys] = useCharacterKeys()
+  return (
+    <>
+      Collections group videos by subject.{' '}
+      <span className={characterKeys ? 'pointer-fine:hidden' : undefined}>
+        Use Search to find anything.
+      </span>
+      {characterKeys && (
+        <span className="hidden pointer-fine:inline">
+          Press <kbd className={KBD}>/</kbd> anywhere to search.
+        </span>
+      )}
+    </>
+  )
+}
 
 const STEPS = [
   {
@@ -29,15 +47,7 @@ const STEPS = [
     Icon: GridIcon,
     tone: 'bg-forest-soft text-forest',
     title: 'Browse by collection or search everything',
-    text: (
-      <>
-        Collections group videos by subject.{' '}
-        <span className="pointer-fine:hidden">Use Search to find anything.</span>
-        <span className="hidden pointer-fine:inline">
-          Press <kbd className={KBD}>/</kbd> anywhere to search.
-        </span>
-      </>
-    ),
+    text: <SearchTip />,
   },
 ]
 

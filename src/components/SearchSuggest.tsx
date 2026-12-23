@@ -15,6 +15,7 @@ import {
 } from 'react'
 import { useNavigate } from 'react-router'
 import { catalogComplete, isCatalogComplete } from '../data/catalog'
+import { langOf } from '../lib/format'
 import { useSearchHistory } from '../lib/history'
 import { prefersReducedMotion } from './hooks'
 import {
@@ -221,7 +222,9 @@ export function useSearchSuggestions(
           onClick={() => choose(item)}
           className="flex min-h-10 pointer-coarse:min-h-11 cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-ink aria-selected:bg-surface-2 aria-selected:outline-2 aria-selected:-outline-offset-2 aria-selected:outline-focus"
         >
-          <span className="min-w-0 flex-1 truncate">{item.label}</span>
+          <span lang={langOf(item.label)} className="min-w-0 flex-1 truncate">
+            {item.label}
+          </span>
           <span className="eyebrow shrink-0 text-ink-3">{KIND_LABEL[item.kind]}</span>
         </li>
       ))}

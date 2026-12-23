@@ -25,7 +25,7 @@ import WatchMeta from '../features/watch/WatchMeta'
 import WatchSource from '../features/watch/WatchSource'
 import WatchTags from '../features/watch/WatchTags'
 import '../features/watch/watch.css'
-import { showTitle } from '../lib/format'
+import { langOf, showTitle } from '../lib/format'
 import { useProfile } from '../lib/history'
 import { pageTitle, useSeo, videoSeo } from '../lib/seo'
 import { useGoBack } from '../lib/shortcuts'
@@ -228,7 +228,7 @@ function Watch({ video }: { video: Video }) {
 
   const crumbs: Crumb[] = [{ label: 'Browse', to: '/' }]
   if (category) crumbs.push({ label: category.name, to: `/collections/${category.slug}` })
-  crumbs.push({ label: video.title })
+  crumbs.push({ label: video.title, lang: langOf(video.title) })
 
   return (
     // At least a screen tall beside the player: Up next no longer lengthens the page there, and a
@@ -301,6 +301,7 @@ function Watch({ video }: { video: Video }) {
             <article className="pt-5">
               <Breadcrumbs items={crumbs} nowrap />
               <h1
+                lang={langOf(video.title)}
                 className="watch-title mt-3 font-display text-title text-balance text-ink"
                 data-long={video.title.length > LONG_TITLE || undefined}
               >

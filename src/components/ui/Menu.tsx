@@ -79,7 +79,10 @@ export default function Menu({
     const index = list.indexOf(e.target as HTMLElement)
     const go = (i: number) => {
       e.preventDefault()
-      list[(i + list.length) % list.length]?.focus()
+      const item = list[(i + list.length) % list.length]
+      item?.focus()
+      // Large text: the menu scrolls, and Firefox leaves an entry it shows half of where it is.
+      item?.scrollIntoView?.({ block: 'nearest' })
     }
     if (e.key === 'ArrowDown') go(index + 1)
     else if (e.key === 'ArrowUp') go(index - 1)
@@ -119,7 +122,7 @@ export default function Menu({
           role="menu"
           aria-label={label}
           onKeyDown={onKeyDown}
-          className="absolute top-full right-0 z-50 mt-1.5 min-w-60 rounded-card border border-glass-border bg-surface p-1.5 text-sm shadow-[inset_0_1px_0_var(--color-rim),var(--shadow-elev-3)] motion-safe:transition-[opacity,translate] motion-safe:duration-150 motion-safe:starting:-translate-y-1 motion-safe:starting:opacity-0"
+          className="absolute top-full right-0 z-50 mt-1.5 max-[18rem]:-right-3 max-h-[calc(var(--screen-h)-var(--header-h)-var(--tabbar-h)-env(safe-area-inset-bottom,0px)-1rem)] [@media(max-height:16rem)]:max-h-none min-w-[min(15rem,calc(100vw-3rem))] overflow-y-auto shell-scroll rounded-card border border-glass-border bg-surface p-1.5 text-sm shadow-[inset_0_1px_0_var(--color-rim),var(--shadow-elev-3)] motion-safe:transition-[opacity,translate] motion-safe:duration-150 motion-safe:starting:-translate-y-1 motion-safe:starting:opacity-0"
         >
           {sections.map((section, i) => (
             <div

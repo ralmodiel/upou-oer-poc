@@ -180,6 +180,24 @@ describe('useGlobalShortcuts', () => {
     expect(router.state.location.pathname).toBe('/')
   })
 
+  it('/ and ? do nothing once switched off in the sheet; Back still works', async () => {
+    const router = renderAt(['/', '/other'], <ShortcutsSheet />)
+    const focus = vi.fn()
+    window.addEventListener(FOCUS_SEARCH_EVENT, focus)
+    try {
+      await userEvent.keyboard('?')
+      await userEvent.click(screen.getByRole('switch', { name: 'Use the / and ? keys' }))
+      expect(screen.getAllByText('off')).toHaveLength(2)
+      await userEvent.keyboard('{Backspace}/?')
+      expect(focus).not.toHaveBeenCalled()
+      expect(screen.queryByRole('dialog')).toBeNull()
+      await userEvent.keyboard('{Escape}')
+      await waitFor(() => expect(router.state.location.pathname).toBe('/'))
+    } finally {
+      window.removeEventListener(FOCUS_SEARCH_EVENT, focus)
+    }
+  })
+
   it('/ asks for the search field and ? opens the sheet, but not while typing', async () => {
     renderAt(['/field'])
     const focus = vi.fn()

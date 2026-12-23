@@ -191,7 +191,9 @@ feature must be easy to find without instructions.
 - **Teach through empty states:** My List and Search explain what they do and
   offer one clear next step.
 - **Keyboard help:** a `?` key opens a small shortcuts sheet (Esc = Back, / = Search, Space/K in
-  the player belong to YouTube); the watch page shows "Esc to go back" once, subtly.
+  the player belong to YouTube); the watch page shows "Esc to go back" once, subtly. A switch in the
+  sheet turns `/` and `?` off (`upou:keys`), for viewers who speak to the device or press keys by
+  accident; Esc, Backspace and the arrows stay.
 - **Breadcrumbs** on collection and watch pages (Browse › Collection › Title); clear page titles.
 - **Self-describing reel controls:** Skip and Sound buttons have visible text; the reel's
   progress bar is visible; the "Starting in 3 · 2 · 1" countdown says what happens next.
@@ -725,7 +727,7 @@ The flatten/expand idea was dropped. The top of the home page now has a permanen
 
 - **Hero** (`src/components/Featured.tsx`, `Hero`): the picture is on the left. The detail column on the right opens with the "Featured" heading (gold rule and display h2), followed by the collection eyebrow, the title (h3), the facts line, the summary, and Play, More like this and Save. The picture has no frame (no ring, shadow or rounded corners): a mask melts its edges into the backdrop, most towards the details and the row below, as a streaming app's billboard (`.hero-still`). The details are on show already, so More like this opens the quick look on what it adds: its More like this row, focus on the first card (`#more-like-this`). On phones it stacks in this order: Featured, picture, details. It opens on the first featured video.
 - **Featured row**: every featured video is the first row of cards (`VideoGrid` row layout, `aria-label="Featured videos"`). It has no heading and no arrows. From lg all five fit in one line, and every home row now shows five cards from lg too (`.row`, `--row-cols: 5`, about 249px at 1440), so the rows match. Below lg it scrolls sideways at the usual card size. Also new follows as an ordinary row of five (`HOME.alsoNew` in `src/data/split.ts`), then the rest of the page.
-- **Cycle**: the hero moves to the next featured video after `ADVANCE_MS` (7 s) of no click or key press. It pauses while the pointer is over the hero or the row, while focus is in them, while a preview plays, while a dialog is open, or while the tab is hidden. A card under a resting pointer (`HOVER_INTENT_MS`, 150 ms) or a card in focus takes over the hero at once. The active card has a gold outline round its picture (no tint), and a thin gold line along its foot counts down to the next video. The line is hidden with reduced motion.
+- **Cycle**: the hero moves to the next featured video after `ADVANCE_MS` (7 s) of no click or key press. It pauses while the pointer is over the hero or the row, while focus is in them, while a preview plays, while a dialog is open, or while the tab is hidden. A card under a resting pointer (`HOVER_INTENT_MS`, 150 ms) or a card in focus takes over the hero at once. The active card has a gold outline round its picture (no tint), and a thin gold line along its foot counts down to the next video. The line is hidden with reduced motion. A pause button beside "Featured" stops it until pressed again, on the next visits too (`upou:hero-paused`); under reduced motion the hero holds still by itself and the button is hidden.
 - **Motion**: a View Transition, `html[data-hero-swap]`. The picture cross-fades in about 500 ms, while the text fades up out and settles back in. Pointer events pass through the transition layer. With reduced motion the swap is instant.
 - **Remote**: a card in the Featured row reveals the whole hero above it rather than centring the row. This uses `data-reveal-whole` in `lib/spatial.ts`. On screens under 56rem tall (laptops), the hero tightens so that hero and row fit together: two-line title and summary, no facts line, and the picture cut at its foot, never the text.
 - **Cue**: "More video resources below" shows from load until the footer comes into view (IntersectionObserver), and again after the footer leaves. It fades in once and nudges once. Each press scrolls the next row below the top one to the resting place, and from a keyboard it also focuses that row's first card. It steps aside while it would cover the card in focus, and it adds to `scroll-padding-bottom` while shown.
@@ -805,7 +807,7 @@ Paint only. Every measured box of the watch page stays within 2 px at 1366, 1920
   - A focused or hovered row's thumbnail gets the gold frame, a soft drop and a lift (−2px,
     scale 1.03). A focused row also takes the hover wash. None of this moves under reduced motion.
   - The Now playing row adds a faint forest edge (inset, 22%). Its level-meter bars rise and fall
-    (`.watch-eq`), and stay still under reduced motion.
+    for five beats, then rest (`.watch-eq`); under reduced motion they stay still.
   - Refresh turns 45° under the pointer. The Autoplay knob has a little depth, and the track has a
     soft forest halo when on.
   - The list's edge fades use eased stops (0.3 / 0.75 / 1) instead of a straight ramp.
@@ -826,7 +828,7 @@ Paint only. Every measured box of the watch page stays within 2 px at 1366, 1920
 
 ### Quick look and secondary pages
 
-- **One stylesheet:** `src/components/pages.css`, unlayered, imported by the components and pages that use it. Paint only: no rule changes a box size or position (layout guard: every measured box within 2 px at 1366, 1920 and 390).
+- **One stylesheet:** `src/components/pages.css`, unlayered, imported by the components and pages that use it. Paint only, except the spacing of the two sheets (`.tv-sheet`): no other rule changes a box size or position (layout guard: every measured box within 2 px at 1366, 1920 and 390).
 - **Modal backdrop:** the quick look, Privacy and Shortcuts dim the page to `rgb(14 13 14 / 0.62)` and soften it with `blur(8px) saturate(0.85)` (`html dialog[data-details]::backdrop`, `html dialog.tv-sheet::backdrop`; these out-rank the `backdrop:bg-overlay` utility). The fade in and out stays in browse.css.
 - **Floating panels** (`.ql-panel`, `.tv-sheet`): a deep soft shadow `0 40px 90px -30px rgb(0 0 0 / 0.6)` and a hairline edge (`--tv-panel-edge`: ink at 8% in light, white at 8% in dark) in place of the drawn line border. Phones: the quick look is full screen, so no shadow.
 - **Quick look picture** (`.ql-still`): no frame at rest. Its edges melt into the panel the way the home hero's `.hero-still` does: 7% side fades, a 7% top fade and a fade from 88% at the foot. Phones: only the foot fades. Under keyboard focus the mask comes off and the picture firms into a rounded card with a drop shadow, so the focus ring sits on a real edge. It still grows 1.08 (motion-safe).
@@ -963,7 +965,7 @@ Paint only. Shadows move to the var form (`shadow-(--shadow-elev-N)`), because T
 - **More like this pill clears How to cite.** From md up the pill sits on the panel's own 12-column grid, centred under the details column (cols 7-12 at md, 8-12 at lg, less the column's 2 rem right padding), so it never shares an x range with the citation (at 1366x768 it was 604-747 px, over the card's 197-739 px; now 880-1023 px). On phones the citation spans the panel, so the pill steps aside (invisible, out of the tab order, unless it has focus) while the citation is in the bottom 10% band it floats in (IntersectionObserver, `rootMargin: -90% 0 0 0`).
 - **How to cite in the quick look (`.ql-cite`):** it keeps the watch page's card (glass-border edge, surface, `--shadow-elev-1`) and lifts off the panel with a warm paper fade (surface-2 at 60%, gone by 10 rem), a lit top rim (`inset 0 1px 0 var(--color-rim)`), and the themed elevation, so dark gets the deeper shadow.
 - **Shadows in var form:** the sort switch `shadow-(--shadow-elev-1)`; Search suggestions, Privacy and Shortcuts `shadow-(--shadow-elev-3)`; quick look panel `md:shadow-(--shadow-lift)`. pages.css already used `var()` throughout.
-- **Inner scrollbars:** `shell-scroll` on the Search suggestions listbox, the Privacy dialog and the Shortcuts sheet (it scrolls at 1366x768: 730 px tall, capped by the UA's modal max-height). The quick look scroller stays as it is.
+- **Inner scrollbars:** `shell-scroll` on the Search suggestions listbox, the Help menu, the Privacy dialog and the Shortcuts sheet (730 px tall: it just fills 1366x768 and scrolls in anything lower). The quick look scroller stays as it is.
 - **Collection cards:** under focus they now take the browse cards' neutral glow in light (`--shadow-glow`, through `--tv-card-glow`). Dark keeps the R8 gold bloom.
 - **Privacy head:** the sticky glass head's rule becomes a fading hairline (ink at 16%, 10-90%). It is drawn as a 1 px bottom background over a transparent border, so the box doesn't change.
 - **Collection covers:** a still's well (`.page-tile`, `.page-row-cover`) shimmers (`--animate-shimmer`, the Skeleton recipe) only while its image is loading. It stops once the image is in or has failed, never runs before the image is requested, and is off under reduced motion.
@@ -1037,7 +1039,9 @@ Small answers to a press or a hover, in `src/micro.css`. Paint only (`scale`, `r
   the screen break, and the "Proof of concept" chip and the floating pill go. Below 14rem an Up next picture sits above
   its text. Back and the picture stop being pinned below 28rem of height on an upright or square window, where they left
   a strip to read in. The preview's type follows its stage, not the text size (`--rem` in `reel.css`), since the page
-  below says the same in full; only its button labels grow, as far as the row has room.
+  below says the same in full; only its button labels grow, as far as the row has room. In the Privacy and Shortcuts
+  sheets a switch, a button or an explanation without room beside its words goes below them, and the sheet's edges and
+  title bar slim down (`--sheet-pad`). The Help menu ends above the tab bar and scrolls.
 - **Text enlarged alone** (in-app browsers that follow the phone's font size, the text control of Safari on
   iPhone): lengths, `rem` and media queries stay, only letters grow. So text that can wrap has no fixed height,
   rows of controls wrap, a word wider than its box breaks (`overflow-wrap` on `body`), and the preview's copy,
@@ -1046,6 +1050,10 @@ Small answers to a press or a hover, in `src/micro.css`. Paint only (`scale`, `r
   then updates or removes a node that is no longer there: an old label, or the error page. So text that changes is
   the only child of its own element (one template string, or a `<span>` beside an icon), and text that comes and
   goes is a whole element. References and people's names are marked `translate="no"`.
+- **Titles in Filipino** carry `lang="fil"` (`langOf`, `lib/format.ts`, told by their small words), so a screen
+  reader says them in a Filipino voice. A new place that shows a title or a description needs it too.
+- **A control over a picture** (the quick look's Close) fills the 2px gap inside its focus ring with the panel's
+  colour (`focus-visible:ring-surface`): the ring then shows on any picture.
 - **`land`** (a phone on its side) also asks for `min-width: 30rem`: zoomed to 400%, a laptop window is short and wide too, but too narrow for two columns.
 
 ## Printing and sharing (user request: "500 rounds of improvement")

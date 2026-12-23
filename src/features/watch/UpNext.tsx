@@ -13,7 +13,7 @@ import Thumbnail from '../../components/Thumbnail'
 import Button from '../../components/ui/Button'
 import SectionHeading from '../../components/ui/SectionHeading'
 import { DEFAULT_CHANNEL } from '../../data/expand'
-import { formatDate, showTitle } from '../../lib/format'
+import { formatDate, langOf, showTitle } from '../../lib/format'
 import { lastInput } from '../../lib/pointer'
 import type { Video } from '../../types'
 import { RefreshIcon } from './icons'
@@ -380,7 +380,10 @@ export default function UpNext({ video, list }: { video: Video; list: UpNextList
                     ) : (
                       <span className="eyebrow block truncate">{v.category}</span>
                     )}
-                    <span className="mt-1 line-clamp-2 text-sm/snug font-semibold text-ink group-hover:text-maroon">
+                    <span
+                      lang={langOf(v.title)}
+                      className="mt-1 line-clamp-2 text-sm/snug font-semibold text-ink group-hover:text-maroon"
+                    >
                       {showTitle(v.title)}
                     </span>
                     <span className="mt-1 block truncate text-xs text-ink-3">

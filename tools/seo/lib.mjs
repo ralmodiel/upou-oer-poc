@@ -18,7 +18,7 @@ import {
   youtubeIdOf,
   zoomFrom,
 } from '../../src/data/images.ts'
-import { formatDate } from '../../src/lib/format.ts'
+import { formatDate, langOf } from '../../src/lib/format.ts'
 import {
   SITE_NAME,
   basePath,
@@ -142,8 +142,9 @@ function posterPreload(v) {
 }
 
 // Fallback markup uses utility classes the app already ships, so it is styled until React mounts.
+const lang = (text) => (langOf(text) ? ' lang="fil"' : '')
 const link = (href, text, external = false) =>
-  `<a href="${esc(href)}"${external ? ' rel="noopener noreferrer"' : ''} class="font-semibold text-maroon hover:underline">${esc(text)}</a>`
+  `<a href="${esc(href)}"${external ? ' rel="noopener noreferrer"' : ''}${lang(text)} class="font-semibold text-maroon hover:underline">${esc(text)}</a>`
 const videoItem = (v) =>
   `<li>${link(canonicalUrl(`/watch/${v.id}`), v.title)} <span class="text-sm text-ink-3">${esc(formatDate(v.publishedAt))}</span></li>`
 const collectionItem = (c) =>
@@ -152,7 +153,7 @@ const page = (eyebrow, title, ...rest) =>
   [
     '<main class="mx-auto w-full max-w-[1600px] px-(--gutter) pt-6 pb-16">',
     `<p class="eyebrow">${esc(eyebrow)}</p>`,
-    `<h1 class="mt-3 font-display text-title text-ink">${esc(title)}</h1>`,
+    `<h1${lang(title)} class="mt-3 font-display text-title text-ink">${esc(title)}</h1>`,
     ...rest.filter(Boolean),
     `<p class="mt-6 text-sm text-ink-3">Videos © UP Open University, shared under CC BY 4.0 unless stated otherwise, streamed from YouTube.</p>`,
     '</main>',
@@ -191,7 +192,9 @@ const videoFallback = (v, c) =>
     `${SITE_NAME}${c ? ` · ${c.name}` : ''}`,
     v.title,
     `<p class="mt-3 text-ink-2">${esc(v.channel)} · ${esc(v.category)} · ${esc(formatDate(v.publishedAt))}</p>`,
-    v.description ? `<p class="mt-5 max-w-prose text-ink-2">${esc(v.description)}</p>` : '',
+    v.description
+      ? `<p${lang(v.description)} class="mt-5 max-w-prose text-ink-2">${esc(v.description)}</p>`
+      : '',
     '<ul class="mt-6 space-y-2">',
     `<li>${link(watchUrl(v.youtubeId), 'Watch on YouTube', true)}</li>`,
     `<li>${link(v.sourceUrl, 'Source page on oer.upou.edu.ph', true)}</li>`,

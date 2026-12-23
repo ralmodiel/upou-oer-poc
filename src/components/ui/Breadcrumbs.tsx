@@ -8,6 +8,8 @@ import { ChevronRightIcon } from '../icons'
 export interface Crumb {
   label: string
   to?: To
+  /** The label's language, where it is not the page's. */
+  lang?: string
 }
 
 export interface BreadcrumbsProps {
@@ -41,6 +43,7 @@ export default function Breadcrumbs({ items, nowrap = false, className = '' }: B
               ) : (
                 <span
                   aria-current={last ? 'page' : undefined}
+                  lang={item.lang}
                   className={`truncate px-0.5 py-1 ${last ? 'text-ink' : 'text-ink-2'}`}
                 >
                   {item.label}

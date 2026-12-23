@@ -11,9 +11,9 @@ import {
 import { flushSync } from 'react-dom'
 import { useLocation, useNavigationType } from 'react-router'
 import { getVideo } from '../data/catalog'
-import { showTitle } from '../lib/format'
+import { langOf, showTitle } from '../lib/format'
 import { lastInput } from '../lib/pointer'
-import { useSavedPosition } from '../lib/storage'
+import { usePersistentState, useSavedPosition } from '../lib/storage'
 import type { Video } from '../types'
 import Backdrop from './Backdrop'
 import Carousel from './Carousel'
@@ -29,9 +29,10 @@ import { useCarousel } from './carousel-state'
 import { FactsLine, LONG_TITLE } from './browse-ui'
 import { AT_DETAILS, wasOpenedInApp } from './details'
 import { LAND, prefersReducedMotion } from './hooks'
-import { ChevronDownIcon, InfoIcon, PlayIcon } from './icons'
+import { ChevronDownIcon, InfoIcon, PauseIcon, PlayIcon } from './icons'
 import { HERO_SIZES } from './media'
 import { useCardPreview } from './preview'
+import IconButton from './ui/IconButton'
 import SectionHeading from './ui/SectionHeading'
 import { PRESSED, buttonClass } from './ui/button-styles'
 
@@ -80,9 +81,10 @@ function Featured(props: Props) {
  * The hero moves on to the next featured video after ADVANCE_MS left alone: no click or key press,
  * no pointer over the hero or the row, no focus in them, no preview playing anywhere (a swap would
  * restart one in Also new), no dialog open, the hero on screen and no reduced motion (a hidden tab
- * pauses it too). A pointer resting on a card
- * (HOVER_INTENT_MS), or focus on one, shows that video at once; the count then starts from it. The
- * active card shows the count as a thin line.
+ * pauses it too), and not paused with the button beside its heading (kept for the next visits: a
+ * viewer whom movement distracts sets it once). A pointer resting on a card (HOVER_INTENT_MS), or
+ * focus on one, shows that video at once; the count then starts from it. The active card shows the
+ * count as a thin line.
  */
 function FeaturedHome({ videos, alsoNew, start = 0, later = false }: Props) {
   const { key } = useLocation()
@@ -99,6 +101,8 @@ function FeaturedHome({ videos, alsoNew, start = 0, later = false }: Props) {
   const hovered = useRef(false)
   const carousel = useCarousel(videos.length, true)
   const intent = useRef({ timer: 0, to: -1 })
+  const [stored, setPaused] = usePersistentState<unknown>('upou:hero-paused', false)
+  const paused = stored === true
 
   useEffect(() => {
     let waited = 0
@@ -121,6 +125,7 @@ function FeaturedHome({ videos, alsoNew, start = 0, later = false }: Props) {
       const box = el.getBoundingClientRect()
       // Reduced motion: the hero holds still. Scrolled out of view: nobody is watching it move.
       const busy =
+        paused ||
         prefersReducedMotion() ||
         box.bottom < 0 ||
         box.top > window.innerHeight ||
@@ -145,7 +150,7 @@ function FeaturedHome({ videos, alsoNew, start = 0, later = false }: Props) {
       window.removeEventListener('pointerdown', reset, true)
       window.removeEventListener('keydown', reset, true)
     }
-  }, [count])
+  }, [count, paused])
 
   // The active card is marked (browse.css) and, moved on to while the row is not in use, scrolled
   // into the row's view. ponytail: marked through the DOM, as the row (VideoGrid) knows no
@@ -206,7 +211,12 @@ function FeaturedHome({ videos, alsoNew, start = 0, later = false }: Props) {
         onPointerOver={(e) => e.pointerType === 'mouse' && pick(e.target, HOVER_INTENT_MS)}
         onFocus={(e) => pick(e.target, 0)}
       >
-        <Hero video={videos[Math.min(index, count - 1)]} priority={index === start} />
+        <Hero
+          video={videos[Math.min(index, count - 1)]}
+          priority={index === start}
+          paused={paused}
+          onPause={count > 1 ? () => setPaused(!paused) : undefined}
+        />
         {/* Every featured video, side by side: five in a line from lg, scrolling sideways below. */}
         <section aria-label="Featured videos" className="px-(--gutter) py-6">
           {/* Pages like the other rows (its buttons) where it scrolls sideways. */}
@@ -260,6 +270,8 @@ function swapHero(apply: () => void) {
   root.dataset.heroSwap = ''
   const transition = scoped?.startViewTransition?.(show) ?? document.startViewTransition(show)
   swapping = transition
+  // Cut short by the next swap (an arrow key held down): nothing to do.
+  transition.ready.catch(() => {})
   void transition.finished.finally(() => {
     if (swapping === transition) delete root.dataset.heroSwap
   })
@@ -283,7 +295,18 @@ function clearOfChrome(zone: Element | null): boolean {
  * The featured video, large: its picture (previews on hover or keyboard focus) and its details. The
  * picture has no frame; its edges melt into the backdrop (browse.css, .hero-still).
  */
-function Hero({ video, priority }: { video: Video; priority: boolean }) {
+function Hero({
+  video,
+  priority,
+  paused,
+  onPause,
+}: {
+  video: Video
+  priority: boolean
+  paused: boolean
+  /** Pauses the cycle or lets it go on; none with a single video. */
+  onPause?: () => void
+}) {
   const headingId = useId()
   const preview = useCardPreview(video)
   const resumable = useSavedPosition(video.id) !== undefined
@@ -321,7 +344,18 @@ function Hero({ video, priority }: { video: Video; priority: boolean }) {
           id={headingId}
           title="Featured"
           className="lg:col-span-5 lg:col-start-8 lg:row-start-1 lg:self-end land:col-span-6 land:col-start-7 land:row-start-1 land:self-end"
-        />
+        >
+          {/* Reduced motion: the hero holds still by itself. */}
+          {onPause && (
+            <IconButton
+              label={paused ? 'Resume slideshow' : 'Pause slideshow'}
+              icon={paused ? <PlayIcon /> : <PauseIcon />}
+              onClick={onPause}
+              data-spatial="over-entry"
+              className="-mr-2.5 motion-reduce:hidden"
+            />
+          )}
+        </SectionHeading>
         <div
           {...preview.hostProps}
           data-hero-media=""
@@ -353,6 +387,7 @@ function Hero({ video, priority }: { video: Video; priority: boolean }) {
             <p className="eyebrow truncate tracking-[0.14em]">{video.category}</p>
             <h3
               title={video.title}
+              lang={langOf(video.title)}
               className={`mt-2 min-h-[2.2em] font-display text-balance text-ink ${
                 long ? 'line-clamp-3 text-2xl sm:text-3xl' : 'line-clamp-3 text-title'
               }`}

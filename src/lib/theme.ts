@@ -49,7 +49,10 @@ export function applyTheme(resolved: ResolvedTheme) {
   )
     return apply()
   root.dataset.themeFade = resolved
-  void document.startViewTransition(apply).finished.finally(() => {
+  const fade = document.startViewTransition(apply)
+  // Cut short by the next switch: nothing to do.
+  fade.ready.catch(() => {})
+  void fade.finished.finally(() => {
     if (root.dataset.themeFade === resolved) delete root.dataset.themeFade
   })
 }

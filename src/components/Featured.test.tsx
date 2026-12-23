@@ -92,6 +92,20 @@ describe('Featured hero and row', () => {
     expect(heroPlays()).toBe(href(1))
   })
 
+  it('stays on its video once paused, on the next visit too, until resumed', () => {
+    const { unmount } = renderHome()
+    fireEvent.click(screen.getByRole('button', { name: 'Pause slideshow' }))
+    wait(ADVANCE_MS * 3)
+    expect(heroPlays()).toBe(href(0))
+    unmount()
+    renderHome()
+    wait(ADVANCE_MS * 3)
+    expect(heroPlays()).toBe(href(0))
+    fireEvent.click(screen.getByRole('button', { name: 'Resume slideshow' }))
+    wait(ADVANCE_MS)
+    expect(heroPlays()).toBe(href(1))
+  })
+
   it('waits while the pointer is over the hero or the row', () => {
     const { container } = renderHome()
     const zone = container.querySelector('[data-featured-zone]')!

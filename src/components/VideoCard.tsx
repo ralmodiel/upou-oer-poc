@@ -1,5 +1,5 @@
 import { memo, use } from 'react'
-import { formatDate, showTitle } from '../lib/format'
+import { formatDate, langOf, showTitle } from '../lib/format'
 import type { Video } from '../types'
 import DetailsLink from './DetailsLink'
 import MyListButton from './MyListButton'
@@ -75,6 +75,7 @@ function VideoCard({
       <Heading
         title={title}
         aria-label={title}
+        lang={langOf(title)}
         className={`order-3 ${titleGap} line-clamp-2 min-h-[2lh] text-base/snug font-semibold text-ink transition-colors duration-200 group-hover/card:text-maroon`}
       >
         {/* Stretched link: a click, tap or Enter anywhere on the card plays the video. */}

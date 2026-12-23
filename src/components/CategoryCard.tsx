@@ -1,6 +1,7 @@
 import { memo, type SyntheticEvent } from 'react'
 import { Link } from 'react-router'
 import { GENERAL_CATEGORY, getCategoryVideos, type Category } from '../data/catalog'
+import { langOf } from '../lib/format'
 import type { Video } from '../types'
 import { useNear } from './browse-hooks'
 import { ChevronRightIcon } from './icons'
@@ -149,7 +150,7 @@ function CategoryCard({ category, eager = true }: { category: Category; eager?: 
         <p className="mt-1 text-sm text-ink-3">{countOf(category)}</p>
         <ul className="tv-hairline mt-3 space-y-1 border-t border-line pt-3 text-sm text-ink-2">
           {newest.map((v) => (
-            <li key={v.id} className="truncate">
+            <li key={v.id} lang={langOf(v.title)} className="truncate">
               {v.title}
             </li>
           ))}

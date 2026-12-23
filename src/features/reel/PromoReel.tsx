@@ -11,7 +11,7 @@ import {
 } from 'react'
 import { tileToneOf, zoomStyle } from '../../components/media'
 import { cropZoomOf } from '../../data/frameFlags'
-import { formatDate } from '../../lib/format'
+import { formatDate, langOf } from '../../lib/format'
 import { usePersistentState } from '../../lib/storage'
 import type { Video } from '../../types'
 import { createReelAudio, type ReelAudio } from './audio'
@@ -470,7 +470,9 @@ const Timeline = memo(function Timeline({ plan, stills, preview, video }: Timeli
             <span className="reel-live" aria-hidden="true" />
             {preview ? 'Preview' : 'Now playing'}
           </p>
-          <p className="reel-end-title">{plan.title}</p>
+          <p lang={langOf(video.title)} className="reel-end-title">
+            {plan.title}
+          </p>
           <p className="reel-end-meta">
             {plan.meta.map((part, i) => (
               <span key={i}>

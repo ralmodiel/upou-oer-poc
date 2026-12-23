@@ -18,8 +18,8 @@
 // pass over it to the section's content; ↑ from inside the section reaches it.
 // data-spatial="aside" (a secondary bar control: theme, Help) is reached along its bar, never by
 // ↑ / ↓ from the page. data-spatial="entry" (the hero's Play): ↓ from the header lands there while
-// it is near the top of the screen. data-spatial="over-entry" (the hero's own controls above it,
-// previous / next): ↓ lands on the entry, as the image between them is no stop.
+// it is near the top of the screen. data-spatial="over-entry" (a control above it: the hero's pause
+// button, the quick look's picture): ↓ lands on the entry.
 // While a <dialog> is open only its contents count. A card's stretched link ([data-card-link])
 // stands for its whole <article>, so a grid moves card by card; inside a card its own controls
 // (Save, Details) come first, except that ↓ from its link leaves the card for the next row in one

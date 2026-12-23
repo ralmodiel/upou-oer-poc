@@ -617,7 +617,8 @@ html[data-watch] {
 
 @media (prefers-reduced-motion: no-preference) {
   .watch-eq > span {
-    animation: watch-eq 1.1s ease-in-out infinite alternate;
+    /* Five beats, then at rest: movement beside the video for longer needs a way to stop it. */
+    animation: watch-eq 1s ease-in-out 5 alternate;
   }
 
   .watch-eq > span:nth-child(2) {

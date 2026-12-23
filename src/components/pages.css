@@ -1,5 +1,6 @@
 /* Secondary pages and panels (quick look, collections, search suggestions, My List, Not found,
-   Privacy, Shortcuts): the TV-app finish. Paint only: nothing here moves or resizes a box. */
+   Privacy, Shortcuts): the TV-app finish. Paint only, except the spacing of the two sheets
+   (.tv-sheet): nothing else here moves or resizes a box. */
 
 /* Dark scheme hooks for the few values tokens can't carry. html[data-theme] is always set before
    anything renders (main.tsx), so no system-dark mirror is needed here. */
@@ -35,6 +36,7 @@ html dialog.tv-sheet::backdrop {
 }
 /* Dark: Privacy and Shortcuts catch a faint light from above (no picture in them). */
 .tv-sheet {
+  --sheet-pad: 1.25rem;
   background-image: linear-gradient(to bottom, var(--page-sheen), transparent 14rem);
 }
 /* A phone on its side (land:) gets the wide, rounded panel. */
@@ -57,29 +59,44 @@ html dialog.tv-sheet::backdrop {
     color-mix(in oklab, var(--color-surface) 86%, transparent);
   backdrop-filter: blur(12px);
 }
-/* Shortcuts on phones: the sheet scrolls, so its title bar (and Close) stays on top, in Privacy's
-   glass. It reaches the sheet's edges through the p-5 padding; nothing moves at rest. */
-@media (width < 40rem) {
+@media (width >= 40rem) {
+  .tv-sheet {
+    --sheet-pad: 1.5rem;
+  }
+}
+/* Shortcuts on phones, also on their side (index.css land:): the sheet scrolls, so its title bar (and
+   Close) stays on top, in Privacy's glass. It reaches the sheet's edges through the padding; nothing
+   moves at rest. */
+@media (width < 40rem), ((max-height: 30rem) and (min-width: 30rem) and (min-aspect-ratio: 3 / 2)) {
   .tv-sheet-bar {
     position: sticky;
     top: 0;
     z-index: 10;
-    margin: -1.25rem -1.25rem -0.5rem;
-    padding: 1.25rem 1.25rem 0.5rem;
+    margin: calc(-1 * var(--sheet-pad)) calc(-1 * var(--sheet-pad)) -0.5rem;
+    padding: var(--sheet-pad) var(--sheet-pad) 0.5rem;
     background-color: color-mix(in oklab, var(--color-surface) 86%, transparent);
     backdrop-filter: blur(12px);
   }
 }
-/* The same on a phone on its side (index.css land:), where the sheet (p-6 from sm) scrolls too. */
-@media (width >= 40rem) and (max-height: 30rem) and (min-width: 30rem) and (min-aspect-ratio: 3 / 2) {
+/* Large text on a phone, or a very low window: the words get the room. Thinner padding, and the
+   title bar that stays on top holds only a smaller title and Close. */
+@media (width < 18rem), (height < 16rem) {
+  .tv-sheet {
+    --sheet-pad: 0.75rem;
+    /* The browser's own cap for a dialog leaves 2em around it, so it grows with the text. */
+    max-width: none;
+  }
+  .tv-sheet .eyebrow {
+    display: none;
+  }
+  .tv-sheet h2 {
+    margin-top: 0;
+    font-size: 1.125rem;
+  }
+  .tv-sheet-head,
   .tv-sheet-bar {
-    position: sticky;
-    top: 0;
-    z-index: 10;
-    margin: -1.5rem -1.5rem -0.5rem;
-    padding: 1.5rem 1.5rem 0.5rem;
-    background-color: color-mix(in oklab, var(--color-surface) 86%, transparent);
-    backdrop-filter: blur(12px);
+    align-items: center;
+    gap: 0.5rem;
   }
 }
 /* Privacy switches: under focus the knob glows like a focused card (neutral, plus the gold bloom

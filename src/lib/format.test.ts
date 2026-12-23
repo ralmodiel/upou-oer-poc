@@ -18,6 +18,23 @@ describe('format', () => {
     expect(yearOf('')).toBeNaN()
   })
 
+  it('tells a title in Filipino from one in English by its small words', async () => {
+    const { langOf } = await import('./format')
+    for (const title of [
+      'Kung Paano Iniligaw Ako ng Wikang Ingles |',
+      'KALUSUGAN AY KARAPATAN | Episode 08: Autism and ADHD',
+      'OPEN Talk Episode 42 – Mga Wika Natin ‘To: Ang Kalagayan at Hinaharap ng Multilingguwal',
+    ])
+      expect(langOf(title), title).toBe('fil')
+    for (const title of [
+      'Phu Lang Pottery Village',
+      'FASTLearn Episode 27 – What is La Niña?',
+      'Pre, During, and Beyond the COVID-19 Pandemic | Sr. Merceditas Ang, SPC',
+      '',
+    ])
+      expect(langOf(title), title).toBeUndefined()
+  })
+
   it('keeps a title’s "|" on the line of the words before it', async () => {
     const { showTitle } = await import('./format')
     expect(showTitle('Simulation | Part 1 | Dr. Cruz')).toBe(

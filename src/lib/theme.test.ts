@@ -35,7 +35,9 @@ describe('theme', () => {
     // Like the browser: the update runs a moment later, after the old view is captured.
     const start = vi.fn((update: () => void) => {
       queueMicrotask(update)
-      return { finished: new Promise<void>((resolve) => (finish = resolve)) }
+      // The next switch cuts this one short: unhandled, that rejection fails the test run.
+      const ready = Promise.reject(new DOMException('Transition was skipped', 'AbortError'))
+      return { ready, finished: new Promise<void>((resolve) => (finish = resolve)) }
     })
     Object.assign(document, { startViewTransition: start })
     try {

@@ -6,7 +6,8 @@ A proof-of-concept, streaming-style web app for browsing and watching open educa
 
 - React single-page app with no backend and no database. The video catalog is a static JSON file
   produced by a crawler script, and per-user state (My List, watch history, recent searches,
-  privacy choices, theme, reel sound, the autoplay switch, dismissed tips) lives in `localStorage`.
+  privacy choices, theme, reel sound, the autoplay and shortcut switches, a paused slideshow,
+  dismissed tips) lives in `localStorage`.
 - Responsive from 360px phones to 4K screens, keyboard accessible, light and dark themes, and
   respects `prefers-reduced-motion`. The visual direction is documented in
   [docs/design.md](docs/design.md).
@@ -46,10 +47,10 @@ design, trademarks, or trade dress of any commercial streaming service. See [NOT
 - **Theme** — light / dark / system toggle, stored under `upou:theme` and applied before the first
   paint without an inline script.
 - **Keyboard and TV remotes** — Esc goes back everywhere (dialogs close first), `/` focuses
-  search, `?` opens the shortcuts sheet, and the arrow keys move focus to the nearest control in
-  that direction anywhere on the page (`src/lib/spatial.ts`), so the whole app works from a
-  remote or a keyboard alone. On the player, Enter or ↓ reaches its Play / Pause key, so focus
-  never has to enter the YouTube frame.
+  search, `?` opens the shortcuts sheet (its switch turns both off), and the arrow keys move focus
+  to the nearest control in that direction anywhere on the page (`src/lib/spatial.ts`), so the
+  whole app works from a remote or a keyboard alone. On the player, Enter or ↓ reaches its
+  Play / Pause key, so focus never has to enter the YouTube frame.
 - **Previews** — hovering a card for a moment, or focusing it, plays that video's muted promo
   reel inside the card; it stops on leave, blur or Esc, and never starts under reduced motion.
   The featured viewer previews the video it shows when its card is focused.

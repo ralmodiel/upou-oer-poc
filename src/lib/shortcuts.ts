@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useEffectEvent } from 'react'
 import { useBlocker, useLocation, useNavigate, type BlockerFunction } from 'react-router'
+import { usePersistentState } from './storage'
 import { stepsBackTo, trailIndex, useTrail } from './trail'
 
 // Window events keep the shell, the header search and pages decoupled.
@@ -105,6 +106,16 @@ export function useGoBack() {
 }
 
 /**
+ * Whether `/` and `?` work, on unless switched off in the Shortcuts sheet (only a stored false is
+ * off). Keys that type a character need this: people who speak to their device, or press keys by
+ * accident, set them off without meaning to (WCAG 2.1.4).
+ */
+export function useCharacterKeys() {
+  const [stored, setStored] = usePersistentState<unknown>('upou:keys', true)
+  return [stored !== false, (on: boolean) => setStored(on)] as const
+}
+
+/**
  * App-wide keys, mounted once in AppLayout:
  * Esc and Backspace = Back (an open <dialog> closes instead; a text field with content is only
  * blurred and keeps its text, an empty one steps back; Backspace still types in fields),
@@ -114,6 +125,7 @@ export function useGoBack() {
 export function useGlobalShortcuts() {
   useTrail()
   const goBack = useGoBack()
+  const [characterKeys] = useCharacterKeys()
   const onKeyDown = useEffectEvent((e: KeyboardEvent) => {
     if (e.defaultPrevented || e.repeat || e.altKey || e.ctrlKey || e.metaKey) return
     const editing = isEditable(e.target)
@@ -134,10 +146,12 @@ export function useGlobalShortcuts() {
       }
       e.preventDefault()
       goBack()
-    } else if (!editing && e.key === '/') {
+    } else if (editing || !characterKeys) {
+      return
+    } else if (e.key === '/') {
       e.preventDefault()
       focusSearch()
-    } else if (!editing && e.key === '?') {
+    } else if (e.key === '?') {
       // Never stack the sheet on top of another dialog.
       if (hasOpenDialog()) return
       e.preventDefault()

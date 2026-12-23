@@ -85,6 +85,7 @@ describe('PrivacyDialog', () => {
     fireEvent.click(clear)
     expect(JSON.parse(localStorage.getItem('upou:searches')!)).toEqual([])
     expect(clear).toHaveAccessibleDescription('No searches saved.')
+    expect(screen.getByText('No searches saved.')).toHaveRole('status')
     expect(clear).toHaveAttribute('aria-disabled', 'true')
     expect(clear).toHaveFocus()
   })

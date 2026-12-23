@@ -1,10 +1,11 @@
 import { useEffect, useEffectEvent, useId, useRef, useState, type SyntheticEvent } from 'react'
 import { useLocation } from 'react-router'
-import { PlayIcon, RestartIcon } from '../../components/icons'
+import { PauseIcon, PlayIcon, RestartIcon } from '../../components/icons'
 import { thumbnailOf, zoomStyle } from '../../components/media'
 import { TitleTile } from '../../components/Thumbnail'
 import { cropZoomOf } from '../../data/frameFlags'
 import { STAGE_SIZES } from '../../data/images'
+import { langOf } from '../../lib/format'
 import {
   forgetPosition,
   readPosition,
@@ -380,6 +381,7 @@ export default function YouTubePlayer({
         ref={frameRef}
         src={src}
         title={`${video.title} (YouTube video)`}
+        lang={langOf(video.title)}
         allow={ALLOW}
         allowFullScreen
         referrerPolicy="strict-origin-when-cross-origin"
@@ -429,7 +431,7 @@ export default function YouTubePlayer({
             className="watch-player-key"
             onClick={() => send(command(playing ? 'pauseVideo' : 'playVideo'))}
           >
-            {playing ? <PauseIcon /> : <PlayIcon className="size-4" />}
+            {playing ? <PauseIcon className="size-4" /> : <PlayIcon className="size-4" />}
             <span>{playing ? 'Pause' : 'Play'}</span>
           </button>
           {length !== undefined && (
@@ -445,16 +447,3 @@ export default function YouTubePlayer({
     </>
   )
 }
-
-const PauseIcon = () => (
-  <svg
-    viewBox="0 0 16 16"
-    fill="currentColor"
-    aria-hidden="true"
-    focusable="false"
-    className="size-4"
-  >
-    <rect x="3" y="2" width="3.5" height="12" rx="1" />
-    <rect x="9.5" y="2" width="3.5" height="12" rx="1" />
-  </svg>
-)

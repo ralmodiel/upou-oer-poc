@@ -12,7 +12,7 @@ import { Link, NavLink, useLocation, useMatch, useNavigate, useNavigationType } 
 import { catalogComplete, getVideo, isCatalogComplete } from '../data/catalog'
 import { useHelp } from '../lib/howitworks'
 import { openPrivacy } from '../lib/privacy'
-import { FOCUS_SEARCH_EVENT, openShortcuts, useAppEvent } from '../lib/shortcuts'
+import { FOCUS_SEARCH_EVENT, openShortcuts, useAppEvent, useCharacterKeys } from '../lib/shortcuts'
 import { useMyList } from '../lib/storage'
 import { THEMES, useTheme, type Theme } from '../lib/theme'
 import { useMediaQuery, useScrolledPast } from './hooks'
@@ -171,6 +171,7 @@ function HelpMenu() {
   const wide = useMediaQuery('(min-width: 64rem)')
   const touchOnly = useMediaQuery('(hover: none)')
   const { theme, setTheme } = useTheme()
+  const [characterKeys] = useCharacterKeys()
   const help = useHelp()
 
   const sections: MenuSection[] = [
@@ -185,7 +186,7 @@ function HelpMenu() {
                 label: 'Keyboard shortcuts',
                 icon: <KeyboardIcon />,
                 onSelect: openShortcuts,
-                hint: '?',
+                hint: characterKeys ? '?' : undefined,
               },
             ]),
       ],

@@ -1,4 +1,5 @@
 import { memo, useId } from 'react'
+import { langOf } from '../lib/format'
 import type { Video } from '../types'
 import Carousel, { CarouselDots } from './Carousel'
 import { useCarousel } from './carousel-state'
@@ -51,6 +52,7 @@ function Item({ video }: { video: Video }) {
       <p className="eyebrow mt-3 truncate">{video.category}</p>
       <h3
         title={video.title}
+        lang={langOf(video.title)}
         className="mt-1 line-clamp-2 min-h-[2lh] text-sm/snug font-semibold text-ink transition-colors group-hover/item:text-maroon"
       >
         <PlayLink

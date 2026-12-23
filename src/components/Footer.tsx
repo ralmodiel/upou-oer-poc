@@ -114,7 +114,7 @@ export default function Footer() {
         </section>
       </div>
       <div className="flex flex-col gap-2 border-t border-on-band/15 bg-black/10 px-(--gutter) py-5 text-xs text-on-band/75 sm:flex-row sm:items-center sm:justify-between">
-        <p className="font-display text-lg leading-none text-on-band">
+        <p translate="no" className="font-display text-lg leading-none text-on-band">
           UPOU <span className="text-band-gold">OER</span>
         </p>
         <p>

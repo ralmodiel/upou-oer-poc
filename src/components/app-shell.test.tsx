@@ -33,7 +33,9 @@ describe('Header and tab bar', () => {
         <TabBar />
       </>,
     )
-    expect(screen.getByRole('link', { name: 'UPOU OER, home' })).toHaveAttribute('href', '/')
+    const brand = screen.getByRole('link', { name: 'UPOU OER, home' })
+    expect(brand).toHaveAttribute('href', '/')
+    expect(brand).toHaveAttribute('translate', 'no') // a name: a translated page keeps it
     expect(screen.getByRole('note', { name: 'Proof of concept' })).toHaveTextContent(
       'Proof of concept',
     )

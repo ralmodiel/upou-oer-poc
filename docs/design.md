@@ -1053,7 +1053,9 @@ Small answers to a press or a hover, in `src/micro.css`. Paint only (`scale`, `r
 - **Translated pages** (the browser's own Translate): it swaps every bare text node for a `<font>` element, and React
   then updates or removes a node that is no longer there: an old label, or the error page. So text that changes is
   the only child of its own element (one template string, or a `<span>` beside an icon), and text that comes and
-  goes is a whole element. References and people's names are marked `translate="no"`.
+  goes is a whole element. References, people's names and the site's own name are marked `translate="no"` (Firefox
+  turned "UPOU OER" into an invented Arabic word). Checked with Firefox's real translator, also into Arabic: it sets
+  `dir="rtl"` on each element it translates, never on the page, so the layout stays as it is.
 - **Titles in Filipino** carry `lang="fil"` (`langOf`, `lib/format.ts`, told by their small words), so a screen
   reader says them in a Filipino voice. A new place that shows a title or a description needs it too.
 - **A control over a picture** (the quick look's Close) fills the 2px gap inside its focus ring with the panel's

@@ -112,6 +112,7 @@ export default function Header() {
           <div className="flex min-w-0 items-center gap-2">
             <Link
               to="/"
+              translate="no"
               aria-label="UPOU OER, home"
               className="flex min-h-10 shrink-0 items-center gap-1 rounded-sm font-display text-[1.375rem] leading-none tracking-tight sm:text-2xl"
             >

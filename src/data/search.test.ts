@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { fixtureVideos } from '../components/test-fixtures'
-import { buildVocabulary } from '../lib/fuzzy'
+import { buildVocabulary, matchTier } from '../lib/fuzzy'
 import type { Video } from '../types'
 import {
   getCategoryVideos,
@@ -43,6 +43,16 @@ describe('searchCatalog', () => {
     setCatalog(fixtureVideos)
     warmSearch()
     expect(buildVocabulary).toHaveBeenCalledTimes(2)
+  })
+
+  it('looks through the catalog for the last word only, while a longer query is typed', () => {
+    setCatalog(shipped)
+    const query = 'advantages and disadvantages of online learnin'
+    searchCatalog(query)
+    vi.mocked(matchTier).mockClear()
+    searchCatalog(`${query}g`)
+    // Three texts per video, and the scores of the videos found.
+    expect(vi.mocked(matchTier).mock.calls.length).toBeLessThan(5 * shipped.length)
   })
 
   it('ranks whole words over word starts, parts of words and near spellings', () => {
@@ -179,10 +189,27 @@ describe('searchCatalog', () => {
     expect(searchCatalog('goverment').correction).toBe('government')
   })
 
+  it('only offers a near spelling that may well be another word', () => {
+    setCatalog([
+      video('dead', { title: 'The Dead Sea Scrolls' }),
+      video('christian', { title: 'Christian Churches' }),
+      video('odel', { title: 'ODeL Basics' }),
+      video('models', { title: 'Climate Modelling' }),
+    ])
+    expect(searchCatalog('deaf')).toMatchObject({ videos: [], correction: 'dead' })
+    expect(searchCatalog('christmas')).toMatchObject({ videos: [], correction: 'christian' })
+    expect(queryParts('deaf christian')).toEqual(['christian'])
+    expect(searchCatalog('introduction to deaf')).toMatchObject({ videos: [], correction: 'dead' })
+    // A plain slip finds its videos at once, also one that is part of another word ("modelling").
+    expect(searchVideos('daed').map((v) => v.id)).toEqual(['dead'])
+    expect(searchVideos('christiann').map((v) => v.id)).toEqual(['christian'])
+    expect(searchVideos('odell').map((v) => v.id)).toContain('odel')
+  })
+
   it('never fixes words of three letters or fewer', () => {
     setCatalog(fixtureVideos)
     expect(searchCatalog('arx')).toEqual({ videos: [], exact: 0, correction: undefined })
-    expect(searchCatalog('artz').videos.length).toBeGreaterThan(0)
+    expect(searchCatalog('atrs').videos.length).toBeGreaterThan(0)
   })
 
   it("never suggests people's names", () => {
@@ -197,6 +224,8 @@ describe('searchCatalog', () => {
     expect(all).toBeGreaterThan(50)
     for (const name of ['Chancellor Melinda dP. Bandalaria', 'melinda bandelaria', 'M. Bandalaria'])
       expect(searchVideos(name, { limit: Infinity }).length).toBeGreaterThanOrEqual(all)
+    // Maybe no name at all: Dr. Habito's is only offered.
+    expect(searchCatalog('study habits')).toMatchObject({ videos: [], correction: 'habito' })
   })
 
   it('leaves out words for the kind of video only when no video has every word', () => {
@@ -221,6 +250,20 @@ describe('searchCatalog', () => {
       'climate change',
       'statistics',
     ])
+  })
+
+  it('drops the words around a topic before those that are part of it', () => {
+    setCatalog([
+      video('online', { title: 'Online Learning Basics' }),
+      video('doing', { title: 'Advantages of Learning by Doing' }),
+      video('webinar', { title: 'A Writing Webinar' }),
+    ])
+    for (const typed of ['advantages of online learning', 'pros and cons of online learning'])
+      expect(searchCatalog(typed)).toMatchObject({ exact: 0, correction: 'online learning' })
+    // A word for the kind of video alone is no topic to go on with.
+    expect(queryParts('zebra webinar on online learning')).toEqual(['online learning'])
+    setCatalog(shipped)
+    expect(topicOf('effects of online learning on students')).toMatch(/^online learning/)
   })
 
   it('finds the videos a review found missing in the shipped catalog', () => {

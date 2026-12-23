@@ -110,8 +110,9 @@ export default function SearchPage() {
     const respelt = text.split(' ').some((word) => !wordsOf(q).includes(` ${word} `))
     return { text, videos: fixed.videos, respelt }
   }, [q, found])
-  // Nothing as typed: the fix's results, under a note saying so.
-  const showingFix = fix !== undefined && found.exact === 0
+  // Nothing as typed: the fix's results, under a note saying so. A doubtful fix, for which nothing
+  // was found, is only offered.
+  const showingFix = fix !== undefined && !found.exact && found.videos.length > 0
   const all = showingFix ? fix.videos : found.videos
   const searched = showingFix ? fix.text : q
   const results = useMemo(

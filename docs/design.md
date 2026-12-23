@@ -727,8 +727,12 @@ Refinement only: same tokens, type and identity (`WatchPage`, `src/features/watc
   no video has also matches more common catalog words an edit or two away, never names ("gendr" →
   "gender"); the page shows "Did you mean …?", or the fix's results when nothing matches. A word one
   or two videos have stays as it is ("poet" is no "post"), unless it is one letter off a word three
-  times as common ("goverment") or a longer form of one ("organizational"). A suggested fix always
-  finds a video. Both
+  times as common ("goverment") or a longer form of one ("organizational"). A fix that may well be
+  another word ("deaf" → "dead", "study habits" → Dr. Habito) finds no videos by itself: the page
+  only offers it. Plain slips are found at once: one edit in five letters or more, two letters
+  swapped, or only vowels and double letters wrong (`isPlain` in `catalog.ts`). A suggested fix
+  always finds a video. What was found for the latest words is kept, so a key in a long query looks
+  through the catalog for the last word only. Both
   fields are ARIA comboboxes with up to six suggestions (fix, collections, topics, titles) after a
   100 ms pause; ↑ / ↓ walk them, the first Esc only closes the list. Typing sets no state, and the
   warm-up and each suggestion run in slices of about 4 ms, so at 4× CPU a key's input delay plus
@@ -1038,7 +1042,7 @@ Five agents in parallel on the production build: accessibility and remote, flows
 - **The hero holds still** under reduced motion and while scrolled out of view.
 - **My List:** the header count runs again once the whole catalog is in (a cold load showed 1 of 5).
 - **Search:** a word of one or two letters (R, the C of C++, the 1 of #1) matches only as a whole word (2,124 results to 39 for "R"). The last one is taken as the start of a word when no video has it as a word: the page searches 250 ms after a keystroke, and said "No results" at 18% of the letters of a title typed out ("climate c"). One word in its spellings finds the same videos: "e-learning" and "elearning" (148 results to 1,204), "on-line" and "online", "wellbeing" and "well-being", "children" and "child".
-- **Search as people put it:** when no video has every word, words for the kind of video or the side of a topic (`KIND_WORDS` in `catalog.ts`: webinar, latest, beginners, a year) are left out one by one, the least telling first, until one does ("climate change webinar": 0 results to 28). With one to three results and at least three times as many for the topic alone, a link offers those ("See all 39 videos for “statistics”"). When nothing is left to leave out, each word that finds videos is offered with its count ("nursing 56", "ethics 35").
+- **Search as people put it:** when no video has every word, words for the kind of video or the side of a topic (`KIND_WORDS` in `catalog.ts`: webinar, latest, beginners, a year) are left out one by one, the least telling first, until one does ("climate change webinar": 0 results to 28; "pros and cons of online learning" ends at "online learning", so "online" goes after "pros" and "cons"). With one to three results and at least three times as many for the topic alone, a link offers those ("See all 39 videos for “statistics”"). When nothing is left to leave out, each word typed that finds videos is offered with its count ("nursing 56", "ethics 35").
 - **Speakers** are found with or without titles and initials, and with a slip in the name ("melinda bandelaria"), but only when the query finds nothing otherwise, so no other word turns into someone's name. The names stay as the source writes them: some that look alike are two people. Under a title, the name of someone with another video here links to the search for them (`videosWith`, `Speakers.tsx`); a name with only this one stays plain text. Among several names a link's target is its line and no more (24px, the size WCAG 2.2 asks for), or a tap would open the person on the line above or below; a single name keeps the 40px target.
 - **Stored lists** are read once per id, and history is capped at 20 on read too.
 - **Reel:** when every large still fails (no maxres file), it retries the card-sized ones, then plays the title card, never an empty stage.

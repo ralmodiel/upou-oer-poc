@@ -93,5 +93,17 @@ describe('correctionOf', () => {
         { word: 'helth', near: ['health'] },
       ]),
     ).toBe('mental health')
+    // "climate change and the role of women": so do the small words on both sides of one between.
+    const small = (word: string) => ({ word, near: [], optional: true })
+    expect(
+      correctionOf([
+        { word: 'climate', near: [] },
+        small('and'),
+        small('the'),
+        { ...small('role'), dropped: true },
+        small('of'),
+        { word: 'women', near: [] },
+      ]),
+    ).toBe('climate women')
   })
 })

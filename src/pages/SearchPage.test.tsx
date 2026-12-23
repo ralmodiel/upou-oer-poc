@@ -216,6 +216,19 @@ describe('SearchPage spelling', () => {
     expect(screen.queryByRole('heading', { name: 'Nothing matched' })).not.toBeInTheDocument()
   })
 
+  it('only offers a fix that may well be another word', () => {
+    setCatalog([{ ...fixtureVideos[2], title: 'The Dead Sea Scrolls', tags: [] }])
+    renderAt('/search?q=deaf')
+    expect(screen.getAllByRole('status')[0]).toHaveTextContent(/^No videos match “deaf”\.?$/)
+    expect(screen.getByRole('link', { name: 'Did you mean “dead”?' })).toHaveAttribute(
+      'href',
+      '/search?q=dead',
+    )
+    expect(screen.queryByRole('link', { name: /^Play / })).not.toBeInTheDocument()
+    cleanup()
+    setCatalog(fixtureVideos)
+  })
+
   it('offers the fix above the few videos that match as typed', () => {
     const video = (id: string, title: string) => ({ ...fixtureVideos[2], id, title, tags: [] })
     setCatalog([

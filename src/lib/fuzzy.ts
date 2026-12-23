@@ -8,6 +8,8 @@ export interface Term {
   word: string
   /** Near spellings it also matches, likeliest first (only for words rare as typed). */
   near: readonly string[]
+  /** A near spelling too doubtful to match by itself ("christian" for "christmas"): only offered. */
+  maybe?: string
   /** The singular or root ("students" → "student"), matched as a word start; when it differs. */
   stem?: string
   /** A function word ("to", "of", "ang"): it adds to the score but a video may lack it. */
@@ -196,13 +198,25 @@ export function matchTier(field: string, term: Term): number {
 
 /**
  * The query with each misspelt word replaced by its likeliest near spelling ("mental health"), less
- * the dropped words and the function words that led to them ("webinar on climate change").
+ * the dropped words and the function words around them ("webinar on climate change", "climate
+ * change and the role of women").
  */
 export function correctionOf(terms: readonly Term[]): string | undefined {
-  if (!terms.some((t) => t.near.length || t.dropped)) return undefined
-  const needed = terms.map((t) => !t.optional)
-  const kept = terms.some((t) => t.dropped)
-    ? terms.slice(needed.indexOf(true), needed.lastIndexOf(true) + 1).filter((t) => !t.dropped)
-    : terms
-  return kept.map((t) => t.near[0] ?? t.word).join(' ')
+  if (!terms.some((t) => t.near.length || t.maybe || t.dropped)) return undefined
+  let kept = terms
+  if (terms.some((t) => t.dropped)) {
+    const topic: Term[] = []
+    let between: Term[] = []
+    for (const t of terms) {
+      if (t.optional) {
+        between.push(t)
+        continue
+      }
+      if (topic.length && !between.some((b) => b.dropped)) topic.push(...between)
+      topic.push(t)
+      between = []
+    }
+    kept = topic
+  }
+  return kept.map((t) => t.near[0] ?? t.maybe ?? t.word).join(' ')
 }

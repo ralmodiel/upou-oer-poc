@@ -352,8 +352,9 @@ describe('WatchPage', () => {
     setCatalog([talk, ...similar])
     renderAt([`/watch/${talk.id}`])
     const line = screen.getByRole('heading', { level: 1, name: talk.title }).nextElementSibling
-    expect(line?.textContent).toContain('Ms.\u00A0Zarah Kristine A. Flores')
-    expect(line?.textContent).toContain('Dr.\u00A0Maria Mercedes')
+    expect(line?.textContent).toBe(
+      'SpeakersDr.\u00A0Maria Mercedes "Ched" E. Arzadon, Mr.\u00A0Rejulios M. Villenes, and Ms.\u00A0Zarah Kristine A. Flores',
+    )
   })
 
   it('keeps a two-word title ("Asst. Prof.") whole and with its name', () => {

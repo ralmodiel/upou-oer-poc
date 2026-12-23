@@ -1,9 +1,9 @@
+import { Fragment } from 'react'
 import { Link } from 'react-router'
 import { useCatalogComplete } from '../../components/hooks'
 import { getVideo } from '../../data/catalog'
 import { speakersOf, videosWith } from '../../data/speakers'
 
-const LIST = new Intl.ListFormat('en', { type: 'conjunction' })
 // A title stays with its name: a line never ends on "Ms." or inside "Asst. Prof." (no-break
 // spaces in and after it).
 const TITLE =
@@ -26,20 +26,23 @@ export default function Speakers({ id, className = '' }: { id: string; className
       <span className="eyebrow">{names.length > 1 ? 'Speakers' : 'Speaker'}</span>
       {/* One stop for ↑ / ↓ on a remote; ← / → walk the names. */}
       <span translate="no" data-spatial="group" className="font-medium text-pretty">
-        {LIST.formatToParts(names).map(({ type, value }, i) =>
-          type === 'element' && videosWith(value) > 1 ? (
-            <Link
-              key={i}
-              to={`/search?q=${encodeURIComponent(value)}`}
-              // Among other names no taller than its line: a tap must not open the one above or below.
-              className="py-0.5 text-maroon underline-offset-4 hover:underline only:py-2.5"
-            >
-              {bound(value)}
-            </Link>
-          ) : (
-            bound(value)
-          ),
-        )}
+        {/* Joined by hand: ListFormat's formatToParts is missing in some WebKit builds, and took the page down. */}
+        {names.map((name, i) => (
+          <Fragment key={i}>
+            {i > 0 && (i < names.length - 1 ? ', ' : names.length > 2 ? ', and ' : ' and ')}
+            {videosWith(name) > 1 ? (
+              <Link
+                to={`/search?q=${encodeURIComponent(name)}`}
+                // Among other names no taller than its line: a tap must not open the one above or below.
+                className="py-0.5 text-maroon underline-offset-4 hover:underline only:py-2.5"
+              >
+                {bound(name)}
+              </Link>
+            ) : (
+              bound(name)
+            )}
+          </Fragment>
+        ))}
       </span>
     </p>
   )

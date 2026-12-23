@@ -47,8 +47,9 @@
 
 /*
   Beside the player the band belongs to the stage: it fades out across the column gap, so Up next
-  reads on plain paper (its smaller text failed AA over a still). --stage-end is the right edge of
-  the 8-of-12 column (gap-10) inside the gutter.
+  reads on plain paper (its smaller text failed AA over a still), and over the 8rem left of the
+  stage, so a wide window has no haze on one side only. --stage-end is the right edge of the 8-of-12
+  column (gap-10) inside the gutter.
 */
 @media (width >= 64rem) {
   .watch-backdrop {
@@ -56,6 +57,8 @@
     height: min(calc(37.5vw + 8rem), 46rem);
     mask-image: linear-gradient(
       to right,
+      transparent calc(var(--gutter) - 8rem),
+      #000 var(--gutter),
       #000 calc(var(--stage-end) - 1rem),
       transparent calc(var(--stage-end) + 2.5rem)
     );
@@ -77,8 +80,9 @@
   object-fit: cover;
   transform-origin: 0 0;
   transform: scale(4.6) translate(var(--shift), var(--shift));
-  /* Neutral: no still may tint the page (brand colour stays in the chrome). */
-  filter: blur(6px) grayscale(1);
+  /* Neutral: no still may tint the page (brand colour stays in the chrome). The blur grows with
+     the band, or a wide monitor shows the still's shapes. */
+  filter: blur(max(6px, 0.44vw)) grayscale(1);
   opacity: 0;
 }
 
@@ -1384,7 +1388,8 @@ html[data-watch] {
   --tuck higher, the empty strip over the stage tucked behind the header, so the picture lands
   exactly where the stack ends. Where a picture is wide enough to leave room beside it (a screen on
   its side, 4:3 or wider), the Back row stops stacking (--stack is just the header border) and overlays the paper beside
-  the stage, so the pair takes header + stage, not header + Back + stage.
+  the stage, so the pair takes header + stage, not header + Back + stage. On a phone on its side it
+  stands there at rest too.
 */
 @media (width < 64rem) {
   html[data-watch] {
@@ -1392,7 +1397,8 @@ html[data-watch] {
     --rest-w: min(100vw - 2 * var(--gutter), var(--stage-cap));
     --rest-h: calc(var(--rest-w) * 9 / 16);
     --stuck-h: var(--rest-h);
-    /* What stacks above the stuck stage: the Back row. */
+    /* The Back row over the stage: at rest, and what of it stacks above the stuck stage. */
+    --back-h: 3.5rem;
     --stack: 3.5rem;
   }
 
@@ -1418,6 +1424,35 @@ html[data-watch] {
     }
 
     .watch-back-row::before {
+      display: none;
+    }
+  }
+
+  /*
+    A phone on its side (index.css land:): the height is what limits the stage, so there is room beside
+    it at rest too. Back stands there, half a rem down like the stage, which takes the height of its
+    row: on a 640 by 280 window the picture is 263px wide, not 164. It leaves the gutter and 6.5rem
+    free on both sides, so Back is clear of it.
+  */
+  @media (16rem <= height <= 30rem) and (min-width: 30rem) and (min-aspect-ratio: 3 / 2) {
+    html[data-watch] {
+      --back-h: 0.5rem;
+      --stage-cap: min(
+        100vw - 2 * (var(--gutter) + 6.5rem),
+        (
+            var(--screen-h) - var(--header-h) - var(--tabbar-h) - env(safe-area-inset-bottom, 0px) -
+              1rem
+          ) *
+          16 / 9
+      );
+    }
+
+    .watch-back-row {
+      margin-bottom: -3rem;
+    }
+
+    /* The Esc hint has no room there. */
+    .watch-back-row > p {
       display: none;
     }
   }
@@ -1487,7 +1522,7 @@ html[data-watch] {
       /* The stage's scale as it scrolls (a number, in step with it): its buttons' tap areas grow to match. */
       animation: watch-stage-scale linear both;
       animation-timeline: scroll(root);
-      animation-range: 0 calc(3.5rem - var(--stack) + var(--tuck));
+      animation-range: 0 calc(var(--back-h) - var(--stack) + var(--tuck));
     }
 
     .watch-stage-wrap .watch-stage,
@@ -1496,7 +1531,7 @@ html[data-watch] {
       animation: watch-stage-stick linear both;
       animation-timeline: scroll(root);
       /* To the scroll where the sticky place is reached: the Back row's height less what stacks. */
-      animation-range: 0 calc(3.5rem - var(--stack) + var(--tuck));
+      animation-range: 0 calc(var(--back-h) - var(--stack) + var(--tuck));
     }
 
     /* Reduced motion: no ease, one step at the first scroll. */
@@ -1776,10 +1811,20 @@ html[data-watch-swap]::view-transition-new(watch-stage) {
 }
 
 /* So short that what is pinned leaves only a strip to read in (400% zoom, double text on a phone,
-   half a split screen): Back and the picture scroll away with the page. */
-@media (height < 16rem), (height < 28rem) and (max-aspect-ratio: 4 / 3) {
+   half a split screen): Back and the picture scroll away with the page, and the picture takes the
+   height between the header and the tab bar. */
+@media (height < 16rem),
+  (height < 20rem) and (width < 30rem),
+  (height < 28rem) and (max-aspect-ratio: 4 / 3) {
   html[data-watch] {
     --stuck-h: var(--rest-h);
+    --stage-cap: calc(
+      (
+          var(--screen-h) - var(--header-h) - var(--tabbar-h) - env(safe-area-inset-bottom, 0px) -
+            1rem
+        ) *
+        16 / 9
+    );
   }
   html[data-watch]:not([data-header-focus]) {
     scroll-padding-top: calc(var(--header-h) + 1rem);
@@ -1790,11 +1835,11 @@ html[data-watch-swap]::view-transition-new(watch-stage) {
     top: auto;
   }
 }
-/* At 400% zoom the picture takes the width, not what little height is left, and index.css lets the
-   header scroll away too. */
+/* At 400% zoom index.css lets the header and the tab bar scroll away too: the picture may fill the
+   window. */
 @media (height < 16rem) {
   html[data-watch] {
-    --stage-cap: 100vw;
+    --stage-cap: calc(var(--screen-h) * 16 / 9);
   }
   html[data-watch]:not([data-header-focus]) {
     scroll-padding-top: 1rem;

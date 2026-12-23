@@ -420,7 +420,7 @@ const Timeline = memo(function Timeline({ plan, stills, preview, video }: Timeli
         <div className="reel-story" style={plan.storyStyle}>
           {plan.hook && (
             <p className="reel-hook" style={plan.hookStyle}>
-              <span>{plan.hook}</span>
+              {plan.hook}
             </p>
           )}
           {plan.tags.length > 0 && (

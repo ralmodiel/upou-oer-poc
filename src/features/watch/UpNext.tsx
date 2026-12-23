@@ -309,7 +309,7 @@ export default function UpNext({ video, list }: { video: Video; list: UpNextList
                 aria-hidden="true"
                 className="watch-switch-track relative h-6 w-11 rounded-pill border-2 border-ink-3 bg-surface transition-colors group-aria-checked:border-forest group-aria-checked:bg-forest motion-reduce:transition-none"
               >
-                <span className="watch-switch-knob absolute top-0.5 left-0.5 size-4 rounded-full bg-ink-3 transition-[translate,background-color] group-aria-checked:translate-x-5 group-aria-checked:bg-on-accent motion-reduce:transition-none" />
+                <span className="watch-switch-knob absolute top-0.5 left-0.5 size-4 rounded-full bg-ink-3 transition-[translate,background-color,width] group-aria-checked:translate-x-5 motion-safe:group-active:w-5 motion-safe:group-active:group-aria-checked:translate-x-4 group-aria-checked:bg-on-accent motion-reduce:transition-none" />
               </span>
             </button>
           </span>
@@ -318,6 +318,7 @@ export default function UpNext({ video, list }: { video: Video; list: UpNextList
       <div className="watch-upnext-frame mt-3 border-y border-line">
         <ol
           ref={listRef}
+          tabIndex={-1} // no Tab stop of its own in Firefox (see Carousel)
           aria-labelledby="up-next-heading"
           data-spatial="list"
           data-entrance={entrance || undefined}

@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { readPosition, savePosition, setPrefs } from '../../lib/storage'
-import { mayPreload } from '../../lib/youtube'
+import { mayPreload, watchUrl } from '../../lib/youtube'
 import { testVideo } from '../reel/testing'
 import YouTubePlayer from './YouTubePlayer'
 
@@ -113,6 +113,37 @@ describe('a player loaded behind the preview', () => {
     expect(frame.src).not.toContain('mute=1')
     expect(frame).toHaveClass('opacity-0')
     fireEvent.load(frame)
+    expect(frame).toHaveClass('opacity-100')
+  })
+
+  it('gives a note and a link in its place when YouTube says it cannot be played here', () => {
+    const { container, send, reveal } = warmPlayer()
+    send('onReady')
+    send('onError', 150)
+    // Not behind the preview, where Tab would reach the link unseen.
+    expect(container).toBeEmptyDOMElement()
+    reveal()
+    expect(screen.getByRole('alert')).toHaveTextContent('This video can’t be played here.')
+    expect(screen.getByRole('link', { name: 'Try YouTube' })).toHaveAttribute(
+      'href',
+      watchUrl(testVideo.youtubeId),
+    )
+    expect(container.querySelector('iframe, .animate-spin')).toBeNull()
+  })
+
+  it('says so when nothing has loaded 10 s after the reveal, until it does', () => {
+    vi.useFakeTimers()
+    const { frame, send, reveal } = warmPlayer()
+    // An error it can recover from is left to YouTube's own screen.
+    send('onError', 5)
+    reveal()
+    act(() => vi.advanceTimersByTime(9999))
+    expect(screen.queryByRole('alert')).toBeNull()
+    act(() => vi.advanceTimersByTime(1))
+    expect(screen.getByRole('alert')).toHaveTextContent('The video has not loaded yet.')
+    send('onReady')
+    send('onStateChange', 1)
+    expect(screen.queryByRole('alert')).toBeNull()
     expect(frame).toHaveClass('opacity-100')
   })
 

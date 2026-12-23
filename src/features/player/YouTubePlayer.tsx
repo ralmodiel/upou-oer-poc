@@ -3,6 +3,7 @@ import { useLocation } from 'react-router'
 import { PauseIcon, PlayIcon, RestartIcon } from '../../components/icons'
 import { thumbnailOf, zoomStyle } from '../../components/media'
 import { TitleTile } from '../../components/Thumbnail'
+import LinkButton from '../../components/ui/LinkButton'
 import { cropZoomOf } from '../../data/frameFlags'
 import { STAGE_SIZES } from '../../data/images'
 import { langOf } from '../../lib/format'
@@ -45,6 +46,11 @@ const RESUMED_MS = 8000
 // it has not started (or begun buffering) within START_MS, it loads afresh with autoplay instead.
 const RETRY_MS = 500
 const START_MS = 1500
+// YouTube's error codes for a video that will not play here: removed or private (100), or not
+// allowed on other sites (101, 150). Measured, it sends 150 for all of these and for an age limit.
+const UNPLAYABLE: unknown[] = [100, 101, 150]
+// Nothing but a spinner for this long after the reveal: the network may block YouTube.
+const LATE_MS = 10_000
 const command = (func: 'playVideo' | 'pauseVideo' | 'seekTo' | 'unMute', args: unknown[] = []) =>
   JSON.stringify({ event: 'command', func, args, id: 1, channel: 'widget' })
 
@@ -150,6 +156,22 @@ export function PlayerPoster({ video }: { video: Video }) {
   )
 }
 
+/** In place of a video that does not show: why, and the way to YouTube. */
+function PlayerNote({ video, title, text }: { video: Video; title: string; text: string }) {
+  return (
+    <div role="alert" className="@container absolute inset-0 z-10 flex overflow-y-auto bg-surface">
+      <div className="m-auto grid max-w-sm justify-items-center gap-2 p-4 text-center text-sm text-pretty text-ink-2 sm:text-base">
+        <p className="font-semibold text-ink">{title}</p>
+        {/* A small phone held sideways has room for the first line and the link only. */}
+        <p className="@max-3xs:sr-only">{text}</p>
+        <LinkButton size="sm" external href={watchUrl(video.youtubeId)} className="mt-1">
+          Try YouTube
+        </LinkButton>
+      </div>
+    </div>
+  )
+}
+
 /**
  * Privacy-enhanced YouTube embed that fills the 16:9 stage, fading in over the poster. It never
  * takes focus by itself: the watch page keeps focus on the stage so Esc = Back keeps working. For
@@ -205,6 +227,10 @@ export default function YouTubePlayer({
   const heldRef = useRef(false)
   // The player is ready (onReady, or a state it reports): it takes commands.
   const [ready, setReady] = useState(false)
+  // YouTube says it will not play here (UNPLAYABLE).
+  const [refused, setRefused] = useState(false)
+  // Still not shown LATE_MS after the reveal.
+  const [late, setLate] = useState(false)
   const [state, setState] = useState<number | undefined>()
   // Whole seconds, so the many deliveries a second bring a re-render at most once a second.
   const [at, setAt] = useState(0)
@@ -215,6 +241,7 @@ export default function YouTubePlayer({
   const stateNow = useEffectEvent(() => state)
   const playing = state === 1 || state === 3
   const shown = loaded && !warm && (!primed || started)
+  const waiting = !warm && !shown
   const resumedClock = resumeAt === undefined ? '' : clockOf(resumeAt)
   // Once the player answers, and only for a place inside the video (YouTube starts a `start` past
   // the end at 0).
@@ -226,6 +253,12 @@ export default function YouTubePlayer({
     const timer = setTimeout(() => setResumed(false), RESUMED_MS)
     return () => clearTimeout(timer)
   }, [showResumed, holding])
+
+  useEffect(() => {
+    if (!waiting) return
+    const timer = setTimeout(() => setLate(true), LATE_MS)
+    return () => clearTimeout(timer)
+  }, [waiting])
 
   // Says "listening" until the player first answers, then follows its state (and its end).
   useEffect(() => {
@@ -261,6 +294,7 @@ export default function YouTubePlayer({
       answered = true
       const message = messageOf(e.data)
       if (!message) return
+      if (message.event === 'onError' && UNPLAYABLE.includes(message.info)) setRefused(true)
       if (message.event === 'onReady' || stateOf(message) !== undefined) setReady(true)
       const time = timeOf(message)
       if (time.at !== undefined) {
@@ -349,21 +383,15 @@ export default function YouTubePlayer({
     setResumed(false)
   }
 
-  if (!isYouTubeId(video.youtubeId)) {
+  if (refused || !isYouTubeId(video.youtubeId)) {
+    // Not behind the preview, where its link could be reached unseen.
+    if (warm) return null
     return (
-      <p className="absolute inset-0 grid place-items-center bg-[#faf8f6] p-6 text-center text-[#373637]">
-        <span>
-          This video can’t be played here.{' '}
-          <a
-            href={watchUrl(video.youtubeId)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="underline"
-          >
-            Try YouTube
-          </a>
-        </span>
-      </p>
+      <PlayerNote
+        video={video}
+        title="This video can’t be played here."
+        text="It may have been removed, or it may play only on YouTube."
+      />
     )
   }
 
@@ -371,12 +399,21 @@ export default function YouTubePlayer({
   const src = `${embedUrl(video.youtubeId, !primed || mayPrime)}${primed && mayPrime ? '&mute=1' : ''}&enablejsapi=1&origin=${encodeURIComponent(window.location.origin)}${resumeAt ? `&start=${resumeAt}` : ''}`
   return (
     <>
-      {!shown && !warm && (
-        <span
-          aria-hidden="true"
-          className="absolute top-1/2 left-1/2 size-10 -translate-1/2 animate-spin motion-reduce:animate-none rounded-full border-[3px] border-white/30 border-t-amber bg-[#1b1a17]/40"
-        />
-      )}
+      {/* The note lies over the loading player, and goes once that shows. Before the key, for the
+          stage's ↓ (WatchPage). */}
+      {waiting &&
+        (late ? (
+          <PlayerNote
+            video={video}
+            title="The video has not loaded yet."
+            text="The connection may be slow, or this network may block YouTube."
+          />
+        ) : (
+          <span
+            aria-hidden="true"
+            className="absolute top-1/2 left-1/2 size-10 -translate-1/2 animate-spin motion-reduce:animate-none rounded-full border-[3px] border-white/30 border-t-amber bg-[#1b1a17]/40"
+          />
+        ))}
       <iframe
         ref={frameRef}
         src={src}

@@ -212,6 +212,10 @@ html dialog.tv-sheet::backdrop {
     box-shadow: var(--shadow-elev-3);
   }
 }
+/* Pressed (index.css). */
+.tv-card:active {
+  opacity: 0.7;
+}
 .tv-card[data-focus-mark] {
   outline: 3px solid var(--color-focus);
   outline-offset: 2px;

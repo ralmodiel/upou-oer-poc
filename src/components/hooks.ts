@@ -276,7 +276,9 @@ export function useRovingRow(count: number, initial = 0) {
     if (index >= 0 && index !== active) setCurrent(index)
   }
 
-  return { listProps: { onKeyDown, onFocus }, tabIndexOf: (i: number) => (i === active ? 0 : -1) }
+  // The list itself: no Tab stop of its own in Firefox where it scrolls (see Carousel).
+  const listProps = { onKeyDown, onFocus, tabIndex: -1 }
+  return { listProps, tabIndexOf: (i: number) => (i === active ? 0 : -1) }
 }
 
 export const prefersReducedMotion = () =>

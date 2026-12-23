@@ -50,6 +50,8 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
+  /* Rounded itself too: with the iris end card, Chrome painted the stage's cut corners black. */
+  border-radius: inherit;
   isolation: isolate;
   container-type: size;
   background: var(--paper);
@@ -70,7 +72,8 @@
   /* The text size asked for, as far as the stage has room: double text on a phone ran into the buttons. */
   --rem: min(1rem, max(16px, 5cqh));
   --ctl: clamp(0.75 * var(--rem), min(1.15cqw, 2.3cqh), 1.1rem);
-  --copy-r: calc(5cqw + 18 * var(--ctl));
+  /* Their labels grow with text enlarged alone, so the room does too. */
+  --copy-r: calc(5cqw + 18 * var(--ctl) * var(--text-zoom, 1));
   /* Kinetic lines: the copy's width and most of the band's height. */
   --copy-w: calc(95cqw - var(--copy-r));
   --title-h: calc(var(--band) * 0.66);
@@ -619,26 +622,25 @@
   animation: reel-rule-in 900ms var(--ease) calc(var(--t1) - var(--lead)) both;
 }
 
+/* Not justify-items: a block sized to its content grew with a long category, title and all, under the buttons. */
 .reel[data-template='cinematic'] .reel-copy {
-  justify-items: center;
   text-align: center;
-}
-
-.reel[data-template='cinematic'] .reel-kicker {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 1em;
 }
 
 .reel[data-template='cinematic'] .reel-kicker::before,
 .reel[data-template='cinematic'] .reel-kicker::after {
   content: '';
-  flex: none;
+  display: inline-block;
   width: 2.4em;
   height: 1px;
+  margin-right: 1em;
+  vertical-align: 0.35em;
   background: currentColor;
   opacity: 0.7;
+}
+
+.reel[data-template='cinematic'] .reel-kicker::after {
+  margin: 0 0 0 0.8em;
 }
 
 .reel[data-template='cinematic'] .reel-story {
@@ -791,7 +793,8 @@
   font-weight: 600;
   line-height: 1.3;
   text-wrap: pretty;
-  animation: none;
+  /* The colour, not the words' opacity: the cut line's "…" is the hook's own and stood there from the start. */
+  animation: reel-ink 380ms linear calc(var(--d) + 220ms) both;
 }
 
 .reel[data-template='kinetic'] .reel-hook::before {
@@ -802,10 +805,6 @@
   background: var(--hot);
   transform-origin: left;
   animation: reel-marker 520ms var(--ease) var(--d) both;
-}
-
-.reel[data-template='kinetic'] .reel-hook > span {
-  animation: reel-fade-in 380ms linear calc(var(--d) + 220ms) both;
 }
 
 .reel[data-template='kinetic'] .reel-tags {
@@ -1333,6 +1332,11 @@
     font-size: clamp(0.75 * var(--rem), calc(min(5.6cqw, 9cqh) * var(--title-scale)), 1.4rem);
   }
 
+  /* The end card keeps the title and the countdown. */
+  :is(.reel-eyebrow, .reel-end-meta) {
+    display: none;
+  }
+
   .reel-controls {
     right: 2.5cqw;
     gap: 0.35rem;
@@ -1347,7 +1351,7 @@
   Phones: the controls take a row of their own at the foot of the band and the copy the band's
   full width above them, so neither ever sits on the speaker.
 */
-@container (max-width: 420px) {
+@container (max-width: 480px) {
   .reel:not([data-variant='preview']) > * {
     --band: 48cqh;
     --copy-r: 5cqw;
@@ -1373,13 +1377,19 @@
     line-height: 1;
   }
 
-  /* The end card keeps the title, on one line, and the countdown. */
-  .reel:not([data-variant='preview']) :is(.reel-eyebrow, .reel-end-meta) {
-    display: none;
-  }
-
   .reel-end-title {
     -webkit-line-clamp: 1;
+  }
+}
+
+/* A phone held sideways, under the browser's bars: too low for type, so pictures only, and a band for the controls. */
+@container (max-height: 170px) {
+  .reel:not([data-variant='preview']) > * {
+    --band: calc(6cqh + 2.5 * var(--rem));
+  }
+
+  .reel:not([data-variant='preview']) :is(.reel-copy, .reel-ident, .reel-end-copy) {
+    display: none;
   }
 }
 
@@ -1437,6 +1447,12 @@
 @keyframes reel-fade-in {
   from {
     opacity: 0;
+  }
+}
+
+@keyframes reel-ink {
+  from {
+    color: transparent;
   }
 }
 

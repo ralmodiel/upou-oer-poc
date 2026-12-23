@@ -172,6 +172,8 @@ phone LCP image starts with the HTML (360×780: median 352 vs 456 ms at CPU 1x, 
   stage, return focus to the stage container so Esc works again. Keep a visible Back button as
   well. Keyboards and remotes play and pause through the stage's own Play / Pause key (round 5),
   so focus never has to enter the iframe.
+- A box that only scrolls (rows, chip rows, Up next's list) has `tabIndex={-1}`: Firefox would make
+  it a Tab stop of its own, with no ring to show for it.
 - Tab order follows the visual order; `/` focuses the search field; the My List toggle and
   Quick look are reachable from every card.
 
@@ -502,6 +504,12 @@ a slide with an image; a title-tile slide stays one press away.
   resumes in this browser. Sources: YouTube Help 171780 (privacy-enhanced mode: views are not used to
   personalize) and the player parameters page ("If you enable Autoplay … playback data collection
   and sharing will therefore occur upon page load").
+- **A video that does not show:** the stage carries a short note in its place, with a link to
+  YouTube (`PlayerNote` in `YouTubePlayer.tsx`). At once when the player reports that the video will
+  not play here (codes 100, 101 and 150: removed, private, not allowed on other sites, age limit),
+  instead of a second load and YouTube's own dark screen; and after 10 s of nothing but a spinner,
+  as on a network that blocks YouTube, until the player does show. Other codes keep YouTube's own
+  screen. On 2026-12-23 YouTube's oEmbed address offered all 2,262 videos for embedding.
 - **Layout:** from lg the watch page holds the viewport height, so Up next filling in never pulls
   the footer into view (CLS 0 at 1024, 1440 and 1920).
 
@@ -542,6 +550,11 @@ a slide with an image; a title-tile slide stays one press away.
   of themselves (a 30% veil), in any template; 640px stills crop only their letterbox bars.
 - **Card previews** (stages 480px and narrower) are picture only, full height, with no band or
   type: the card's own title sits right below. The featured viewer keeps the band.
+- **Small stages of the watch page** (container queries in `reel.css`): up to 560px wide the end card keeps
+  only the title and the count; up to 480px, any upright phone, the buttons have a row of their own under the
+  copy; up to 170px high, a phone on its side under the browser's bars, it is pictures only with a band for the
+  buttons. The category over the title is one line that ends in "…" and never sizes its block: a long one pushed
+  the title under the buttons.
 - **End card:** the poster fills the stage exactly as the player poster does, with "Now playing",
   the title, facts and the 3·2·1 count in the band; the copy fades at 9.5 s, so the cut to the
   player moves nothing and no white card ever shows. The featured viewer returns to its poster.
@@ -633,7 +646,7 @@ Refinement only: same tokens, type and identity.
 
 - **Cards:** every card on the home (rows, Recently viewed, Also new) shares one treatment: 14px
   radius (10px for the small Also new stills), a hairline ring (`ring-black/5`, `white/10` in dark,
-  so dark stills keep an edge on dark paper), a 2px lift with shadow on hover, a 0.99 press, the
+  so dark stills keep an edge on dark paper), a 2px lift with shadow on hover, a picture that dims while pressed, the
   round play badge, and on keyboard focus the 3px outline with a 1.02 scale. Without an eyebrow
   line (collection rows) the title sits 12px under the image, as the eyebrow does, so the focus
   ring stays clear of it.
@@ -694,7 +707,8 @@ Refinement only: same tokens, type and identity (`WatchPage`, `src/features/watc
   band's centre (`--shift`), so baked-in bars leave every side equally: measured overscan is equal
   left/right and top/bottom, and zoom-1 pages are unchanged. From 64rem the band fades out across
   the gap between the stage and Up next (a mask ending at `--stage-end`, the edge of the 8-of-12
-  column), so the aside reads on plain paper. Over a still its 13px facts measured 2.97:1 (light)
+  column), so the aside reads on plain paper. It fades out left of the stage too, and its blur grows
+  with the window: a wide monitor had a blocky haze in its left margin only. Over a still its 13px facts measured 2.97:1 (light)
   and 3.89:1 (dark). In dark the band mixes in more paper (72% / 84%).
 - **Aside:** `lg:pt-14`, so the gold rule lines up with the top of the stage.
 - **Measured** (Chrome; 360, 768, 1440 and 1920; both themes): AA all pass. Description 6.5:1
@@ -986,7 +1000,7 @@ Paint only. Shadows move to the var form (`shadow-(--shadow-elev-N)`), because T
 ## Below lg: Up next and the stage (user bug)
 
 - **No scroll trap.** Under the stage (below lg) Up next is no longer its own scroll area: no cap, overflow, overscroll containment, scroll padding or edge fades there. One swipe scrolls the rows and the page together, so swiping back up past the first row carries on to the video. From lg it scrolls on its own, as before.
-- **The video stays in sight.** At every width below lg (`width < 64rem`), upright or on its side: the Back row sticks under the header and the stage under it, for the whole page, Up next included (`.watch-main` is `display: contents` there). Paper fades in behind both over the first 20px of scroll. While stuck the stage shrinks toward its bottom edge (paint only, scroll-driven `scale`, so the flow never moves) to `min(rest, 46svh)`; below 48rem with the tab bar the floor is `max(36svh, 100svh - header - tabbar - 9rem)`. Landscape at 4:3 or wider: the Back row overlays the paper beside the centred stage, so the stack is header + stage. The html scroll padding clears header, stack and the stuck stage, so a focused row never sits under it. The floating Back shows (md included) only once the stack has scrolled away at the page end. Reduced motion: the shrink is one step at the first pixel. Without `animation-timeline: scroll()` or `tan(atan2())`: upright stays sticky at full size, sideways nothing sticks.
+- **The video stays in sight.** At every width below lg (`width < 64rem`), upright or on its side: the Back row sticks under the header and the stage under it, for the whole page, Up next included (`.watch-main` is `display: contents` there). Paper fades in behind both over the first 20px of scroll. While stuck the stage shrinks toward its bottom edge (paint only, scroll-driven `scale`, so the flow never moves) to `min(rest, 46svh)`; below 48rem with the tab bar the floor is `max(36svh, 100svh - header - tabbar - 9rem)`. Landscape at 4:3 or wider: the Back row overlays the paper beside the centred stage, so the stack is header + stage. On a phone on its side (`land`, from 16rem of height) Back stands beside the stage at rest too, and the stage takes the height between the header and the tab bar. The html scroll padding clears header, stack and the stuck stage, so a focused row never sits under it. The floating Back shows (md included) only once the stack has scrolled away at the page end. Reduced motion: the shrink is one step at the first pixel. Without `animation-timeline: scroll()` or `tan(atan2())`: upright stays sticky at full size, sideways nothing sticks.
 - **Preview:** the pose's translate applies on top of the sticky place, so scrolling during the preview leaves the stage in its pose; when it ends the stage glides back up under Back. A row chosen while down at Up next now glides the stage (it is in view), rather than cross-fading.
 - **Script:** `centreNowPlaying` and Refresh only ever scroll the list, so they leave the page alone under the stage. There, the More… cue comes when the viewer's own scrolling brings More… wholly into view above the tab bar (again only after scrolling back by 24px), and More… brings the first new row up under the stage (`scrollIntoView`, smooth unless motion is reduced). A row chosen by keyboard is far below the fold there, so the stage takes focus, as designed.
 - **Bigger row text on upright phones** (below 40rem, portrait): the reason, eyebrow or Now playing line and the facts at 13px, the title at 16px, still clamped to 2 lines. From sm up nothing changes.
@@ -1035,10 +1049,11 @@ Left as they are, for a decision: the 4K page at scale 1 keeps desktop sizes in 
 Small answers to a press or a hover, in `src/micro.css`. Paint only (`scale`, `rotate`, `translate`, `opacity`, the check's stroke), 200–420 ms, no new dependency. All movement is off under reduced motion; every keyframe ends at the resting look, so the lite profile shows the right end state.
 
 - **Only after a press:** `lib/tapMarks.ts` puts `data-tapped` on the button or link that was pressed. An icon pops because the viewer pressed it, never because a page opened with the video already saved.
+- **Pressed:** every link and button dims to 60% while it is held (`index.css`), a card's picture to 70%. The browser's own tap mark is off and a phone has no hover: 64 of 163 sampled controls showed nothing under a finger.
 - **Every page:** Save and Like pop; the theme icon turns in; the My List count bumps when a save changes it; the phone tab's icon dips under the finger and pops on arrival; a dialog's × turns under the pointer; carousel arrows lean the way they go.
 - **Watch page and quick look:** the check mark is drawn on Save, Share and Copy citation, green on the last two; external-link icons lean out. (Two utilities for one property: the stylesheet's order decides, not the class list, so `text-forest` on a button needs its `!`.)
 - **Collections, search, My List:** the sort pill slides over from the last choice (`--from`, CategoryPage); cards added by Load more fade in while the rest hold still; list-row chevrons nudge; the "All N collections" chevron turns; the empty-state icon settles in.
-- **Privacy:** a switch's knob stretches while pressed.
+- **Switches:** the knob stretches while pressed.
 - **Names match what is shown:** chips read "Research 3", My List "My List 4 saved", a saved card "Saved …", so voice control can say what it sees.
 
 ## Text and edges, page by page (user request: "500 rounds of improvement", visual pass)
@@ -1050,12 +1065,13 @@ Small answers to a press or a hover, in `src/micro.css`. Paint only (`scale`, `r
 - **Text over a picture's glow:** in light, the blurred still is lifted to a light grey at its darkest (`.backdrop-img`), as the quick look's facts lie over it: over a black picture they had 3.96:1.
 - **Chip rows** (`CHIP_ROW`): the scrolling row has room at its foot for the selected chip's shadow.
 - **Arrows as keys** (the shortcuts sheet) use the system font: Instrument Sans has ↑ and ↓ but not ← and →.
-- **Very large text or zoom:** below 16rem of height the header, Back and the picture scroll away with the page, as fixed they left no room to read; the tab labels shrink with the width (`min(0.75rem, 4.4vw)`) and below 14rem the theme button is in Help only.
+- **Very large text or zoom:** below 16rem of height the header, the tab bar (then right under it), Back and the picture scroll away with the page, as fixed they left no room to read, and the picture is no taller than the window; the tab labels shrink with the width (`min(0.75rem, 4.4vw)`) and below 14rem the theme button is in Help only.
 - **Large text (130 to 200%) and zoom on phones**, below 18rem of width (`rem` in a media query is the text size the
   viewer chose, so 360px at 130% is 17rem): one card to a row and to a page, titles up to eight lines, words wider than
   the screen break, and the "Proof of concept" chip and the floating pill go. Below 14rem an Up next picture sits above
-  its text. Back and the picture stop being pinned below 28rem of height on an upright or square window, where they left
-  a strip to read in. The preview's type follows its stage, not the text size (`--rem` in `reel.css`), since the page
+  its text. Back and the picture stop being pinned below 28rem of height on an upright or square window, and below
+  20rem on one narrower than 30rem, where they left a strip to read in; the picture then takes the height between the
+  header and the tab bar. The preview's type follows its stage, not the text size (`--rem` in `reel.css`), since the page
   below says the same in full; only its button labels grow, as far as the row has room. In the Privacy and Shortcuts
   sheets a switch, a button or an explanation without room beside its words goes below them, and the sheet's edges and
   title bar slim down (`--sheet-pad`). The Help menu ends above the tab bar and scrolls.

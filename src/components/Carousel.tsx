@@ -29,7 +29,8 @@ export default function Carousel({ carousel, label, children }: Props) {
         hidden={start}
         onClick={(e) => step(-1, e.currentTarget)}
       />
-      <div ref={ref} data-spatial="track" className="row-track">
+      {/* tabIndex: Firefox makes every scrolling box a Tab stop of its own, here one with no ring. */}
+      <div ref={ref} tabIndex={-1} data-spatial="track" className="row-track">
         {children}
       </div>
       <RowButton

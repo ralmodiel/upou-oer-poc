@@ -144,13 +144,13 @@ function Watch({ video }: { video: Video }) {
     }
     if (e.key === 'Enter') {
       const skip = stage.querySelector<HTMLButtonElement>('.reel-skip')
-      const control = stage.querySelector('button')
+      const control = stage.querySelector<HTMLElement>('button, a')
       if (!skip && !control) return
       e.preventDefault()
       if (skip) skip.click()
       else control?.focus()
     } else if (e.key === 'ArrowDown') {
-      const control = stage.querySelector('button')
+      const control = stage.querySelector<HTMLElement>('button, a')
       if (!control) return
       e.preventDefault()
       control.focus()

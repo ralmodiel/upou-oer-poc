@@ -40,12 +40,13 @@ export default function Toggle({
         onClick={() => {
           if (!disabled) onChange(!checked)
         }}
-        className="group ml-auto inline-flex h-10 w-14 shrink-0 cursor-pointer items-center justify-center rounded-pill aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+        className="group ml-auto inline-flex h-10 w-14 shrink-0 cursor-pointer items-center justify-center rounded-pill aria-disabled:cursor-not-allowed"
       >
-        {/* Off: an outlined track with a grey knob; on: a forest track with a light knob. */}
+        {/* Off: an outlined track with a grey knob; on: a forest track with a light knob. Faded here,
+            not on the button, whose focus ring keeps its strength. */}
         <span
           aria-hidden="true"
-          className="relative h-6 w-11 rounded-pill border-2 border-ink-3 bg-surface transition-colors group-aria-checked:border-forest group-aria-checked:bg-forest motion-reduce:transition-none"
+          className="relative h-6 w-11 rounded-pill border-2 border-ink-3 bg-surface transition-colors group-aria-checked:border-forest group-aria-checked:bg-forest group-aria-disabled:opacity-50 motion-reduce:transition-none"
         >
           <span className="absolute top-0.5 left-0.5 size-4 rounded-full bg-ink-3 transition-[translate,background-color,width] group-aria-checked:translate-x-5 motion-safe:group-active:not-group-aria-disabled:w-5 motion-safe:group-active:group-aria-checked:translate-x-4 group-aria-checked:bg-on-accent motion-reduce:transition-none" />
         </span>

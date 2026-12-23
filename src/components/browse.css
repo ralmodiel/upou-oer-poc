@@ -378,6 +378,10 @@ html[data-quick-look] {
 .card-tile:focus-visible {
   box-shadow: var(--card-glow), var(--card-elev), var(--shadow-glow);
 }
+/* Pressed (index.css): the picture dims, for the card's own link only, not for its Save or Details. */
+.card-lift:has([data-card-link]:active) .card-media {
+  opacity: 0.7;
+}
 /* My List: removed a moment ago. The picture alone, so the texts keep their contrast. */
 li[data-removed] .card-media > img[data-loaded] {
   filter: grayscale(1);
@@ -855,6 +859,15 @@ html[data-more-cue] {
   }
   html[data-more-cue] {
     scroll-padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px) + 3.5rem);
+  }
+}
+/* No room for a hint over the page in a window this short (index.css: 400% zoom). */
+@media (height < 16rem) {
+  .more-below {
+    display: none;
+  }
+  html[data-more-cue] {
+    scroll-padding-bottom: 1rem;
   }
 }
 @media (prefers-reduced-motion: no-preference) {

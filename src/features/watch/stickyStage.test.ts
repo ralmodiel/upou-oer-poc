@@ -73,7 +73,14 @@ describe('phone fixes read from watch.css', () => {
 
   it('lets Back and the picture scroll away where, pinned, they left a strip to read in', () => {
     expect(css).toMatch(
-      /@media \(height < 16rem\), \(height < 28rem\) and \(max-aspect-ratio: 4 \/ 3\) \{[^@]*\.watch-stage-wrap \{\s*position: relative;/,
+      /@media \(height < 16rem\),\s+\(height < 20rem\) and \(width < 30rem\),\s+\(height < 28rem\) and \(max-aspect-ratio: 4 \/ 3\) \{[^@]*\.watch-stage-wrap \{\s*position: relative;/,
+    )
+  })
+
+  it('stands Back beside the picture at rest on a phone on its side, clear of it', () => {
+    // In a row of its own it left 164 x 92px of video on a 640 x 280 window.
+    expect(sticky).toMatch(
+      /@media \(16rem <= height <= 30rem\)[^@]*--back-h: 0\.5rem;\s*--stage-cap: min\(\s*100vw - 2 \* \(var\(--gutter\) \+ 6\.5rem\),[^@]*\.watch-back-row \{\s*margin-bottom: -3rem;/,
     )
   })
 

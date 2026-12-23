@@ -50,7 +50,7 @@ function ClearRow({
         aria-disabled={!count || undefined}
         onClick={count ? onClear : undefined}
         // Large text: on its own row below, and its words wrap before they leave the panel.
-        className="ml-auto h-auto! min-h-10 max-w-full py-1 whitespace-normal! aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+        className="ml-auto h-auto! min-h-10 max-w-full py-1 whitespace-normal! aria-disabled:cursor-not-allowed aria-disabled:opacity-60"
       >
         {children}
       </Button>

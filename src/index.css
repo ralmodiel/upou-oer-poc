@@ -324,6 +324,14 @@
     scroll-padding-top: calc(var(--header-h) + 1rem);
     scroll-padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px) + 1rem);
   }
+  /* A control dims while it is pressed: the browser's own tap mark is off (above) and a phone has no
+     hover, so most links showed nothing under a finger. A card's stretched link is only its title:
+     there the card or its picture dims instead (browse.css, pages.css). */
+  a:active:not([data-card-link]),
+  button:active,
+  [role='option']:active {
+    opacity: 0.6;
+  }
   /* Not while focus is in the sticky header, whose controls are always on screen: Chrome would
      scroll the page to bring them past that padding (a screen on focus, more with each key). */
   html[data-header-focus] {
@@ -805,14 +813,24 @@ nav[aria-label='Primary'] a {
     -webkit-line-clamp: 8;
   }
 }
-/* A window this short (400% zoom): the header scrolls away with the page, or pinned bars would
-   cover most of it (watch.css does the same for Back and the picture). */
+/* A window this short (400% zoom): the header scrolls away with the page and the tab bar with it,
+   under the header, or pinned bars would cover most of it (watch.css does the same for Back and the
+   picture). */
 @media (height < 16rem) {
   html {
+    --tabbar-h: 0px;
     scroll-padding-top: 1rem;
   }
   .shell-edge {
     position: relative;
+  }
+  nav[aria-label='Primary'] {
+    position: static;
+    border-width: 0 0 1px;
+    box-shadow: none;
+  }
+  nav[aria-label='Primary'] > ul {
+    height: 3.75rem;
   }
 }
 

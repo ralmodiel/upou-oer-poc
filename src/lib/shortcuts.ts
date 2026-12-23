@@ -43,9 +43,9 @@ export function isEditable(target: EventTarget | null): boolean {
 
 /**
  * True for a key that a composing keyboard (Japanese, Chinese…) takes for itself, as ↓ to go through
- * the characters it offers. On a Mac it still arrives as ArrowDown or Escape; only the code tells.
+ * the characters it offers. On a Mac it still arrives as ArrowDown or Escape; the code tells.
  */
-export const isComposing = (e: KeyboardEvent): boolean => e.keyCode === 229
+export const isComposing = (e: KeyboardEvent): boolean => e.isComposing || e.keyCode === 229
 
 // A field holding text keeps it on Esc; anything else steps back.
 const holdsText = (el: HTMLElement) =>

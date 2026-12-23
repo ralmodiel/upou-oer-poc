@@ -16,7 +16,7 @@ import PromoReel from './PreviewReel'
 import { canHover, onIdle, whenImagesSettled } from './browse-hooks'
 import { prefersReducedMotion } from './hooks'
 
-const HOVER_DELAY_MS = 800
+const START_DELAY_MS = 800
 const END_HOLD_MS = 1000
 
 // Exactly one preview plays at a time: the card most recently hovered or focused.
@@ -73,8 +73,8 @@ export const stopPreview = () => current?.stop()
 type Phase = 'idle' | 'playing' | 'ending' | 'done'
 
 /**
- * Preview reel for one card: mounts the muted reel in the card's 16:9 box when the card is
- * focused, or hovered for a moment on devices that hover (outside dialogs); unmounts on blur,
+ * Preview reel for one card: mounts the muted reel in the card's 16:9 box when the card has been
+ * focused for a moment, or hovered on devices that hover (outside dialogs); unmounts on blur,
  * pointer leave or Esc. After the reel ends its end card stays briefly, then the thumbnail returns
  * until the pointer leaves. Reduced motion or Save-Data: no automatic previews (each one fetches
  * three or four stills). Spread `hostProps` on the card and render `overlay` inside its Thumbnail;
@@ -82,7 +82,7 @@ type Phase = 'idle' | 'playing' | 'ending' | 'done'
  */
 export function useCardPreview(video: Video) {
   const [phase, setPhase] = useState<Phase>('idle')
-  const hoverTimer = useRef(0)
+  const startTimer = useRef(0)
   const endTimer = useRef(0)
   const host = useRef<HTMLElement | null>(null)
   // After a finished reel the thumbnail stays until the pointer or focus leaves the card.
@@ -90,7 +90,7 @@ export function useCardPreview(video: Video) {
   const { id } = video
 
   const stop = useCallback(() => {
-    clearTimeout(hoverTimer.current)
+    clearTimeout(startTimer.current)
     clearTimeout(endTimer.current)
     done.current = false
     release(id)
@@ -103,6 +103,13 @@ export function useCardPreview(video: Video) {
     claim(id, stop)
     setPhase((p) => (p === 'idle' ? 'playing' : p))
   }, [id, stop])
+
+  // Not at once: a focused card's row is still sliding, and Firefox now and then puts a row back
+  // whose card changes as it sets off. A card only passed over loads nothing either.
+  const startSoon = () => {
+    clearTimeout(startTimer.current)
+    startTimer.current = window.setTimeout(start, START_DELAY_MS)
+  }
 
   useEffect(prefetchReelWhenIdle, [])
 
@@ -145,8 +152,7 @@ export function useCardPreview(video: Video) {
       if (e.currentTarget.closest('dialog[open]')) return
       host.current = e.currentTarget
       prefetchReel()
-      clearTimeout(hoverTimer.current)
-      hoverTimer.current = window.setTimeout(start, HOVER_DELAY_MS)
+      startSoon()
     },
     onPointerLeave: stop,
     // Focus previews follow keyboard focus only: a click on a card's button, or the focus "Load
@@ -154,7 +160,7 @@ export function useCardPreview(video: Video) {
     onFocus: (e: FocusEvent<HTMLElement>) => {
       host.current = e.currentTarget
       prefetchReel()
-      if (lastInput() !== 'pointer') start()
+      if (lastInput() !== 'pointer') startSoon()
     },
     onBlur: (e: FocusEvent) => {
       if (!e.currentTarget.contains(e.relatedTarget as Node | null)) stop()

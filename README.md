@@ -61,8 +61,8 @@ design, trademarks, or trade dress of any commercial streaming service. See [NOT
   to the nearest control in that direction anywhere on the page (`src/lib/spatial.ts`), so the
   whole app works from a remote or a keyboard alone. On the player, Enter or ↓ reaches its
   Play / Pause key, so focus never has to enter the YouTube frame.
-- **Previews** — hovering a card for a moment, or focusing it, plays that video's muted promo
-  reel inside the card; it stops on leave, blur or Esc, and never starts under reduced motion.
+- **Previews** — hovering or focusing a card for a moment plays that video's muted promo reel
+  inside the card; it stops on leave, blur or Esc, and never starts under reduced motion.
   The featured viewer previews the video it shows when its card is focused.
 - **Backdrops** — the featured block, quick look and watch page sit on a blurred still from the
   video, falling back to the thumbnail (and then to a plain surface) when an image is missing.

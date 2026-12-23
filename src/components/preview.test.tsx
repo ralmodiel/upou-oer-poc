@@ -52,6 +52,13 @@ function renderGrid(inDialog = false) {
 const previews = () => document.querySelectorAll('[data-preview]')
 const cardLink = (i: number) => screen.getAllByRole('link', { name: /^Play / })[i]
 const previewIn = (i: number) => cardLink(i).closest('article')!.querySelector('[data-preview]')
+/** Focuses a card and lets the moment pass that a card is looked at before it previews. */
+const restOn = (i: number) => {
+  vi.useFakeTimers()
+  act(() => cardLink(i).focus())
+  act(() => vi.advanceTimersByTime(800))
+  vi.useRealTimers()
+}
 
 describe('card previews', () => {
   beforeEach(() => mediaQueries(false))
@@ -66,9 +73,9 @@ describe('card previews', () => {
         { path: '/watch/:id', element: <p>Player</p> },
       ])
       render(<RouterProvider router={router} />)
-      act(() => cardLink(0).focus())
+      restOn(0)
       expect(previewIn(0)).not.toBeNull()
-      act(() => cardLink(1).focus())
+      restOn(1)
       expect(previews()).toHaveLength(1)
       expect(previewIn(1)).not.toBeNull()
     } finally {
@@ -78,14 +85,17 @@ describe('card previews', () => {
 
   it('mounts the reel for the focused card only, and unmounts it on blur', async () => {
     renderGrid()
-    expect(previews()).toHaveLength(0)
     act(() => cardLink(0).focus())
+    // Its row is still on the way.
+    expect(previews()).toHaveLength(0)
+    act(() => cardLink(0).blur())
+    restOn(0)
     expect(previews()).toHaveLength(1)
     expect(previewIn(0)).not.toBeNull()
     expect(await screen.findByTestId('reel')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Save Climate Change Basics' })).toBeVisible()
 
-    act(() => cardLink(1).focus())
+    restOn(1)
     expect(previews()).toHaveLength(1)
     expect(previewIn(0)).toBeNull()
     expect(previewIn(1)).not.toBeNull()
@@ -96,7 +106,7 @@ describe('card previews', () => {
 
   it('holds the end card briefly after the reel completes, then shows the thumbnail again', async () => {
     renderGrid()
-    act(() => cardLink(0).focus())
+    restOn(0)
     ;(await screen.findByTestId('reel')).click()
     expect(previews()).toHaveLength(1)
     await waitFor(() => expect(previews()).toHaveLength(0), { timeout: 2000 })
@@ -106,7 +116,7 @@ describe('card previews', () => {
 
   it('is dismissed by Esc (which still means Back) and by stopPreview()', () => {
     renderGrid()
-    act(() => cardLink(2).focus())
+    restOn(2)
     expect(previews()).toHaveLength(1)
     const esc = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
     act(() => {
@@ -116,7 +126,7 @@ describe('card previews', () => {
     expect(previews()).toHaveLength(0)
 
     act(() => cardLink(1).blur())
-    act(() => cardLink(1).focus())
+    restOn(1)
     expect(previews()).toHaveLength(1)
     act(() => stopPreview())
     expect(previews()).toHaveLength(0)
@@ -139,7 +149,7 @@ describe('card previews', () => {
       hover()
       expect(previews()).toHaveLength(0)
       // Keyboard focus still previews there.
-      act(() => cardLink(1).focus())
+      restOn(1)
       expect(previews()).toHaveLength(1)
     } finally {
       vi.useRealTimers()
@@ -149,7 +159,7 @@ describe('card previews', () => {
   it('never starts with reduced motion', () => {
     mediaQueries(true)
     renderGrid()
-    act(() => cardLink(0).focus())
+    restOn(0)
     expect(previews()).toHaveLength(0)
   })
 
@@ -160,7 +170,7 @@ describe('card previews', () => {
     })
     try {
       renderGrid()
-      act(() => cardLink(0).focus())
+      restOn(0)
       expect(previews()).toHaveLength(0)
     } finally {
       Reflect.deleteProperty(navigator, 'connection')

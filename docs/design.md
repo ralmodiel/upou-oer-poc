@@ -224,10 +224,12 @@ colour rule stands (UPOU maroon, forest, paper and ink; never a black-and-red st
   `aria-hidden`, hidden and disabled elements never receive focus; text fields keep ← / → until
   the caret reaches the edge. A target is scrolled into view (centred for cards, with reduced
   motion honoured). The focus ring is the only indicator, so it must stay visible on every stop.
-- **Previews** (`src/components/preview.tsx`): hovering a card for 800 ms, or focusing it, mounts
-  the muted promo reel inside the card's 16:9 box; one preview plays at a time, Esc stops it
-  before the shell treats Esc as Back, and reduced motion disables automatic previews. The end
-  card holds for a second, then the thumbnail returns until the pointer leaves.
+- **Previews** (`src/components/preview.tsx`): hovering or focusing a card for 800 ms mounts the
+  muted promo reel inside the card's 16:9 box; one preview plays at a time, Esc stops it before
+  the shell treats Esc as Back, and reduced motion disables automatic previews. The end card holds
+  for a second, then the thumbnail returns until the pointer leaves. Focus waits as hover does, so
+  a card's row has come to rest first: Firefox lost about one press of ← / → in 30, and the card in
+  focus stayed out of view, when the card changed as its row set off.
 - **Backdrops** (`Backdrop`, `WatchBackdrop`): a blurred, dimmed still behind the featured
   block, the quick look and the watch page. Decorative (`aria-hidden`, empty `alt`), absolutely
   positioned so it never shifts layout, and faded in on load; a missing still falls back to the

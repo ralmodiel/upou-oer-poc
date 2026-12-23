@@ -214,6 +214,9 @@ export default defineConfig({
     // Chromium 79 (LG webOS 6, the oldest engine the app supports): lowers `?.`, `??`, range media
     // queries and the like. Vite's default (Chromium 111) leaves them, and old engines fail to parse.
     target: 'chrome79',
+    // Safari as well: for Chromium alone the minifier drops -webkit-backdrop-filter (needed before
+    // Safari 18) and -webkit-user-select. 15.4 is the first with @layer and <dialog>.
+    cssTarget: ['chrome79', 'safari15.4'],
     // Every browser Tailwind 4 supports has native modulepreload; skip the polyfill.
     modulePreload: { polyfill: false },
     rolldownOptions: {

@@ -291,7 +291,7 @@ export default function UpNext({ video, list }: { video: Video; list: UpNextList
           <span role="status" className="sr-only">
             {refreshed ? `Up next refreshed${refreshed % 2 ? '' : '\u00a0'}` : ''}
           </span>
-          <span className="ml-auto flex items-center gap-2 text-sm font-medium text-ink-2">
+          <span className="ml-auto flex items-center gap-2">
             {/* Names the switch; hidden itself, so screen readers do not read it twice. */}
             <span id={switchId} aria-hidden="true">
               Autoplay

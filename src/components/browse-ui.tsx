@@ -157,7 +157,7 @@ export function SeeAllTile({ to, count, title, tone, tabIndex }: SeeAll & { tabI
       to={to}
       tabIndex={tabIndex}
       aria-label={`See all ${count.toLocaleString('en')} videos in ${title}`}
-      className="card-tile card-media group/all relative block aspect-video overflow-hidden rounded-card border border-line bg-linear-to-br from-surface to-surface-2/60 @container focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus"
+      className="card-tile card-media group/all relative block aspect-video overflow-hidden rounded-card border border-line bg-linear-to-br from-surface to-surface-2 @container focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus"
     >
       <span
         aria-hidden="true"

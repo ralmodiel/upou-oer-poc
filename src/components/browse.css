@@ -98,9 +98,11 @@ html[data-quick-look] {
   --band-forest: var(--color-forest-soft);
   --band-maroon: var(--color-maroon-soft);
 }
-[data-theme='dark'] .home-bands > section {
-  --band-forest: color-mix(in oklab, var(--color-forest-soft) 70%, var(--color-paper));
-  --band-maroon: color-mix(in oklab, var(--color-maroon-soft) 70%, var(--color-paper));
+@supports (color: color-mix(in srgb, red, red)) {
+  [data-theme='dark'] .home-bands > section {
+    --band-forest: color-mix(in oklab, var(--color-forest-soft) 70%, var(--color-paper));
+    --band-maroon: color-mix(in oklab, var(--color-maroon-soft) 70%, var(--color-paper));
+  }
 }
 .home-bands > section:nth-of-type(6n + 1) {
   background-color: var(--band-forest);

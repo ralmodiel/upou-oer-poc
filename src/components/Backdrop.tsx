@@ -92,7 +92,7 @@ export default function Backdrop({ video, scrim, className = '', sizes }: Props)
   return (
     <div
       aria-hidden="true"
-      className={`pointer-events-none absolute inset-0 -z-10 overflow-hidden [container-type:size] ${className}`}
+      className={`backdrop pointer-events-none absolute inset-0 -z-10 overflow-hidden [container-type:size] ${className}`}
     >
       {/* The bars zoom sits on a wrapper, so the drift's own scale adds to it. The wrapper is at
           least 16:9 (as wide as the block, or wider in a tall one): a 4:3 still from `sizes` (the

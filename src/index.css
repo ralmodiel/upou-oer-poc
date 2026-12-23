@@ -139,6 +139,16 @@
    wide (a page at 400% zoom is short too, but has no room for two columns). Utilities here
    come after md: and lg:, so a land: twin of an md: or lg: class applies the same layout there. */
 @custom-variant land (@media (max-height: 30rem) and (min-width: 30rem) and (min-aspect-ratio: 3 / 2));
+/* No glass: the viewer's system asks for more contrast or less transparency, or the browser has no
+   color-mix() (TVs up to 2024, Chrome before 111, Safari before 16.2). */
+@custom-variant solid {
+  @media (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
+    @slot;
+  }
+  @supports not (color: color-mix(in srgb, red, red)) {
+    @slot;
+  }
+}
 
 @layer base {
   :root {
@@ -670,11 +680,13 @@ html[data-lite] *::backdrop {
 }
 
 /*
-  The viewer's system asks for more contrast or for less transparency: glass turns solid and no
-  blurred picture lies behind text. More contrast also takes the greys to 7:1 and turns hairlines
-  into lines. One set of values for both themes, as each is made from the theme's own ink and paper.
+  Glass turns solid and no blurred picture lies behind text. In a browser without color-mix() that is
+  not only a wish: there a declaration with var() inside the mix is not dropped but unset (no
+  background at all), and the fallback Tailwind writes for a class like bg-surface/90 is the light
+  theme's colour. More contrast also takes the greys to 7:1 and turns hairlines into lines. One set of
+  values for both themes, as each is made from the theme's own ink and paper.
 */
-@media (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
+@variant solid {
   :root,
   .light-scope {
     --color-glass: var(--color-paper);
@@ -688,7 +700,7 @@ html[data-lite] *::backdrop {
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
   }
-  .backdrop-img,
+  .backdrop,
   .watch-backdrop,
   .watch-ambient {
     display: none !important;
@@ -698,7 +710,7 @@ html[data-lite] *::backdrop {
   .tv-sheet-head,
   .tv-sheet-bar,
   .tv-suggest,
-  .watch-hint,
+  .watch-back-row p,
   .watch-back-float {
     background-color: var(--color-surface) !important;
   }
@@ -706,6 +718,7 @@ html[data-lite] *::backdrop {
     --frost: var(--paper) !important;
   }
   .reel-btn,
+  .reel-end-copy,
   .player-resumed,
   .watch-player-key,
   .watch-player-time {
@@ -734,11 +747,17 @@ html[data-lite] *::backdrop {
   .watch-next[aria-current='true'] {
     box-shadow: inset 0 0 0 1px var(--color-forest) !important;
   }
+  .player-start-over {
+    box-shadow: inset 0 0 0 1px currentcolor;
+  }
   .reel {
     --ink-2: var(--ink) !important;
   }
   .reel-btn {
     border-color: currentcolor !important;
+  }
+  .reel-digit {
+    opacity: 1 !important;
   }
 }
 

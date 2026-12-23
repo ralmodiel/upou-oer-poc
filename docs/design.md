@@ -1060,6 +1060,9 @@ Small answers to a press or a hover, in `src/micro.css`. Paint only (`scale`, `r
   in `index.css`): glass and blur turn solid and no blurred picture lies behind text; more contrast also takes text to
   7:1 and gives every button, chip and field an edge of 3:1. It works on the colour tokens, so a new surface needs
   nothing if it uses them; one with its own `/90` or `rgb(… / 0.8)` background has to be added to the list.
+  The same block (`@variant solid`) serves browsers without `color-mix()` (TVs, Chrome before 111, Safari before
+  16.2): there a theme colour with `/90` is the light one in both themes, and a `color-mix()` over a `var()` in our
+  own CSS leaves no background at all. So the list matters for them too.
 - **`land`** (a phone on its side) also asks for `min-width: 30rem`: zoomed to 400%, a laptop window is short and wide too, but too narrow for two columns.
 
 ## Printing and sharing (user request: "500 rounds of improvement")

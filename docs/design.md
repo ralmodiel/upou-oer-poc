@@ -383,8 +383,10 @@ settings panels the switches and their buttons share one column, so ↑ / ↓ vi
   scrolling the whole page: 7.2 MB, now 1.7 MB.
 - **Lazy sections:** a collection section shows a skeleton of the same geometry until it is
   within two screens (IntersectionObserver), with `content-visibility: auto` and
-  `contain-intrinsic-size` per breakpoint (35rem on phones, 25rem from md, 29rem from 80rem). Back
-  and reload render every section at once, so the restored scroll position lands on the same
+  `contain-intrinsic-size` per breakpoint. The skeleton has no sheen: nobody sees it, and Safari
+  before 18 draws it all the same. With its cards a row is no longer skipped: Safari 18 to 26 took
+  all cards of a skipped row for being in one place, and scroll snapping opened it at any of them.
+  Back and reload render every section at once, so the restored scroll position lands on the same
   layout. Personal rows are computed after first paint and frozen for the visit (saving a card
   does not reshuffle them), but a privacy change that alters what they may use recomputes them at
   once and never shows the old picks meanwhile.

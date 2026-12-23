@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { ReactNode } from 'react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
@@ -65,6 +65,17 @@ function renderRow() {
 }
 
 describe('Collection rows', () => {
+  // Safari 18 to 26 opened a row at any of its cards once it had been skipped with them in it.
+  it('may be skipped by the browser only while a skeleton stands in', () => {
+    renderAt(<Section row={getRows(16)[0]} eager={false} />)
+    const region = screen.getByRole('region', { name: 'Research' })
+    expect(region.querySelector('.row-still')).not.toBeNull()
+    expect(region).toHaveClass('lazy-section')
+    cleanup()
+    renderAt(<Section row={getRows(16)[0]} />)
+    expect(screen.getByRole('region', { name: 'Research' })).not.toHaveClass('lazy-section')
+  })
+
   it('hold up to sixteen cards, then a See all tile for the whole collection', async () => {
     renderAt(<Section row={getRows(16)[0]} />)
     const region = screen.getByRole('region', { name: 'Research' })

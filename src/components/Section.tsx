@@ -15,7 +15,8 @@ interface Props {
   eager?: boolean
 }
 
-// Cards render once the section is within two screens of the viewport.
+// Cards render once the section is within two screens of the viewport; until then the browser skips
+// its layout (browse.css .lazy-section).
 const NEAR = '200% 0px'
 
 /**
@@ -38,7 +39,7 @@ function Section({ row, eager = true }: Props) {
     <section
       ref={ref}
       aria-labelledby={headingId}
-      className={`lazy-section px-(--gutter) py-8 sm:py-10 ${near ? '' : 'print:hidden'}`}
+      className={`px-(--gutter) py-8 sm:py-10 ${near ? '' : 'lazy-section print:hidden'}`}
     >
       <SectionHeading
         id={headingId}

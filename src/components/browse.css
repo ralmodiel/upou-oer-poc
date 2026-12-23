@@ -6,10 +6,12 @@ html[data-quick-look] {
   scrollbar-gutter: stable;
 }
 
-/* Home sections below the fold are laid out only when scrolled near. The size estimate
-   follows the row: one line of cards, two to a page on phones, three or four from md. On phones
-   the cards scale with the screen (a row with its heading averages about 305px at 360 and 430 wide, ±50px;
-   the old guess was 440px, so a scroll to a lower row flew 800px past it and snapped back). */
+/* The skeletons of home sections still far away are not laid out. A row with its cards always is:
+   while a row is skipped, Safari 18 to 26 take all its cards for being in one place, and scroll
+   snapping then opened the row at any of them. The size estimate follows the row: one line of cards,
+   two to a page on phones, three or four from md. On phones the cards scale with the screen (a row
+   with its heading averages about 305px at 360 and 430 wide, ±50px; the old guess was 440px, so a
+   scroll to a lower row flew 800px past it and snapped back). */
 .lazy-section {
   content-visibility: auto;
   contain-intrinsic-size: auto calc(27vw + 12.25rem);
@@ -255,6 +257,12 @@ html[data-quick-look] {
       --row-tail-r: 0px;
     }
   }
+}
+/* A section's skeleton is out of sight until its cards take its place, so it has no sheen: Safari
+   before 18 does not skip what is out of view, and hundreds of them there held up the page. */
+.lazy-section .row-still * {
+  animation: none;
+  background-image: none;
 }
 /* Skeleton rows never scroll (nor become a Tab stop as an empty scroller). */
 .row-track.row-still {

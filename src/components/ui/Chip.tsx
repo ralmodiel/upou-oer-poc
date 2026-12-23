@@ -1,8 +1,7 @@
 // Chip: pill-shaped filter / tag. With `to` it is a link (route-active by default, or pass `active`
 // for query-string filters → aria-current); without `to` it is a toggle button (`active` →
 // aria-pressed). Optional leading colour `dot` (a bg class), trailing `count`, `size` md|sm, `tabIndex`
-// for roving rows. Inside a
-// list, an over-long label truncates at the row (index.css caps the item via data-chip).
+// for roving rows. Inside a list, an over-long label truncates at the row (index.css caps the item).
 import type { MouseEventHandler, ReactNode } from 'react'
 import { Link, NavLink, type To } from 'react-router'
 

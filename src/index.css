@@ -471,9 +471,10 @@ html[data-theme-fade]::view-transition-new(root) {
   color: var(--color-forest);
 }
 
-/* A chip's list item never grows past its row, so an over-long label truncates. */
+/* A list item never grows past its row, so a chip's over-long label truncates. (Every item, not
+   `li:has(> [data-chip])`: Safari before 15.4 and Chrome before 105 have no :has().) */
 @layer components {
-  li:has(> [data-chip]) {
+  li {
     max-width: 100%;
   }
 }

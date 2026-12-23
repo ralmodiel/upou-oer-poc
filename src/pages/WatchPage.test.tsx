@@ -5,7 +5,7 @@ import { thumbnailOf } from '../components/media'
 import { getVideo, slugifyCategory } from '../data/catalog'
 import { setFrameFlags } from '../data/frameFlags'
 import { setCatalog } from '../data/testing'
-import { LONG_TITLE_MAX } from '../lib/seo'
+import { canonicalUrl, LONG_TITLE_MAX } from '../lib/seo'
 import { REEL_MS } from '../features/reel/PromoReel'
 import { DECODE_CAP_MS } from '../features/reel/preload'
 import { testVideo } from '../features/reel/testing'
@@ -326,7 +326,20 @@ describe('WatchPage', () => {
     expect(line).toHaveTextContent(/^Speaker\s*Dr\. Joane V\. Serrano$/)
     expect(line?.nextElementSibling).toHaveClass('watch-meta')
     expect(screen.getByRole('link', { name: 'Sustainability' })).toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: /Serrano/ })).not.toBeInTheDocument()
+    expect(line).toContainElement(screen.getByRole('link', { name: /Serrano/ }))
+  })
+
+  it('links a speaker to their other videos, and not someone who has only this one', () => {
+    // In speakers.json: Dr. Serrano speaks in many videos, Dir. Marita A. Carlos in this one.
+    const talk = { ...testVideo, id: 'media-literacy', youtubeId: '16EjzkeBnlA' }
+    setCatalog([talk, ...similar])
+    renderAt([`/watch/${talk.id}`])
+    const line = screen.getByRole('heading', { level: 1, name: talk.title }).nextElementSibling
+    expect(line?.textContent).toBe('SpeakersDr.\u00A0Joane V. Serrano and Dir. Marita A. Carlos')
+    const links = within(line as HTMLElement).getAllByRole('link')
+    expect(links.map((a) => a.getAttribute('href'))).toEqual([
+      '/search?q=Dr.%20Joane%20V.%20Serrano',
+    ])
   })
 
   it('keeps a title with its name, so a line never ends on "Ms."', () => {
@@ -845,13 +858,13 @@ describe('WatchPage', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Share' }))
     await act(() => vi.advanceTimersByTimeAsync(0))
-    expect(writeText).toHaveBeenCalledWith(window.location.href)
-    expect(screen.getByRole('button', { name: 'Link copied' })).toBeInTheDocument()
-    expect(screen.getByText('Copied to clipboard')).toBeInTheDocument()
+    expect(writeText).toHaveBeenCalledWith(canonicalUrl(`/watch/${testVideo.id}`))
+    expect(screen.getByRole('button', { name: 'Copied' })).toBeInTheDocument()
+    expect(screen.getByText('Link copied to clipboard')).toBeInTheDocument()
 
     await act(() => vi.advanceTimersByTimeAsync(2000))
     expect(screen.getByRole('button', { name: 'Share' })).toBeInTheDocument()
-    expect(screen.queryByText('Copied to clipboard')).not.toBeInTheDocument()
+    expect(screen.queryByText('Link copied to clipboard')).not.toBeInTheDocument()
   })
 
   it('opens the share sheet on a touch screen, with the plain link and nothing copied', async () => {
@@ -863,7 +876,7 @@ describe('WatchPage', () => {
     try {
       renderAt([`/watch/${testVideo.id}`])
       fireEvent.click(screen.getByRole('button', { name: 'Share' }))
-      const url = `${window.location.origin}/watch/${testVideo.id}`
+      const url = `${window.location.origin}/watch/${testVideo.id}/`
       expect(share).toHaveBeenCalledWith({ title: testVideo.title, url })
       expect(writeText).not.toHaveBeenCalled()
     } finally {
@@ -878,7 +891,7 @@ describe('WatchPage', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Share' }))
     const field = await screen.findByRole('textbox', { name: 'Page link' })
-    expect(field).toHaveValue(window.location.href)
+    expect(field).toHaveValue(canonicalUrl(`/watch/${testVideo.id}`))
     expect(field).toHaveAttribute('readonly')
   })
 

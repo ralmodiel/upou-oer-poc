@@ -1,9 +1,9 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { fixtureVideos } from '../components/test-fixtures'
 import { setCatalog } from '../data/testing'
-import { resetStorageCache } from '../lib/storage'
+import { resetStorageCache, setPrefs, toggleMyList } from '../lib/storage'
 import MyListPage from './MyListPage'
 
 // With posters, so the newest videos qualify as starting picks.
@@ -54,16 +54,47 @@ describe('MyListPage', () => {
     expect(buttons[1]).toHaveAttribute('aria-pressed', 'true')
   })
 
-  it('moves focus to the next card, then the one before, then the empty state on unsave', () => {
-    save(['ocean-science', 'digital-art', 'climate-basics'])
+  it('keeps a removed video in its place, marked, and Save there puts it back', () => {
+    save(['ocean-science', 'digital-art'])
     renderPage()
-    const saveOf = (title: RegExp) => screen.getByRole('button', { name: title })
-    fireEvent.click(saveOf(/Saved .*Ocean/))
-    expect(document.activeElement).toBe(screen.getAllByRole('button', { name: /^Saved / })[0])
-    expect(document.activeElement).toHaveAccessibleName(/Digital Art/i)
-    fireEvent.click(saveOf(/Saved Climate/))
-    expect(document.activeElement).toHaveAccessibleName(/Digital Art/i)
-    fireEvent.click(document.activeElement!)
-    expect(document.activeElement).toBe(screen.getByRole('link', { name: 'Browse collections' }))
+    const ocean = screen.getByRole('button', { name: /^Saved .*Ocean/ })
+    ocean.focus()
+    fireEvent.click(ocean)
+    expect(screen.getByText(/^1 saved video, .*press Save to put one back/)).toBeInTheDocument()
+    expect(within(ocean.closest('li')!).getByText('Removed')).toBeInTheDocument()
+    expect(document.activeElement).toBe(ocean)
+    expect(localStorage.getItem('upou:my-list')).toBe('["digital-art"]')
+    fireEvent.click(screen.getByRole('button', { name: /^Saved .*Digital/ }))
+    expect(screen.getByText(/^No saved videos\. /)).toBeInTheDocument()
+    fireEvent.click(ocean)
+    expect(within(ocean.closest('li')!).queryByText('Removed')).toBeNull()
+    expect(localStorage.getItem('upou:my-list')).toBe('["ocean-science"]')
+  })
+
+  it('takes in a video saved elsewhere, and leaves removed ones out on the next visit', () => {
+    save(['ocean-science'])
+    renderPage()
+    act(() => toggleMyList('digital-art'))
+    act(() => toggleMyList('ocean-science'))
+    const links = () => screen.getAllByRole('link', { name: /^Play / })
+    expect(links().map((l) => l.getAttribute('href'))).toEqual([
+      '/watch/digital-art',
+      '/watch/ocean-science',
+    ])
+    cleanup()
+    renderPage()
+    expect(links().map((l) => l.getAttribute('href'))).toEqual(['/watch/digital-art'])
+  })
+
+  it('shows what was watched but not saved, unless that row is off', () => {
+    localStorage.setItem('upou:history', JSON.stringify([{ id: 'climate-basics', at: 1 }]))
+    renderPage()
+    const row = screen.getByRole('region', { name: 'Recently viewed' })
+    expect(within(row).getByRole('link', { name: /^Play / })).toHaveAttribute(
+      'href',
+      '/watch/climate-basics',
+    )
+    act(() => setPrefs({ recentlyViewed: false }))
+    expect(screen.queryByRole('region', { name: 'Recently viewed' })).toBeNull()
   })
 })

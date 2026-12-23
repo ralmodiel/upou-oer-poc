@@ -863,6 +863,19 @@ nav[aria-label='Primary'] a {
   li {
     break-inside: avoid;
   }
+  /* The space under a page's last line alone started another, empty sheet. */
+  main > :last-child,
+  .home-bands > :last-child {
+    padding-bottom: 0 !important;
+  }
+  /* Pictures load as they come near: one never reached would leave its empty box. The covers of the
+     collections are decoration, and half of them would be missing. */
+  .card-media:not(:has(img[data-loaded])) {
+    display: none !important;
+  }
+  .tv-cover {
+    display: none !important;
+  }
   /* On paper a link needs its address (the citation has the source page's). */
   a[href*='youtube.com/watch']:has(.nudge-out)::after {
     content: attr(href);

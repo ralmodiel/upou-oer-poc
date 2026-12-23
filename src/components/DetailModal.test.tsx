@@ -61,6 +61,23 @@ it('opens on the still, which plays and grows while focused, with ↓ leading to
   )
 })
 
+it('shares the video’s own page, not the address of the quick look', async () => {
+  const share = vi.fn().mockResolvedValue(undefined)
+  Object.defineProperty(navigator, 'share', { value: share, configurable: true })
+  try {
+    open('/?v=climate-basics')
+    fireEvent.click(screen.getByRole('button', { name: 'Share' }))
+    await waitFor(() =>
+      expect(share).toHaveBeenCalledWith({
+        title: 'Climate Change Basics',
+        url: `${window.location.origin}/watch/climate-basics/`,
+      }),
+    )
+  } finally {
+    Reflect.deleteProperty(navigator, 'share')
+  }
+})
+
 it('shows How to cite whole, below the picture and its buttons', async () => {
   open('/?v=climate-basics')
   const dialog = screen.getByRole('dialog', { name: 'Climate Change Basics' })

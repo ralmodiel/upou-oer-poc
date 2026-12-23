@@ -11,6 +11,7 @@ import {
 } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router'
 import { getVideo, isCatalogComplete } from '../data/catalog'
+import ShareButton from '../features/watch/ShareButton'
 import Speakers from '../features/watch/Speakers'
 import WatchCite from '../features/watch/WatchCite'
 import { langOf, showTitle } from '../lib/format'
@@ -380,8 +381,12 @@ function DetailDialog({ video }: { video: Video }) {
             </PlayLink>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 @container print:hidden md:col-span-6 land:col-span-6 md:col-start-1 land:col-start-1 md:row-start-2 land:row-start-2 lg:col-span-7">
-            <PlayLink video={video} data-spatial="entry" className={buttonClass('primary')}>
+          <div className="flex flex-wrap items-center gap-2 lg:gap-3 @container print:hidden md:col-span-6 land:col-span-6 md:col-start-1 land:col-start-1 md:row-start-2 land:row-start-2 lg:col-span-7">
+            <PlayLink
+              video={video}
+              data-spatial="entry"
+              className={buttonClass('primary', 'md', 'max-lg:px-4')}
+            >
               <PlayIcon />
               Play
             </PlayLink>
@@ -393,10 +398,11 @@ function DetailDialog({ video }: { video: Video }) {
               className={buttonClass(
                 'secondary',
                 'md',
-                `${PRESSED} @max-[17.5rem]:w-11 @max-[17.5rem]:px-0`,
+                `${PRESSED} max-lg:px-4 @max-[17.5rem]:w-11 @max-[17.5rem]:px-0`,
               )}
               labelClassName="@max-[17.5rem]:sr-only"
             />
+            <ShareButton video={video} quick />
           </div>
 
           {/* How to cite, right below the picture and its buttons: always whole, never folded. With no

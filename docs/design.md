@@ -102,8 +102,9 @@ Routes: `/`, `/collections`, `/collections/:slug`, `/search?q=`, `/my-list`, `/w
      with its text _beside/below_ the image (eyebrow category · serif title · summary · Play and
      Quick look buttons), and a right column "Also new" list of 4 items (small thumb, title,
      category). Manual prev/next controls only, no auto-rotation.
-  2. **Recently viewed** row (only when history exists): compact cards in a row that scrolls
-     sideways (see "Round 5: row carousels"), no hover scaling.
+  2. **Recently viewed** row (only when history exists), before every other row, so what a visitor
+     comes back for is close: picture, category and title only, in the same columns as the rows
+     around it (see "Round 5: row carousels"), no hover scaling.
   3. **Collections** chip row: every category with its count, the one with the newest video first,
      linking to `/collections/:slug`; "All collections" link.
   4. **Sections:** the collections with the newest videos only, newest first (see "Round 4: a
@@ -125,11 +126,14 @@ Routes: `/`, `/collections`, `/collections/:slug`, `/search?q=`, `/my-list`, `/w
   name their locale (`en`, `en-PH` in Manila time), never the browser's: the same page everywhere.
 - **Search:** results grid with a category filter chip row and a result count; empty state with
   suggested topics; no results → suggestions.
-- **My List:** grid in saved order, with an empty state linking to Collections (round 7: plus
-  the newest videos to start from, see below).
+- **My List:** grid, newest saved first, with an empty state linking to Collections (round 7: plus
+  the newest videos to start from, see below). A removed video keeps its place, marked, until the
+  page is left. The home page's Recently viewed row follows, for the video someone watched and did
+  not save (hidden while history or that row is off).
 - **Quick look dialog (`?v=`):** native `<dialog>`, centered card at ≥ md (image left 5/12,
   6/12 from lg, text right), full-screen sheet on mobile; title, meta, summary, tags, Play, My
-  List, source links, and 6 "More like this" compact cards. Deep-linkable; history behavior as today.
+  List, Share, source links, and 6 "More like this" compact cards. Its buttons stay on one line:
+  Share is an icon where its word has no room. Deep-linkable; history behavior as today.
 - **Watch (`/watch/:id`):** two-column at `lg` (main 8/12, aside 4/12). Main: the **player
   stage** (16:9, rounded, surface background) where the promo reel plays and then the YouTube
   embed takes over; below it the serif title, meta row (category link · date · "Watch on
@@ -432,8 +436,9 @@ a slide with an image; a title-tile slide stays one press away.
   (storage events). A page the browser kept and brings back (Back from another site) reads
   everything again: Firefox never tells it what other tabs changed meanwhile.
 - **Clear rows:** "3 videos in your history" with Clear history, "1 search saved" with Clear
-  searches, in the switches' column. At zero the button stays focusable and is marked
-  unavailable, so focus never drops.
+  searches, "2 videos saved" with Clear My List, in the switches' column. At zero the button stays
+  focusable and is marked unavailable, so focus never drops. My List was put together by hand, so
+  its button turns into Undo until the sheet closes; what was watched and searched is gone at once.
 
 ## Round 5: watch page, home notices, reels
 
@@ -517,8 +522,9 @@ a slide with an image; a title-tile slide stays one press away.
   the page the first one was opened from (`src/lib/trail.ts`). That page then returns to the exact
   card that was opened (`useReturnFocus`: its row, item and control, not a lookup by video id, so
   never the Recently viewed copy), with the row's sideways scroll and the card's place on screen
-  kept even when new rows (Recently viewed, Because you watched) land above it. Search → Esc does
-  the same. While focus is in the header, html drops its scroll padding, so the search field and
+  kept even when new rows (Recently viewed, Because you watched) land above it. Opened from Recently
+  viewed itself, that video is first in the row by then: the row goes to it. Search → Esc does the
+  same. While focus is in the header, html drops its scroll padding, so the search field and
   remote ↑ into the header never scroll the page.
   The browser's own Back, which is what the Back button of LG remotes sends, closes an open sheet
   (Shortcuts, Privacy) or the header's menu before it leaves the page, as Esc and Backspace do
@@ -592,7 +598,7 @@ collection. Only the behaviour comes from streaming sites; the look stays this s
   up to 12 from them when needed); a "See all n videos" tile under the collection's colour bar ends
   it only when the collection holds more than the row shows.
   "Recommended for you" is now one row of 12 picks; "Because you watched" (12) and Recently viewed
-  (its smaller cards) are rows too, behind the same privacy switches. Phones show all 12
+  are rows too, behind the same privacy switches. Phones show all 12
   collection rows: one line each is about as long as seven rows of two by two.
 - **Buttons:** round 44px buttons on the surface colour with the lift shadow, a hairline border and
   an ink chevron, centred on the card images in the gutter. Each press moves on by every card in
@@ -642,9 +648,11 @@ Refinement only: same tokens, type and identity.
   hairline: the newest videos with a clean poster, one line of cards at every width (2, 3, 4, 5
   with the page grid's columns, `.starter-picks` in browse.css). The picks stay for the visit, so
   a Save pressed there keeps its place and focus while the list fills in above (48px above the
-  hairline, 64px from 40rem when the list is above it). Unsaving a card on My List moves focus to
-  the Save of the card that takes its place (the one before at the end; the empty state's first
-  link when none is left), never to the page body.
+  hairline, 64px from 40rem when the list is above it).
+- **Removing from My List:** the card stays where it is for this visit, its picture grey and its
+  category line saying "Removed", and the same button, still focused, puts it back. Before, it was
+  gone at once with nothing to see and no way back. A video put back counts as saved now, so it is
+  first on the next visit. Paper leaves removed cards out.
 - **Bars in stills:** the home backdrop, the mosaic strip and collection covers take the still's
   bar zoom (`zoomStyle`), like cards; on the blurred backdrop it sits on a wrapper so the drift's
   own scale adds to it.
@@ -985,7 +993,7 @@ Paint only. Shadows move to the var form (`shadow-(--shadow-elev-N)`), because T
 
 ## Resume where the viewer left off (user request)
 
-- **Saved place:** per video in `upou:positions` (`[{id, t, at}]`, newest first, at most 200), every 5 s while playing, on pause, `pagehide`, a hidden tab and unmount. Under 10 s changes nothing; the last 5% or 30 s (whichever is longer) or the end deletes it. Off by default: only once the viewer turns on "Remember where I stopped" (Privacy panel, under Save watch history, which it needs). Turning it off, history off or Clear history deletes all positions. The same switch lets the YouTube player keep its own data (see "YouTube's own data" on the watch page).
+- **Saved place:** per video in `upou:positions` (`[{id, t, at}]`, newest first, at most 200), every 5 s while playing, on pause, `pagehide`, a hidden tab and unmount. Under 10 s changes nothing; the last 5% or 30 s (whichever is longer) or the end deletes it. Off by default: only once the viewer turns on "Remember where I stopped" (Privacy panel, under Save watch history, which it needs); until then the line above Recently viewed says where to find it. Turning it off, history off or Clear history deletes all positions. The same switch lets the YouTube player keep its own data (see "YouTube's own data" on the watch page).
 - **Resume:** the embed gets `&start=N`; a "Resumed at m:ss · Start over" note shows for about 8 s (longer while focused or hovered), placed by the stage's size so it never covers YouTube's controls. Start over seeks to 0 and focuses the Play / Pause key.
 - **Play from start:** beside Play in the hero and the quick look while a place is saved (icon-only when crowded). It passes `{ fromStart: { id, t } }`, which plays that video from 0 with no note, only while the saved place is still `t`.
 
@@ -1010,10 +1018,10 @@ Five agents in parallel on the production build: accessibility and remote, flows
 
 - **Remote entry:** with nothing focused (a fresh page, the skip link's `main`), ↓ starts from the screen's whole top edge, not its left corner, and lands on the hero's Play (`data-spatial="entry"`) first; ties go in reading order. The search page's chips now come before the first result.
 - **The hero holds still** under reduced motion and while scrolled out of view.
-- **My List** says "Removed … from My List" in a polite status when a card goes; the header count runs again once the whole catalog is in (a cold load showed 1 of 5).
+- **My List:** the header count runs again once the whole catalog is in (a cold load showed 1 of 5).
 - **Search:** a word of one or two letters (R, the C of C++, the 1 of #1) matches only as a whole word (2,124 results to 39 for "R"). The last one is taken as the start of a word when no video has it as a word: the page searches 250 ms after a keystroke, and said "No results" at 18% of the letters of a title typed out ("climate c"). One word in its spellings finds the same videos: "e-learning" and "elearning" (148 results to 1,204), "on-line" and "online", "wellbeing" and "well-being", "children" and "child".
 - **Search as people put it:** when no video has every word, words for the kind of video or the side of a topic (`KIND_WORDS` in `catalog.ts`: webinar, latest, beginners, a year) are left out one by one, the least telling first, until one does ("climate change webinar": 0 results to 28). With one to three results and at least three times as many for the topic alone, a link offers those ("See all 39 videos for “statistics”"). When nothing is left to leave out, each word that finds videos is offered with its count ("nursing 56", "ethics 35").
-- **Speakers** are found with or without titles and initials, and with a slip in the name ("melinda bandelaria"), but only when the query finds nothing otherwise, so no other word turns into someone's name. The names stay as the source writes them: some that look alike are two people.
+- **Speakers** are found with or without titles and initials, and with a slip in the name ("melinda bandelaria"), but only when the query finds nothing otherwise, so no other word turns into someone's name. The names stay as the source writes them: some that look alike are two people. Under a title, the name of someone with another video here links to the search for them (`videosWith`, `Speakers.tsx`); a name with only this one stays plain text. Among several names a link's target is its line and no more (24px, the size WCAG 2.2 asks for), or a tap would open the person on the line above or below; a single name keeps the 40px target.
 - **Stored lists** are read once per id, and history is capped at 20 on read too.
 - **Reel:** when every large still fails (no maxres file), it retries the card-sized ones, then plays the title card, never an empty stage.
 - **A malformed `/watch/50%` URL** no longer stops the app loading; it shows "Video not found".
@@ -1028,7 +1036,7 @@ Small answers to a press or a hover, in `src/micro.css`. Paint only (`scale`, `r
 
 - **Only after a press:** `lib/tapMarks.ts` puts `data-tapped` on the button or link that was pressed. An icon pops because the viewer pressed it, never because a page opened with the video already saved.
 - **Every page:** Save and Like pop; the theme icon turns in; the My List count bumps when a save changes it; the phone tab's icon dips under the finger and pops on arrival; a dialog's × turns under the pointer; carousel arrows lean the way they go.
-- **Watch page and quick look:** the check mark is drawn on Save, Share and Copy citation; external-link icons lean out.
+- **Watch page and quick look:** the check mark is drawn on Save, Share and Copy citation, green on the last two; external-link icons lean out. (Two utilities for one property: the stylesheet's order decides, not the class list, so `text-forest` on a button needs its `!`.)
 - **Collections, search, My List:** the sort pill slides over from the last choice (`--from`, CategoryPage); cards added by Load more fade in while the rest hold still; list-row chevrons nudge; the "All N collections" chevron turns; the empty-state icon settles in.
 - **Privacy:** a switch's knob stretches while pressed.
 - **Names match what is shown:** chips read "Research 3", My List "My List 4 saved", a saved card "Saved …", so voice control can say what it sees.
@@ -1077,6 +1085,7 @@ Small answers to a press or a hover, in `src/micro.css`. Paint only (`scale`, `r
 ## Printing and sharing (user request: "500 rounds of improvement")
 
 - **On paper** (`@media print`, index.css): no header, player, Up next or card buttons; light colours in both themes; a card stays whole on one sheet; the YouTube link shows its address, the citation has the source page's.
-- **An open quick look prints alone, once.** As a fixed layer it came out on every sheet of the page behind it (7 sheets, now 2). Home rows not loaded yet are left out (7 sheets, now 3).
+- **An open quick look prints alone, once.** As a fixed layer it came out on every sheet of the page behind it (7 sheets, now 2). Home rows not loaded yet are left out (7 sheets, now 3), and so are pictures nobody scrolled to.
+- **No heading alone, no empty sheet.** `SectionHeading` stays with what follows it; a home section stays whole, because that rule does not reach into a row (a size container). The last block of a page has no bottom padding on paper: that space alone started another sheet. Collections prints as a list without its covers (6 of 36 prints ended with an empty sheet, now 0, on half the paper), My List without what was watched.
 - **The layout holds while printing:** Chrome counts the sheets first and reports the paper's width after, so `useMediaQuery` ignores changes in print. Collections had swapped its cards for the phone list and left 3 of 6 sheets blank.
-- **Share:** a touch screen opens the system's share sheet, a mouse copies the link; each is the other's fallback, then a field with the link selected. The link leaves out the query, which holds only what a visitor's own link brought (`?fbclid=…`).
+- **Share:** a touch screen opens the system's share sheet, a mouse copies the link; each is the other's fallback, then a field with the link selected. The link is the video's own address (`canonicalUrl`), also in the quick look, never the address shown, which may be `/?v=…` or hold what a visitor's own link brought (`?fbclid=…`).

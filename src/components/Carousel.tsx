@@ -9,8 +9,6 @@ interface Props {
   carousel: CarouselState
   /** The row's name, for the button labels ("Next videos in Research"). */
   label: string
-  /** Extra classes on the row (row-compact for smaller cards). */
-  className?: string
   /** The list: a `ul` of fixed-width, snap-start items (VideoGrid layout="row"). */
   children: ReactNode
 }
@@ -21,10 +19,10 @@ interface Props {
  * is more that way; touch screens swipe instead. The remote passes over the buttons
  * (data-spatial="skip"): ← / → walk the cards, the track follows.
  */
-export default function Carousel({ carousel, label, className = '', children }: Props) {
+export default function Carousel({ carousel, label, children }: Props) {
   const { ref, start, end, step, engage } = carousel
   return (
-    <div className={`row group/row ${className}`} onPointerEnter={engage} onFocus={engage}>
+    <div className="row group/row" onPointerEnter={engage} onFocus={engage}>
       <RowButton
         side="prev"
         label={`Previous videos in ${label}`}

@@ -35,6 +35,8 @@ interface Props {
   active?: boolean
   /** Hide the category eyebrow where the surrounding heading already names it. */
   showCategory?: boolean
+  /** Just taken off the list on show: says so in the eyebrow's place. */
+  removed?: boolean
 }
 
 function VideoCard({
@@ -43,6 +45,7 @@ function VideoCard({
   heading: Heading = 'h3',
   active = true,
   showCategory = true,
+  removed = false,
 }: Props) {
   const { id, title } = video
   const tabIndex = active ? 0 : -1
@@ -68,7 +71,9 @@ function VideoCard({
           )}
         </p>
       ) : (
-        showCategory && <p className="eyebrow order-2 mt-3 truncate">{video.category}</p>
+        showCategory && (
+          <p className="eyebrow order-2 mt-3 truncate">{removed ? 'Removed' : video.category}</p>
+        )
       )}
       {/* Named by the title alone: its link reads "Play …", which in a list of headings would start
           every card with the same word. */}

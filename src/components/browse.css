@@ -160,15 +160,6 @@ html[data-quick-look] {
     --row-peek: 2rem;
   }
 }
-/* Recently viewed keeps its smaller cards. */
-.row.row-compact {
-  --row-card: min(12rem, var(--row-width) - var(--row-peek));
-}
-@media (width >= 40rem) {
-  .row.row-compact {
-    --row-card: 14rem;
-  }
-}
 .row-track {
   position: relative;
   margin: -0.75rem calc(-1 * var(--row-bleed));
@@ -386,6 +377,21 @@ html[data-quick-look] {
 .card-lift[data-focus-mark] .card-media,
 .card-tile:focus-visible {
   box-shadow: var(--card-glow), var(--card-elev), var(--shadow-glow);
+}
+/* My List: removed a moment ago. The picture alone, so the texts keep their contrast. */
+li[data-removed] .card-media > img[data-loaded] {
+  filter: grayscale(1);
+  opacity: 0.35;
+}
+@media print {
+  li[data-removed] {
+    display: none;
+  }
+  /* A home row stays under its heading: the heading's own break-after does not reach past .row, a
+     size container. */
+  .home-bands > section {
+    break-inside: avoid;
+  }
 }
 @media (hover: hover) {
   .card-lift:hover .card-media,

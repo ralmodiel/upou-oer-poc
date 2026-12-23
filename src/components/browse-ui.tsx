@@ -9,6 +9,10 @@ import Skeleton from './ui/Skeleton'
 
 export const TEXT_LINK = 'font-semibold text-maroon underline-offset-4 hover:underline'
 
+/** `sizes` of a picture in a home row (browse.css .row): the page's columns less the 1rem gaps. */
+export const ROW_SIZES =
+  '(min-width: 108rem) 307px, (min-width: 64rem) calc(18.4vw - 13px), (min-width: 48rem) calc(30.7vw - 11px), calc(46vw - 8px)'
+
 /**
  * A list item's focus outline (Recently viewed): on its image while its link has keyboard focus; the
  * title's own outline would be cut by its line clamp. Lift and glow as on cards (browse.css .card-lift).

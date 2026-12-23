@@ -1,7 +1,7 @@
 import { useState, type FocusEvent, type KeyboardEvent } from 'react'
 import type { Video } from '../types'
 import VideoCard from './VideoCard'
-import { SeeAllTile, type SeeAll } from './browse-ui'
+import { ROW_SIZES, SeeAllTile, type SeeAll } from './browse-ui'
 
 // Card widths: the columns of the 92vw content box (4vw gutters, 1600px at most) less the 1rem
 // gaps, so a 320px still is chosen wherever it is big enough.
@@ -18,8 +18,7 @@ const LAYOUTS = {
   row: {
     list: 'flex w-max gap-4',
     item: 'w-(--row-card) flex-none snap-start',
-    sizes:
-      '(min-width: 108rem) 307px, (min-width: 64rem) calc(18.4vw - 13px), (min-width: 48rem) calc(30.7vw - 11px), calc(46vw - 8px)',
+    sizes: ROW_SIZES,
     heading: 'h3',
   },
   compact: {
@@ -48,6 +47,8 @@ interface Props {
   row?: string
   /** The card titles' level when the grid sits under a section heading rather than the h1. */
   heading?: 'h2' | 'h3' | 'h4'
+  /** Videos just taken off the list on show: their cards stay, faded (My List). */
+  removed?: (id: string) => boolean
 }
 
 // Roving tabindex: only one card per grid is in the Tab order (its link, then its Save and
@@ -62,6 +63,7 @@ export default function VideoGrid({
   first,
   row,
   heading: level,
+  removed,
 }: Props) {
   const { list, item: itemClass, sizes } = LAYOUTS[layout]
   const heading = level ?? LAYOUTS[layout].heading
@@ -96,13 +98,14 @@ export default function VideoGrid({
   return (
     <ul role="list" data-row={row} className={list} onKeyDown={onKeyDown} onFocus={onFocus}>
       {videos.map((video, i) => (
-        <li key={video.id} className={itemClass}>
+        <li key={video.id} data-removed={removed?.(video.id) || undefined} className={itemClass}>
           <VideoCard
             video={video}
             sizes={sizes}
             heading={heading}
             active={i === active}
             showCategory={eyebrow}
+            removed={removed?.(video.id)}
           />
         </li>
       ))}

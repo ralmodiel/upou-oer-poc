@@ -90,6 +90,26 @@ describe('PrivacyDialog', () => {
     expect(clear).toHaveFocus()
   })
 
+  it('clears My List, with an Undo until the sheet closes', () => {
+    localStorage.setItem('upou:my-list', JSON.stringify(['b', 'a']))
+    const list = () => JSON.parse(localStorage.getItem('upou:my-list')!)
+    render(<PrivacyDialog />)
+    act(() => openPrivacy())
+    const clear = screen.getByRole('button', { name: 'Clear My List' })
+    expect(clear).toHaveAccessibleDescription('2 videos saved.')
+    fireEvent.click(clear)
+    expect(list()).toEqual([])
+    expect(clear).toHaveAccessibleName('Undo')
+    expect(clear).toHaveAccessibleDescription('My List is cleared.')
+    fireEvent.click(clear)
+    expect(list()).toEqual(['b', 'a'])
+    fireEvent.click(clear)
+    fireEvent.click(screen.getByRole('button', { name: 'Done' }))
+    act(() => openPrivacy())
+    expect(clear).toHaveAccessibleName('Clear My List')
+    expect(clear).toHaveAttribute('aria-disabled', 'true')
+  })
+
   it('returns focus to the control that opened it', () => {
     render(
       <>

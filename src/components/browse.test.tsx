@@ -7,6 +7,7 @@ import { getRows } from '../data/catalog'
 import { setFrameFlags } from '../data/frameFlags'
 import { setCatalog } from '../data/testing'
 import { useSpatialNavigation } from '../lib/spatial'
+import { setPrefs } from '../lib/storage'
 import CategoryCard from './CategoryCard'
 import CollectionChips from './CollectionChips'
 import RecentlyViewed from './RecentlyViewed'
@@ -226,6 +227,10 @@ describe('RecentlyViewed and CollectionChips', () => {
       'href',
       '/watch/climate-basics',
     )
+    // Saved places are off until asked for: the row says where to turn them on.
+    expect(strip).toHaveTextContent('To resume where you stopped, see Manage history.')
+    act(() => setPrefs({ resume: true }))
+    expect(strip).not.toHaveTextContent('To resume')
   })
 
   it('lists every collection with its count', () => {

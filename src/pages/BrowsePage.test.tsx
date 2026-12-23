@@ -280,7 +280,7 @@ describe('BrowsePage', () => {
     expect(screen.queryByRole('region', { name: 'Recommended for you' })).not.toBeInTheDocument()
   })
 
-  it('puts the Featured row first under the hero, then Also new, with or without history', async () => {
+  it('puts Featured first under the hero, then Also new, then what this browser viewed', async () => {
     const rowNames = () =>
       [...document.querySelectorAll('main section, section')]
         .filter((sec) => sec.querySelector(':scope [data-row], :scope [aria-busy]'))
@@ -294,8 +294,6 @@ describe('BrowsePage', () => {
     resetStorageCache()
     renderHome()
     await screen.findByRole('region', { name: 'Recently viewed' })
-    const names = rowNames()
-    expect(names.slice(0, 2)).toEqual(['Featured videos', 'Also new'])
-    expect(names).toContain('Recently viewed')
+    expect(rowNames().slice(0, 3)).toEqual(['Featured videos', 'Also new', 'Recently viewed'])
   })
 })

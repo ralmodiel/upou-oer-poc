@@ -47,7 +47,9 @@ export default function SectionHeading({
   const showCountInline = count !== undefined && !seeAllTo
   const seeAll = seeAllLabel ?? (count !== undefined ? `See all (${count})` : 'See all')
   return (
-    <div className={`flex flex-wrap items-end justify-between gap-x-6 gap-y-2 ${className}`}>
+    <div
+      className={`flex flex-wrap items-end justify-between gap-x-6 gap-y-2 print:break-after-avoid ${className}`}
+    >
       <div className="min-w-0">
         {rule && (
           <span

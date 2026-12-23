@@ -10,6 +10,7 @@ import Recommended from '../components/Recommended'
 import Section from '../components/Section'
 import { onIdle, useBelowFoldLater, useFrozen } from '../components/browse-hooks'
 import { GridHint, ManageLink } from '../components/browse-ui'
+import { useRecentVideos } from '../components/hooks'
 import { forYou, moreLikeThis, reasonsFor } from '../components/recs'
 import { ChevronRightIcon } from '../components/icons'
 import EmptyState from '../components/ui/EmptyState'
@@ -184,7 +185,6 @@ const ROW_POOL = ROW_CARDS + 30
 const PICKS = 12
 // Phones wrap the row descriptions: the link's 40px target overlaps the lines, not the leading.
 const IN_TEXT = 'max-md:-my-2.5'
-const NO_VIDEOS: Video[] = []
 
 const without = (list: Video[], ids: ReadonlySet<string>) => {
   const rest = list.filter((v) => !ids.has(v.id))
@@ -216,13 +216,8 @@ export default function BrowsePage() {
   const entries = useShownHistory()
   const [prefs] = usePrefs()
   const historyOn = historyAllowed(prefs)
-  const showRecent = historyOn && prefs.recentlyViewed
   const showBecause = historyOn && prefs.becauseYouWatched
-  const recent = useMemo(
-    () =>
-      showRecent ? entries.map((e) => getVideo(e.id)).filter((v) => v !== undefined) : NO_VIDEOS,
-    [entries, showRecent],
-  )
+  const recent = useRecentVideos(entries)
   // Catalog getters are memoized, so these identities are stable between renders.
   const featured = getFeatured()
   const alsoNew = useMemo(() => {
@@ -293,6 +288,8 @@ export default function BrowsePage() {
       <div ref={bands} className="home-bands">
         {showBands && (
           <>
+            <RecentlyViewed videos={recent} />
+            <HistoryOff />
             {prefs.recommendations && (
               <Recommended
                 row="recommended"
@@ -309,8 +306,6 @@ export default function BrowsePage() {
                 cards={PICKS}
               />
             )}
-            <RecentlyViewed videos={recent} />
-            <HistoryOff />
             {showBecause && recs.because && becauseList.length > 0 && (
               <Recommended
                 row="because"

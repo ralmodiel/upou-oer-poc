@@ -9,13 +9,13 @@ import {
   type FormEvent,
 } from 'react'
 import { Link, NavLink, useLocation, useMatch, useNavigate, useNavigationType } from 'react-router'
-import { catalogComplete, getVideo, isCatalogComplete } from '../data/catalog'
+import { getVideo } from '../data/catalog'
 import { useHelp } from '../lib/howitworks'
 import { openPrivacy } from '../lib/privacy'
 import { FOCUS_SEARCH_EVENT, openShortcuts, useAppEvent, useCharacterKeys } from '../lib/shortcuts'
 import { useMyList } from '../lib/storage'
 import { THEMES, useTheme, type Theme } from '../lib/theme'
-import { useMediaQuery, useScrolledPast } from './hooks'
+import { useCatalogComplete, useMediaQuery, useScrolledPast } from './hooks'
 import {
   BookmarkIcon,
   CloseIcon,
@@ -45,15 +45,7 @@ const NAV_LINK =
 function useSavedCount() {
   const { ids } = useMyList()
   const [first] = useState(ids)
-  const [complete, setComplete] = useState(isCatalogComplete)
-  useEffect(() => {
-    if (complete) return
-    let live = true
-    void catalogComplete().then(() => live && setComplete(true))
-    return () => {
-      live = false
-    }
-  }, [complete])
+  useCatalogComplete()
   // bump: saved or removed since the page opened (not the catalog arriving).
   return { saved: ids.filter((id) => getVideo(id)).length, bump: ids !== first }
 }

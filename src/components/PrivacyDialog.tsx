@@ -1,12 +1,19 @@
 // PrivacyDialog: native modal <dialog> with the viewer's history and personalization switches.
 // Opens on OPEN_PRIVACY_EVENT (`openPrivacy()` from the Help menu, the footer or a row's link).
 // Everything it controls lives in this browser's localStorage. Mount once in AppLayout.
-import { useId, useRef } from 'react'
+import { useId, useRef, useState } from 'react'
 import { useSearchHistory } from '../lib/history'
 import { OPEN_PRIVACY_EVENT, pickSources } from '../lib/privacy'
 import { useAppEvent } from '../lib/shortcuts'
 import { candidates } from '../lib/spatial'
-import { historyAllowed, usePrefs, useWatchHistory, type Prefs } from '../lib/storage'
+import {
+  historyAllowed,
+  setMyList,
+  useMyList,
+  usePrefs,
+  useWatchHistory,
+  type Prefs,
+} from '../lib/storage'
 import { disconnectYt, useYtConnected, ytLikeEnabled } from '../lib/ytLike'
 import { useBackdropClose } from './hooks'
 import { CloseIcon } from './icons'
@@ -105,6 +112,10 @@ export default function PrivacyDialog() {
   const [prefs, setPrefs] = usePrefs()
   const history = useWatchHistory()
   const searches = useSearchHistory()
+  const { ids: saved } = useMyList()
+  // My List is the visitor's own work: what Clear took away can come back until the sheet closes.
+  const [cleared, setCleared] = useState<string[]>([])
+  const undo = !saved.length && cleared.length > 0
   const historyOn = historyAllowed(prefs)
   const ytConnected = useYtConnected()
 
@@ -121,6 +132,7 @@ export default function PrivacyDialog() {
   const onClose = () => {
     returnFocus(opener.current)
     opener.current = null
+    setCleared([])
   }
   const backdrop = useBackdropClose(close)
   const set = (key: keyof Prefs) => (value: boolean) => setPrefs({ [key]: value })
@@ -132,6 +144,9 @@ export default function PrivacyDialog() {
   const searched = asked
     ? `${asked} ${asked === 1 ? 'search' : 'searches'} saved.`
     : 'No searches saved.'
+  const kept = saved.length
+    ? `${saved.length} ${saved.length === 1 ? 'video' : 'videos'} saved.`
+    : 'No videos saved.'
   const needsHistory = !prefs.history
     ? 'Needs “Save watch history”.'
     : !prefs.useHistory
@@ -232,6 +247,18 @@ export default function PrivacyDialog() {
           </ClearRow>
         </div>
 
+        <h3 className={GROUP}>My List</h3>
+        <ClearRow
+          status={undo ? 'My List is cleared.' : kept}
+          count={undo ? cleared.length : saved.length}
+          onClear={() => {
+            setCleared(saved)
+            setMyList(undo ? cleared : [])
+          }}
+        >
+          {undo ? 'Undo' : 'Clear My List'}
+        </ClearRow>
+
         {ytLikeEnabled && (
           <>
             <h3 className={GROUP}>Like on YouTube</h3>
@@ -252,10 +279,7 @@ export default function PrivacyDialog() {
           </>
         )}
 
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-          <p className="text-xs leading-relaxed text-ink-3">
-            My List stays until you remove videos from it.
-          </p>
+        <div className="mt-6 flex">
           <Button size="sm" onClick={close} className="ml-auto">
             Done
           </Button>

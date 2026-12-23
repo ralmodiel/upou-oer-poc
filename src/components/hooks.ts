@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useMemo,
   useRef,
   useState,
   useSyncExternalStore,
@@ -9,6 +10,10 @@ import {
   type PointerEvent,
 } from 'react'
 import { useLocation, useNavigationType } from 'react-router'
+import { catalogComplete, getVideo, isCatalogComplete } from '../data/catalog'
+import { trackTarget } from '../lib/spatial'
+import { historyAllowed, usePrefs, type HistoryEntry } from '../lib/storage'
+import type { Video } from '../types'
 
 export { useMediaQuery } from './browse-hooks'
 
@@ -99,8 +104,9 @@ export function useReturnRow(): string | null {
 /**
  * Back to a page (from the player, after a chain of videos or a search, or a quick look reopened by
  * Back) returns focus to the control it was left from, in the same row and place, with its row
- * scrolled as it was and its card where it was on screen, whatever was added above it since (the
- * new Recently viewed). The next arrow key continues from there. Mounted once (AppLayout).
+ * scrolled as it was (or to the card, if that has moved along the row) and its card where it was on
+ * screen, whatever was added above it since (the new Recently viewed). The next arrow key continues
+ * from there. Mounted once (AppLayout).
  */
 export function useReturnFocus() {
   const { key } = useLocation()
@@ -151,8 +157,13 @@ export function useReturnFocus() {
       if (document.activeElement?.closest('dialog[open]')) return stop()
       const el = findSpot(spot)
       if (!el) return
-      const track = el.closest('[data-spatial="track"]')
-      if (track && Math.abs(track.scrollLeft - spot.x) > 1) track.scrollLeft = spot.x
+      const track = el.closest<HTMLElement>('[data-spatial="track"]')
+      if (track) {
+        // The video just watched is first in Recently viewed now: that row goes to it.
+        const moved = spot.row && !el.closest('[data-row]')?.children[spot.item]?.contains(el)
+        const x = moved ? (trackTarget(track, shapeOf(el)) ?? track.scrollLeft) : spot.x
+        if (Math.abs(track.scrollLeft - x) > 1) track.scrollLeft = x
+      }
       const dy = shapeOf(el).getBoundingClientRect().top - want
       if (Math.abs(dy) > 1) window.scrollBy({ top: dy, behavior: 'instant' })
       if (document.activeElement !== el) el.focus({ preventScroll: true })
@@ -184,6 +195,30 @@ export function useDocumentTitle(title: string) {
       document.title = previous
     }
   }, [title])
+}
+
+/** The watched videos of `entries` that may be shown (Privacy and history), newest first. */
+export function useRecentVideos(entries: readonly HistoryEntry[]): readonly Video[] {
+  const [prefs] = usePrefs()
+  const show = historyAllowed(prefs) && prefs.recentlyViewed
+  return useMemo(
+    () => (show ? entries.map((e) => getVideo(e.id)).filter((v) => v !== undefined) : []),
+    [entries, show],
+  )
+}
+
+/** Whether the whole catalog is in; on a first visit this renders again once it is (catalog.ts). */
+export function useCatalogComplete(): boolean {
+  const [complete, setComplete] = useState(isCatalogComplete)
+  useEffect(() => {
+    if (complete) return
+    let live = true
+    void catalogComplete().then(() => live && setComplete(true))
+    return () => {
+      live = false
+    }
+  }, [complete])
+  return complete
 }
 
 function subscribeScroll(onChange: () => void) {

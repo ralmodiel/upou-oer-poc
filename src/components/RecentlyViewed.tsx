@@ -1,12 +1,13 @@
 import { memo, useId } from 'react'
 import { langOf } from '../lib/format'
+import { usePrefs } from '../lib/storage'
 import type { Video } from '../types'
 import Carousel, { CarouselDots } from './Carousel'
 import { useCarousel } from './carousel-state'
 import PlayLink from './PlayLink'
 import Thumbnail from './Thumbnail'
 import { useCardPreview } from './preview'
-import { ITEM_FOCUS, ManageLink, PlayBadge } from './browse-ui'
+import { ITEM_FOCUS, ManageLink, PlayBadge, ROW_SIZES } from './browse-ui'
 import { useReturnRow } from './hooks'
 import SectionHeading from './ui/SectionHeading'
 
@@ -14,19 +15,20 @@ import SectionHeading from './ui/SectionHeading'
 function RecentlyViewed({ videos }: { videos: readonly Video[] }) {
   const headingId = useId()
   const carousel = useCarousel(videos.length, useReturnRow() === 'recent')
+  const [{ resume }] = usePrefs()
   if (!videos.length) return null
   return (
     <section aria-labelledby={headingId} className="px-(--gutter) py-8 sm:py-10">
       <SectionHeading
         id={headingId}
         title="Recently viewed"
-        description="Videos you opened lately, newest first. Only this browser keeps the list."
+        description={`Newest first, kept only in this browser.${resume ? '' : ' To resume where you stopped, see Manage history.'}`}
       >
         <CarouselDots carousel={carousel} />
         <ManageLink>Manage history</ManageLink>
       </SectionHeading>
       <div className="mt-5">
-        <Carousel carousel={carousel} label="Recently viewed" className="row-compact">
+        <Carousel carousel={carousel} label="Recently viewed">
           <ul role="list" data-row="recent" className="flex w-max gap-4">
             {videos.map((video) => (
               <li key={video.id} className="w-(--row-card) flex-none snap-start">
@@ -45,7 +47,11 @@ function Item({ video }: { video: Video }) {
   const { hostProps, overlay, previewing } = useCardPreview(video)
   return (
     <article {...hostProps} className="card-lift group/item relative">
-      <Thumbnail video={video} sizes="224px" className={`card-media rounded-card ${ITEM_FOCUS}`}>
+      <Thumbnail
+        video={video}
+        sizes={ROW_SIZES}
+        className={`card-media rounded-card ${ITEM_FOCUS}`}
+      >
         {overlay}
         {!previewing && <PlayBadge item />}
       </Thumbnail>

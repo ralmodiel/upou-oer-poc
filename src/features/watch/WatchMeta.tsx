@@ -41,7 +41,7 @@ export default function WatchMeta({ video, category }: { video: Video; category?
       <div className="mt-5 flex flex-wrap items-center gap-2">
         <SaveButton video={video} />
         <LikeButton video={video} />
-        <ShareButton title={video.title} />
+        <ShareButton video={video} />
       </div>
     </>
   )

@@ -505,7 +505,7 @@ function topKeeps(block: HTMLElement | null | undefined, item: Element): HTMLEle
  * card cut on the left starts the view; one cut on the right brings the first card position (an
  * item's start) far enough along to show it.
  */
-function trackTarget(track: HTMLElement, card: Element): number | null {
+export function trackTarget(track: HTMLElement, card: Element): number | null {
   const view = trackView(track)
   const box = rectOf(card)
   if (box.left >= view.left - 1 && box.right <= view.right + 1) return null

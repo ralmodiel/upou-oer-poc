@@ -84,6 +84,9 @@ export function toggleMyList(id: string) {
   write(MY_LIST_KEY, list.includes(id) ? list.filter((x) => x !== id) : [id, ...list])
 }
 
+/** Replaces My List: emptied under "Privacy and history", or put back by its Undo. */
+export const setMyList = (ids: string[]) => write(MY_LIST_KEY, ids)
+
 export function useMyList() {
   const [raw] = usePersistentState<unknown>(MY_LIST_KEY, NO_IDS)
   const ids = useMemo(() => toIds(raw), [raw])

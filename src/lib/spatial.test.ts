@@ -567,7 +567,7 @@ describe('sideways rows', () => {
 
   it('shows a card cut by less than half whole, where "nearest" would snap back', () => {
     rowsPage()
-    // A narrower view (Recently viewed's smaller cards): a3 shows all but its last 80px.
+    // A narrower view: a3 shows all but its last 80px.
     place('#ta', [80, 0, 900, 240])
     const { scrollTo } = trackA()
     try {

@@ -298,4 +298,48 @@ describe('useReturnFocus', () => {
     await new Promise((resolve) => setTimeout(resolve, 50))
     expect(document.body).toHaveFocus()
   })
+
+  it('scrolls the row to the video just watched, now first in it', async () => {
+    let ids = ['a', 'b', 'c', 'd', 'e', 'f']
+    const Home = () => (
+      <div data-spatial="track" data-testid="track">
+        <ul data-row="recent">
+          {ids.map((id) => (
+            <li key={id}>
+              <Link to={`/watch/${id}`} data-card-link="">
+                Play {id}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )
+    // No layout in jsdom: cards of 300px in a track that shows three.
+    const rect = vi.spyOn(Element.prototype, 'getBoundingClientRect')
+    rect.mockImplementation(function (this: Element) {
+      const li = this.closest('li')
+      const at = li ? Array.from(li.parentElement!.children).indexOf(li) : 0
+      const left = li ? at * 300 - screen.getByTestId('track').scrollLeft : 0
+      const width = li ? 300 : 900
+      return { left, width, right: left + width, top: 0, bottom: 200, height: 200 } as DOMRect
+    })
+    try {
+      const router = routerFor(<Home />)
+      render(<RouterProvider router={router} />)
+      screen.getByTestId('track').scrollLeft = 900
+      await userEvent.click(screen.getByRole('link', { name: 'Play e' }))
+      ids = ['e', 'a', 'b', 'c', 'd', 'f']
+      await act(() => router.navigate(-1))
+      await waitFor(() => expect(screen.getByRole('link', { name: 'Play e' })).toHaveFocus())
+      expect(screen.getByTestId('track').scrollLeft).toBe(0)
+      // Unmoved, its row stands as it was left.
+      screen.getByTestId('track').scrollLeft = 600
+      await userEvent.click(screen.getByRole('link', { name: 'Play b' }))
+      await act(() => router.navigate(-1))
+      await waitFor(() => expect(screen.getByRole('link', { name: 'Play b' })).toHaveFocus())
+      expect(screen.getByTestId('track').scrollLeft).toBe(600)
+    } finally {
+      rect.mockRestore()
+    }
+  })
 })

@@ -2,19 +2,35 @@ import { useEffect, useRef, useState } from 'react'
 import { CheckIcon, ShareIcon } from '../../components/icons'
 import Button from '../../components/ui/Button'
 import { hasFinePointer } from '../../lib/pointer'
-import './watch.css'
+import { canonicalUrl } from '../../lib/seo'
+import { useSavedPosition } from '../../lib/storage'
+import type { Video } from '../../types'
 
 type State = 'idle' | 'copied' | 'manual'
 const COPIED_MS = 2000
 
+// In the quick look's row, an icon alone where the label has no room beside Play and Save, and
+// Play from start when there is a saved place.
+const FITS = {
+  button: 'max-lg:px-4 @max-[20rem]:w-11 @max-[20rem]:px-0',
+  label: '@max-[20rem]:sr-only',
+}
+const FITS_RESTART = {
+  button: 'max-lg:px-4 @max-[33.5rem]:w-11 @max-[33.5rem]:px-0',
+  label: '@max-[33.5rem]:sr-only',
+}
+
 /**
- * Phones and tablets get the system's share sheet (their apps, and Copy). With a mouse the page link
- * is copied, shown on the button for two seconds (plus a toast). Each is the other's fallback, then
- * a read-only field with the link selected for copying by hand.
+ * Phones and tablets get the system's share sheet (their apps, and Copy). With a mouse the video's
+ * link is copied, shown on the button for two seconds (plus a toast). Each is the other's fallback,
+ * then a read-only field with the link selected for copying by hand. `quick`: in the quick look.
  */
-export default function ShareButton({ title }: { title: string }) {
+export default function ShareButton({ video, quick = false }: { video: Video; quick?: boolean }) {
   const [state, setState] = useState<State>('idle')
-  const [url, setUrl] = useState('')
+  const fits = useSavedPosition(video.id) === undefined ? FITS : FITS_RESTART
+  // The video's own page, never the address shown: that may be the quick look's, or carry what a
+  // visitor's link brought (?fbclid=…).
+  const url = canonicalUrl(`/watch/${video.id}`)
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
   const fieldRef = useRef<HTMLInputElement>(null)
 
@@ -24,16 +40,13 @@ export default function ShareButton({ title }: { title: string }) {
   }, [state])
 
   const share = async () => {
-    // Without the query: the page has none of its own, only what a visitor's link brought (?fbclid=…).
-    const link = window.location.origin + window.location.pathname
-    setUrl(link)
     const copy = async () => {
-      await navigator.clipboard.writeText(link)
+      await navigator.clipboard.writeText(url)
       setState('copied')
       clearTimeout(timer.current)
       timer.current = setTimeout(() => setState('idle'), COPIED_MS)
     }
-    const sheet = () => navigator.share({ title, url: link })
+    const sheet = () => navigator.share({ title: video.title, url })
     for (const way of hasFinePointer() ? [copy, sheet] : [sheet, copy]) {
       try {
         return await way()
@@ -47,18 +60,18 @@ export default function ShareButton({ title }: { title: string }) {
 
   const copied = state === 'copied'
   return (
-    <span className="inline-flex flex-wrap items-center gap-2">
+    <span className={quick ? 'contents' : 'inline-flex flex-wrap items-center gap-2'}>
       <Button
         variant="secondary"
-        size="sm"
+        size={quick ? 'md' : 'sm'}
         icon={copied ? <CheckIcon /> : <ShareIcon />}
         onClick={() => void share()}
-        className={copied ? 'watch-share border-forest text-forest' : 'watch-share'}
+        className={`${quick ? fits.button : 'watch-share'} ${copied ? 'border-forest! text-forest!' : ''}`}
       >
-        {copied ? 'Link copied' : 'Share'}
+        <span className={quick ? fits.label : undefined}>{copied ? 'Copied' : 'Share'}</span>
       </Button>
-      <span role="status" className="text-sm font-medium text-forest">
-        {copied && <span className="watch-toast inline-block">Copied to clipboard</span>}
+      <span role="status" className={quick ? 'sr-only' : 'text-sm font-medium text-forest'}>
+        {copied && <span className="watch-toast inline-block">Link copied to clipboard</span>}
       </span>
       {state === 'manual' && (
         <input

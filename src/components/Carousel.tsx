@@ -70,13 +70,18 @@ function RowButton({
   )
 }
 
-/** Decorative page dots beside a row's heading, on pointer devices (where the row has buttons). */
+/**
+ * Decorative page dots beside a row's heading, on pointer devices (where the row has buttons). Their
+ * line is there before they are: under the heading of a narrow window it would push the row down.
+ */
 export function CarouselDots({ carousel }: { carousel: CarouselState }) {
   const { page, pages } = carousel
-  if (pages < 2) return null
   return (
-    <span aria-hidden="true" className="hidden items-center gap-1 pointer-fine:min-[18rem]:flex">
-      {Array.from({ length: pages }, (_, i) => (
+    <span
+      aria-hidden="true"
+      className="hidden h-1.5 items-center gap-1 pointer-fine:min-[18rem]:flex"
+    >
+      {Array.from({ length: pages > 1 ? pages : 0 }, (_, i) => (
         <span
           key={i}
           className={`h-1.5 rounded-pill transition-colors duration-300 ${

@@ -659,6 +659,16 @@ html[data-lite] *::backdrop {
     transform: scale(var(--zoom)) !important;
   }
 }
+/* Safari before 16.4 and Chromium before 109 have no `lh`: the two lines that every title and reason
+   keeps (VideoCard), or the cards of a row do not line up. */
+@supports not (height: 1lh) {
+  .min-h-\[2lh\] {
+    min-height: 2.75em;
+  }
+  p.min-h-\[2lh\] {
+    min-height: 2rem;
+  }
+}
 /* Safari before 15.4 has no <dialog> (src/lib/lite.ts opens and closes it): on top, the page dimmed. */
 html[data-no-dialog] dialog {
   position: fixed;

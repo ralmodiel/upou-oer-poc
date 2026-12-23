@@ -83,7 +83,7 @@ interface HomeRecs {
   pending: boolean
   forYou: Video[]
   reasons: ReadonlyMap<string, string>
-  /** The last watched video and titles like it. */
+  /** The last watched video and titles like it (none yet while pending: the row keeps its place). */
   because?: { video: Video; list: Video[]; reasons: ReadonlyMap<string, string> }
 }
 
@@ -91,6 +91,10 @@ const NO_RECS: HomeRecs = { key: '', pending: false, forYou: [], reasons: new Ma
 // As last computed, so Back lands on the same layout at once (a fresh visit computes anew: the
 // profile may have changed since; so does a privacy change).
 let lastRecs: HomeRecs | null = null
+
+// The newest watched video still in the catalog (a refresh may have dropped the newest).
+const lastWatched = (profile: Profile): Video | undefined =>
+  profile.watched.map((e) => getVideo(e.id)).find((v) => v !== undefined)
 
 // `shown`: every title already on the page (featured, also new, recently viewed, category rows),
 // so no recommendation repeats one and the rows never wait for the recommender.
@@ -103,8 +107,7 @@ function computeRecs(
   // Only when nothing unshown matches (a tiny catalog) may a section repeat a shown title.
   const orShown = (list: Video[], withShown: () => Video[]) => (list.length ? list : withShown())
   const picked = orShown(forYou(profile, limit, shown), () => forYou(profile, limit))
-  // The newest watched video still in the catalog (a refresh may have dropped the newest).
-  const watched = profile.watched.map((e) => getVideo(e.id)).find((v) => v !== undefined)
+  const watched = lastWatched(profile)
   // Neither watched nor already recommended above (nor shown, as far as possible).
   const seen = [...picked.map((v) => v.id), ...profile.watched.map((e) => e.id)]
   const because = watched
@@ -167,7 +170,12 @@ function useHomeRecommendations(
     }
   }, [empty, profile, limit, shown, key])
   if (empty) return NO_RECS
-  return recs?.key === key ? recs : { ...NO_RECS, key, pending: true }
+  if (recs?.key === key) return recs
+  // Both rows keep their place meanwhile. A row that arrives late moves what is below it, and no
+  // Safari before 27 holds the view then.
+  const video = lastWatched(profile)
+  const because = video && { video, list: [], reasons: NO_RECS.reasons }
+  return { ...NO_RECS, key, pending: true, because }
 }
 
 // The collections with the newest videos, newest first, then a link to all of them: twelve rows
@@ -306,7 +314,7 @@ export default function BrowsePage() {
                 cards={PICKS}
               />
             )}
-            {showBecause && recs.because && becauseList.length > 0 && (
+            {showBecause && recs.because && (recs.pending || becauseList.length > 0) && (
               <Recommended
                 row="because"
                 title={`Because you watched “${shortTitle(recs.because.video.title)}”`}
@@ -317,6 +325,7 @@ export default function BrowsePage() {
                 }
                 videos={becauseList}
                 reasons={recs.because.reasons}
+                pending={recs.pending}
                 cards={PICKS}
               />
             )}

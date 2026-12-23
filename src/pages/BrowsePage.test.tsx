@@ -222,6 +222,11 @@ describe('BrowsePage', () => {
     resetStorageCache()
     renderHome()
     const section = await screen.findByRole('region', { name: 'Recommended for you' })
+    // Both rows hold their place while the picks are computed: nothing below them moves later.
+    const because = screen.getByRole('region', {
+      name: 'Because you watched “Climate Change Basics”',
+    })
+    for (const row of [section, because]) expect(row).toHaveAttribute('aria-busy', 'true')
     const cards = await within(section).findAllByRole('article')
     const titles = cards.map((c) => within(c).getByRole('link', { name: /^Play / }).textContent)
     expect(titles).not.toContain('Climate Change Basics')
@@ -230,9 +235,6 @@ describe('BrowsePage', () => {
         /^(Because you|Based on|Picked for you|More from|From the same|Also in|Related video)/,
       ),
     ).toBeInTheDocument()
-    const because = await screen.findByRole('region', {
-      name: 'Because you watched “Climate Change Basics”',
-    })
     expect(within(because).getAllByRole('article').length).toBeGreaterThan(0)
   })
 
@@ -240,17 +242,12 @@ describe('BrowsePage', () => {
     localStorage.setItem('upou:history', JSON.stringify([{ id: 'climate-basics', at: 1 }]))
     resetStorageCache()
     renderHome()
+    const because = await screen.findByRole('region', {
+      name: 'Because you watched “Climate Change Basics”',
+    })
+    const recommended = screen.getByRole('region', { name: 'Recommended for you' })
     // The recommender warms up in idle slices: allow for a busy machine.
-    const because = await screen.findByRole(
-      'region',
-      { name: 'Because you watched “Climate Change Basics”' },
-      { timeout: 5000 },
-    )
-    const recommended = await screen.findByRole(
-      'region',
-      { name: 'Recommended for you' },
-      { timeout: 5000 },
-    )
+    await within(because).findAllByRole('article', undefined, { timeout: 5000 })
     for (const region of [
       because,
       recommended,
@@ -269,7 +266,10 @@ describe('BrowsePage', () => {
     localStorage.setItem('upou:history', JSON.stringify([{ id: 'climate-basics', at: 1 }]))
     resetStorageCache()
     renderHome()
-    await screen.findByRole('region', { name: 'Because you watched “Climate Change Basics”' })
+    const because = await screen.findByRole('region', {
+      name: 'Because you watched “Climate Change Basics”',
+    })
+    await within(because).findAllByRole('article', undefined, { timeout: 5000 })
     expect(screen.getByRole('region', { name: 'Recently viewed' })).toBeInTheDocument()
     expect(await screen.findByRole('region', { name: 'Recommended for you' })).toBeInTheDocument()
     act(() => setPrefs({ history: false }))

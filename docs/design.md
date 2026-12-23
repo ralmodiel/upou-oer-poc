@@ -374,13 +374,12 @@ settings panels the switches and their buttons share one column, so ↑ / ↓ vi
 
 ### Round 4: a shorter home
 
-- **Cap:** from md, the 12 collections with the newest videos, newest first (General excluded;
-  was the 12 largest until the user asked for recency), one row of cards each: three
-  at md, four from lg. Phones keep 7 sections of four cards (two rows of two). After them, a
+- **Cap:** the 12 collections with the newest videos, newest first (General excluded; was the 12
+  largest until the user asked for recency), one row of cards each, since Round 5 on phones too. After them, a
   centred "All 30 collections" button (`wide`) under "18 more collections, plus everything in
   these." The chips row before it still links to every collection.
-- **Personal rows:** "Recommended for you" keeps two rows (eight from lg, six at md, four on
-  phones); "Because you watched" gets one row, like the collections.
+- **Personal rows:** "Recommended for you" and "Because you watched" get one row each, like the
+  collections (since Round 5).
 - **Measured** at 1440×900, from the top to the footer by ↓ alone: a fresh visit was 22.7 screens
   and 99 presses, and is now 8.3 screens and 28 presses. With a watch and search history it was
   25.1 screens and 108 presses, and is now 10.3 screens and 35 presses. Images fetched after
@@ -393,7 +392,8 @@ settings panels the switches and their buttons share one column, so ↑ / ↓ vi
   Back and reload render every section at once, so the restored scroll position lands on the same
   layout. Personal rows are computed after first paint and frozen for the visit (saving a card
   does not reshuffle them), but a privacy change that alters what they may use recomputes them at
-  once and never shows the old picks meanwhile.
+  once and never shows the old picks meanwhile. Until then a skeleton keeps the place of each: a row
+  arriving late moves what is below it, and Safari before 27 has no scroll anchoring to hold the view.
 - **Band rhythm:** every third section is a tinted band, forest-soft then maroon-soft, with paper
   between and a hairline where two paper sections meet. In dark mode the tints are mixed 70%
   toward paper, so a long page stays calm. Brand presence stays in the header stripe, the intro
@@ -1027,7 +1027,7 @@ Paint only. Shadows move to the var form (`shadow-(--shadow-elev-N)`), because T
 
 ## TVs, older browsers and the lite profile (user report: LG TV crash, 3 GB in Chrome)
 
-- **Older engines:** the build targets `chrome79`: LG webOS 6 / 22 / 23 ship Chromium 79 / 87 / 94, Samsung Tizen 6.5 / 7 ship 85 / 94. Engines without `@layer` (before Chromium 99) get `legacy-layers.css`, the same Tailwind rules unlayered, loaded by `src/lib/lite.ts`; it also shims `Object.hasOwn` and `.at()`; `lib` in `tsconfig.app.json` names only what Chromium 79 has plus those two, so a newer method (`replaceAll`) fails the type check. An engine drops a whole rule for one word it does not know, so `tools/legacy-css.ts` says those words in older ones at build time: `:is()` / `:where()`, `translate`, `dvh`, `lh`, `cqi`, flex `gap` (margins, before 84), `:focus-visible` (`:focus`, before 87) and "narrower than" media queries. It also keeps `@property` from engines before 93: Chromium 85 to 87 crash on the second page load when a stylesheet with it comes from the cache. In the app's own CSS the fallbacks stand in the source: `@supports not (aspect-ratio …)` keeps 16:9 boxes and reel slides their size, `not (scale: 1)` the crop zoom, `not (color: revert)` stands for "no flex `gap`" (the build prefixes `appearance` inside `@supports`, so do not test for that). Accepted there: no `color-mix()` tints before 111, no gaps in wrapping rows on 79. webOS 4.x and 5.x (Chromium 53 / 68) are not supported.
+- **Older engines:** the build targets `chrome79`: LG webOS 6 / 22 / 23 ship Chromium 79 / 87 / 94, Samsung Tizen 6.5 / 7 ship 85 / 94. Engines without `@layer` (before Chromium 99) get `legacy-layers.css`, the same Tailwind rules unlayered, loaded by `src/lib/lite.ts`; it also shims `Object.hasOwn` and `.at()`; `lib` in `tsconfig.app.json` names only what Chromium 79 has plus those two, so a newer method (`replaceAll`) fails the type check. An engine drops a whole rule for one word it does not know, so `tools/legacy-css.ts` says those words in older ones at build time: `:is()` / `:where()`, `translate`, `dvh`, `lh`, `cqi`, flex `gap` (margins, before 84), `:focus-visible` (`:focus`, before 87) and "narrower than" media queries. It also keeps `@property` from engines before 93: Chromium 85 to 87 crash on the second page load when a stylesheet with it comes from the cache. In the app's own CSS the fallbacks stand in the source: `@supports not (aspect-ratio …)` keeps 16:9 boxes and reel slides their size, `not (scale: 1)` the crop zoom, `not (height: 1lh)` the two lines that line a row's cards up, `not (color: revert)` stands for "no flex `gap`" (the build prefixes `appearance` inside `@supports`, so do not test for that). Accepted there: no `color-mix()` tints before 111, no gaps in wrapping rows on 79. webOS 4.x and 5.x (Chromium 53 / 68) are not supported.
 - **Older iPhones and iPads:** the app runs from Safari 15 on (tried in WebKit builds of 15.0, 15.4, 16.0, 17.4 and 18.0). Vite does not lower regular expressions, and Safari before 16.4 stops the whole script at a lookbehind (`(?<=…)`), so the build fails on one (`vite.config.ts`). Before 15.4 there is no `<dialog>`: `src/lib/lite.ts` opens and closes it by hand, without Esc or a tap beside it. Before iOS 26 (and Chrome 115) there is no scroll-driven animation: on its side the watch page then keeps nothing in view, and Back and the picture lose their sticky `top` with it. `legacy-layers.css` rewrites only rules in layers, so an unlayered rule with a newer unit needs `--screen-h`, a `%` or an `@supports` block of its own; inside a custom property such a unit voids every rule that reads it.
 - **Lite profile** (`data-lite` on `<html>`, `lite` in `src/lib/lite.ts`): on for TV user agents (webOS, Tizen, HbbTV and the like), `navigator.deviceMemory <= 2` and Chrome before 100; `?lite=1` / `?lite=0` force it. Same layout and remote navigation; it drops only memory-heavy decoration: the blurred backdrops, the watch poster band and ambient light, every `backdrop-filter` (glass tokens turn near-opaque), motion (end states, as under reduced motion), View Transitions, and the hidden preloaded player (the player loads when the preview ends). The preview reel, the autoplay countdown, the Esc tip and the copy toast keep their animations (their end states are blank or spent). Engines without container queries (before Chromium 105, so every current webOS TV up to webOS 23) skip the reel and card previews: the watch page opens on the player, because the reel's layout is built on container units. Measured on desktop Chrome at 1080p: preview phase about 850 → 570 MB total.
 - **Where memory goes:** the app's JS heap stays under about 16 MB with no leaks (30-step journeys, 20 quick looks, 80 Up next steps). The large numbers are Chrome's GPU-process cache (0.7–0.9 GB peaks while stepping through videos, decaying to about 0.4 GB) and each YouTube iframe (about 300 MB with its process). LG recommends under 250 MB per web app.

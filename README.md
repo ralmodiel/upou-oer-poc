@@ -5,19 +5,19 @@ A proof-of-concept, streaming-style web app for browsing and watching open educa
 **10-second promo reel generated from that video's data**, then plays the embedded YouTube video.
 
 - React single-page app with no backend and no database. The video catalog is a static JSON file
-  produced by a crawler script, and per-user state (My List, watch history, recent searches,
-  privacy choices, theme, reel sound, the autoplay and shortcut switches, a paused slideshow,
-  dismissed tips) lives in `localStorage`.
-- Responsive from 360px phones to 4K screens, keyboard accessible, light and dark themes, and
-  respects `prefers-reduced-motion`. The visual direction is documented in
-  [docs/design.md](docs/design.md).
+  produced by a crawler script, and per-user state (My List, watch history, where videos stopped,
+  recent searches, privacy choices, theme, reel sound, the autoplay and shortcut switches, a paused
+  slideshow, dismissed tips) lives in `localStorage`.
+- Responsive from 280px wide windows to 4K screens and up to 400% zoom, keyboard accessible, light
+  and dark themes, and respects the system's motion, contrast and transparency settings. The visual
+  direction is documented in [docs/design.md](docs/design.md).
 
 ## Proof of concept
 
 This is a temporary, non-commercial proof of concept built to explore UPOU's open educational
 videos. It is not a product or service and is expected to be taken down shortly after publication.
 
-The interface uses conventions common to many video apps (a featured block, grids of thumbnails,
+The interface uses conventions common to many video apps (a featured block, rows of thumbnails,
 hover previews). It is not affiliated with, endorsed by, or intended to imitate or infringe the
 design, trademarks, or trade dress of any commercial streaming service. See [NOTICE.md](NOTICE.md).
 
@@ -25,22 +25,32 @@ design, trademarks, or trade dress of any commercial streaming service. See [NOT
 
 - **Browse (`/`)** — an editorial Featured block that moves on to the next pick after 7 seconds
   left alone (never under reduced motion or while scrolled away; a card under the pointer or in
-  focus shows at once) and an "Also new" list, a "Recently viewed" strip, a row of collection
-  chips, and one capped grid per collection (sections below the fold render lazily). Chips and rows follow each collection's newest video,
-  newest first. With watch history off, a notice where Recently viewed sits turns it back on in
-  one press. A dismissible "How it works" strip greets first-time visitors; the footer's "Help"
-  link brings it back.
+  focus shows at once; a pause button stops it for good) and an "Also new" list. Below it:
+  "Recently viewed", "Recommended for you" and "Because you watched …" once there is something to
+  go by, then a row that scrolls sideways for each of the twelve collections with the newest videos
+  (sections below the fold render lazily), and at the end a dismissible "How it works" strip and a
+  chip for every collection. With watch history off, a notice where Recently viewed sits turns it
+  back on in one press. The "How it works" chip in the title band and "Help" in the header and
+  footer lead to the strip, dismissed or not.
 - **Collections (`/collections`, `/collections/:slug`)** — every category, largest first, with its
-  cover, count and sample titles; each collection page sorts Newest / Oldest / A–Z and pages with
-  "Load more".
-- **Quick look (`?v=<id>` on any page)** — deep-linkable native `<dialog>` with the summary, tags,
-  Play, Save, source links and "More like this".
-- **Search (`/search?q=`)** — accent-insensitive search across titles, categories, tags, and
-  descriptions, with per-collection filter chips and suggested topics.
-- **My List** — save titles for later. It is stored in the browser and synced across tabs.
+  cover, count and sample titles; each collection page sorts Newest / Oldest / A–Z and grows with
+  "Load N more".
+- **Quick look (`?v=<id>` on any page)** — deep-linkable native `<dialog>` with the summary,
+  speakers, tags, Play, Save, Share, the citation where the source gives one, source links and
+  "More like this".
+- **Search (`/search?q=`)** — across titles, speakers, categories, tags and descriptions, whatever
+  the accents, with room for a spelling mistake and for whole phrases ("videos about …"), common
+  abbreviations, suggestions while typing, per-collection filter chips and suggested topics.
+- **My List** — save titles for later. It is stored in the browser and synced across tabs. A video
+  taken off the list keeps its place, marked "Removed", until the page is left, so a slip is undone
+  in one press; "Privacy and history" clears the whole list, with Undo.
 - **Watch (`/watch/:id`)** — the promo reel, then the player, inside the app shell with the
-  title, meta, share link, topics and "Up next": a playlist that keeps its order from video to
-  video, with "More…" for the next eight picks and its own scroll area.
+  title, speakers (a name leads to that person's other videos), meta, Save, Share, citation, topics
+  and "Up next": a playlist that keeps its order from video to video, with "More…" for the next
+  eight picks and its own scroll area. A video that was removed, or a network that blocks YouTube,
+  gets a short note with a link instead of a spinner.
+- **Resume** — off by default: once turned on in "Privacy and history", each video goes on where it
+  stopped, with "Play from start" beside Play.
 - **Autoplay** — when a video ends, a "Next" card counts down 5 seconds (Play now, Cancel; Esc
   cancels), then plays the next Up next video. The Autoplay switch beside Up next is off by
   default; turning it on is remembered in this browser.
@@ -70,14 +80,16 @@ design, trademarks, or trade dress of any commercial streaming service. See [NOT
   "Up next" on the watch page, from an in-browser engine (see [Recommendations](#recommendations)).
 - **SEO** — a static, crawlable shell per video and collection, `sitemap.xml`, `robots.txt` and
   JSON-LD, generated at build time (see [SEO](#seo)).
+- **On paper** — a page prints as black text without the controls: a video's details and citation,
+  My List, a search's results, or the open quick look alone.
 - **Promo reels** — each reel is built in the browser from the video's title, category, tags,
   description, and three real still frames from the video. A seeded random generator (keyed by
   the YouTube ID) picks one of three templates (Cinematic, Split, Kinetic), an accent color, Ken
   Burns motion, transitions, and a synthesized Web Audio sting. Every video looks different, and
   each one replays the same way every time. Skip preview and a sound toggle are included.
 - **Player** — privacy-enhanced `youtube-nocookie.com` embed that autoplays when the reel ends.
-  Its end and play state arrive as the embed's own messages (no YouTube script), which drive
-  autoplay and the Play / Pause key.
+  Its play state, place and errors arrive as the embed's own messages (no YouTube script), which
+  drive autoplay, resuming, the note above and the Play / Pause key.
 
 ## Stack
 
@@ -123,15 +135,22 @@ npm run dev        # http://localhost:5280
 `src/data/catalog.json` is a static snapshot of the UPOU OER library (2,262 videos, taken on
 2026-12-22): a minified array of slim records (`CatalogRecord` in `src/types.ts`) holding the post
 slug, YouTube id, title, category and publish date, plus description, tags, featured flag, channel
-and image flags only when they carry information. It is about 895 KB of JSON (199 KB gzipped),
-built into its own cacheable chunk. `src/data/expand.ts` derives the full `Video` (source,
-thumbnail, backdrop and still-frame URLs) when the app starts; the image fields are worked out on
-first read, so startup skips them for the videos a page never shows. `src/data/catalog.ts` serves
-it synchronously: categories (`getCategories`, `getCategoryVideos`), home sections (`getRows`),
-featured and latest picks, search and similar titles, all memoized. The people's names its tags
-and titles teach (`src/lib/tags.ts`, which keeps them out of topic chips) are learned once by the
-build and ship with the catalog chunk (`virtual:catalog-names` in `vite.config.ts`), so no page
-learns them in the browser.
+and image flags only when they carry information. It is about 895 KB of JSON (199 KB gzipped).
+
+No page waits for all of it to open. The build (`vite.config.ts`, `src/data/split.ts`) puts a
+summary of what the home page shows into the app (`virtual:catalog-home`, a 44 KB gzipped chunk) and
+the records into seven JSON files of 21 to 29 KB gzipped (`virtual:catalog-files`: a pool with the
+newest videos of each collection, and six by a hash of the id). The home page starts from the
+summary, a quick look loads the one file that holds its video, a watch page that file and the pool;
+every other page waits for all of them. The rest follows one by one after the first paint.
+
+`src/data/expand.ts` derives the full `Video` (source, thumbnail, backdrop and still-frame URLs)
+as records arrive; the image fields are worked out on first read, so startup skips them for the
+videos a page never shows. `src/data/catalog.ts` serves what has arrived synchronously: categories
+(`getCategories`, `getCategoryVideos`), home sections (`getRows`), featured and latest picks, search
+and similar titles, all memoized. The people's names its tags and titles teach (`src/lib/tags.ts`,
+which keeps them out of topic chips) are learned once by the build and ship with the summary
+(`virtual:catalog-names`), so no page learns them in the browser.
 
 Images come from YouTube in sets: the original thumbnail plus the three still frames YouTube
 generates, at 320 px for cards and at 1280 px (`maxres`) for backdrops and reels. Each page load
@@ -195,9 +214,9 @@ tracking.
 
 - **Index.** On first use the app builds a TF-IDF index over every video's text. `src/lib/text.ts`
   tokenizes titles (with bigrams), tags, category, channel and description, drops English and
-  Filipino function words and stems English plurals, -ing and -ed. The build takes about a tenth
-  of a second for 2,262 videos and is reused until the catalog changes; the home page builds it
-  in ~8 ms slices while the browser is idle (`warmRecommenderAsync`). A query takes about 1 ms.
+  Filipino function words and stems English plurals, -ing and -ed. The build takes about 0.15
+  seconds for 2,262 videos on a desktop and is reused until the catalog changes; the home page builds
+  it in ~8 ms slices while the browser is idle (`warmRecommenderAsync`). A query takes 1 to 2 ms.
 - **Up next** (`recommendFor(video, { profile, limit })`) ranks by cosine similarity, plus boosts for
   the same category, shared topic tags and the same series (titles with a common prefix such as
   "FASTLearn Episode 29 –" or "Chronic Heart Failure:"); publish date breaks ties. A profile reorders
@@ -243,6 +262,8 @@ src/
   features/watch/        watch-page pieces: meta, share, topics, up next
   features/player/       YouTube player
 tools/seo/               build step that writes the static shells, sitemap.xml and robots.txt
+tools/legacy-css.ts      build step that writes the stylesheet for browsers without @layer
+public/theme-boot.js     theme and legacy stylesheet before the first paint
 public/fonts/            self-hosted type; licenses in public/THIRD_PARTY_LICENSES.txt
 ```
 
@@ -250,14 +271,14 @@ public/fonts/            self-hosted type; licenses in public/THIRD_PARTY_LICENS
 
 - Production builds include a strict Content Security Policy (`vite.config.ts`). Scripts, styles
   and fonts load only from the app itself, images only from the app and YouTube/UPOU image hosts,
-  and frames only from `youtube-nocookie.com`. The theme is applied from `main.tsx`, so the page
-  needs no inline script.
+  and frames only from `youtube-nocookie.com`. The theme is applied before the first paint by a file
+  of its own (`public/theme-boot.js`), so the page needs no inline script.
 - Videos use the privacy-enhanced `youtube-nocookie.com` embed. All crawled text is rendered as
   plain text, never as HTML. External links open with `rel="noopener noreferrer"`.
 - The player listens only to messages whose origin is exactly `https://www.youtube-nocookie.com`
-  and whose source is its own iframe, parses them defensively and reads nothing but the player
-  state from them. It sends commands to that origin only, and only when the Play / Pause key is
-  pressed; no message can make it send one.
+  and whose source is its own iframe, parses them defensively and reads only the play state, the
+  time, the length and an error code from them. It sends commands to that origin only: play, pause,
+  unmute and a jump to a place in the same video.
 - Values read back from `localStorage` are treated as untrusted (hand edits, older versions):
   readers check types and keep only well-formed items, so a bad value cannot break a page.
 - Optional **Like on YouTube** button (absent unless `VITE_YT_CLIENT_ID` is set at build time). It
@@ -297,7 +318,7 @@ it on an existing `dist/`) and takes a few seconds:
 
 - **Static shells.** `dist/index.html`, `dist/collections/index.html`, one
   `dist/collections/<slug>/index.html` per collection and one `dist/watch/<id>/index.html` per
-  video (about 2,160 files, 16 MB). Each is the built `index.html` with that page's `<title>`,
+  video (about 2,300 files, 51 MB). Each is the built `index.html` with that page's `<title>`,
   meta description, canonical URL, robots, Open Graph and Twitter tags, JSON-LD (`WebSite` with a
   `SearchAction`, `CollectionPage` + `ItemList`, `VideoObject`, `BreadcrumbList`) and a plain-HTML
   summary inside `#root` (title, facts, links to YouTube, the source page and the collection) that

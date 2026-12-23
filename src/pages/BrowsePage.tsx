@@ -363,7 +363,7 @@ function MoreCollections({ shown }: { shown: number }) {
 
 /**
  * Visible page title on the maroon band: the full meaning of OER, for first-time visitors, with
- * "How it works" one press away (the strip itself sits below the featured block).
+ * "How it works" one press away (the strip itself closes the feed).
  */
 function Intro() {
   return (

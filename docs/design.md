@@ -20,13 +20,13 @@ The 10-second generated promo reel stays. It is the product's signature feature.
 
 | Token                   | Light                 | Dark               | Use                                    |
 | ----------------------- | --------------------- | ------------------ | -------------------------------------- |
-| `--color-paper`         | `#faf8f6`             | `#1a191a`          | page background                        |
-| `--color-surface`       | `#ffffff`             | `#242325`          | cards, header, dialogs                 |
-| `--color-surface-2`     | `#f2eeeb`             | `#2f2e30`          | chips, wells, skeletons                |
+| `--color-paper`         | `#faf8f6`             | `#141112`          | page background                        |
+| `--color-surface`       | `#ffffff`             | `#1e1b1c`          | cards, header, dialogs                 |
+| `--color-surface-2`     | `#f2eeeb`             | `#2a2627`          | chips, wells, skeletons                |
 | `--color-ink`           | `#373637`             | `#f4f1ef`          | primary text (logo charcoal)           |
 | `--color-ink-2`         | `#5c5a5c`             | `#c9c5c7`          | secondary text                         |
 | `--color-ink-3`         | `#6b686a`             | `#9b9699`          | tertiary text, placeholders (AA)       |
-| `--color-line`          | `#e6e1dd`             | `#3a383b`          | 1px borders                            |
+| `--color-line`          | `#e6e1dd`             | `#3a3536`          | 1px borders                            |
 | `--color-maroon`        | `#8d0c34`             | `#fcc75a`          | brand text and links (gold in dark)    |
 | `--color-maroon-2`      | `#7f001f`             | `#ffd98a`          | link hover                             |
 | `--color-maroon-soft`   | `#f4e9e4`             | `#3f1a2a`          | tinted backgrounds (cream in light)    |
@@ -35,7 +35,7 @@ The 10-second generated promo reel stays. It is the product's signature feature.
 | `--color-amber`         | `#f5a71d`             | `#f7b545`          | highlights, "New" marker (ink text on) |
 | `--color-gold`          | `#fcb51b`             | `#fcc75a`          | featured marker only                   |
 | `--color-overlay`       | `rgb(55 54 55 / 0.6)` | `rgb(0 0 0 / 0.7)` | dialog backdrop                        |
-| `--color-on-accent`     | `#ffffff`             | `#1a191a`          | text on maroon / forest fills          |
+| `--color-on-accent`     | `#ffffff`             | `#141112`          | text on maroon / forest fills          |
 | `--color-charcoal`      | `#373637`             | `#373637`          | text on amber / gold (both themes)     |
 | `--color-action`        | `#7b1113`             | `#6e0f26`          | filled buttons, active chips, badges   |
 | `--color-action-2`      | `#640d0f`             | `#86172f`          | hover on those fills                   |
@@ -66,8 +66,8 @@ Tailwind also gets `rounded-card`, `rounded-pill`, `shadow-lift`, `ease-out-soft
 
 Light is the default. Dark follows `prefers-color-scheme` and a manual choice (`light` /
 `dark` / `system`) stored in `localStorage` under `upou:theme`; the `<html>` element carries
-`data-theme="light|dark"`. A tiny inline-free bootstrap (in `main.tsx`, before render)
-applies the stored theme to avoid a flash. Verify AA contrast for every text token on
+`data-theme="light|dark"`. `public/theme-boot.js`, a small file of its own (the CSP allows no
+inline script), applies the stored theme before the first paint. Verify AA contrast for every text token on
 `paper` and `surface` in both themes with a script before finishing. **One theme stop:** the
 header has a single icon button that flips light ↔ dark, so the first press always changes
 something and the remote meets one stop; all three choices (Light, Dark, System) sit in the Help
@@ -84,8 +84,9 @@ menu's Theme group.
   ≤ 2px; no scale above 1.02. Images always 16:9 with `object-cover`, rounded, with a subtle
   inner ring (`ring-1 ring-black/5`).
 - **Motion:** 150–250 ms, `--ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1)`; transform and
-  opacity only; everything respects `prefers-reduced-motion`. Nothing auto-plays on the home
-  page.
+  opacity only; everything respects `prefers-reduced-motion`. On the home page only
+  the featured block moves on by itself, with a pause button (see "Round 7: featured hero and
+  row").
 
 ## Layout and pages
 
@@ -95,23 +96,25 @@ Routes: `/`, `/collections`, `/collections/:slug`, `/search?q=`, `/my-list`, `/w
 
 - **Header:** paper background with a bottom `--color-line`; translucent + blur once scrolled.
   Left: wordmark + "Proof of concept" pill. Center/right (desktop): nav Browse · Collections · My List (count
-  badge), an always-visible search field (≥ md), theme toggle. Mobile (< md): wordmark, search
-  icon that expands to a full-width field, menu with the nav + theme toggle. Fits 360px.
+  badge), an always-visible search field (≥ md), theme toggle, Help menu. Mobile (< md): wordmark,
+  theme toggle and Help; Browse, Collections, My List and Search are the tab bar at the foot of the
+  screen, and `/` opens a search field under the header. Fits 280px.
 - **Home (`/`):**
   1. **Featured** editorial block: at `lg` a 7/5 grid — large 16:9 image card (featured video)
      with its text _beside/below_ the image (eyebrow category · serif title · summary · Play and
-     Quick look buttons), and a right column "Also new" list of 4 items (small thumb, title,
-     category). Manual prev/next controls only, no auto-rotation.
+     Quick look buttons), then "Also new". Its form since Round 7, and how it moves on: "Round 7:
+     featured hero and row".
   2. **Recently viewed** row (only when history exists), before every other row, so what a visitor
      comes back for is close: picture, category and title only, in the same columns as the rows
      around it (see "Round 5: row carousels"), no hover scaling.
-  3. **Collections** chip row: every category with its count, the one with the newest video first,
-     linking to `/collections/:slug`; "All collections" link.
+  3. **Recommended for you** and **Because you watched …**, once there is something to go by.
   4. **Sections:** the collections with the newest videos only, newest first (see "Round 4: a
      shorter home"), each a heading + "See all (n)" link and a row of cards that scrolls sideways
-     (round 5), then an "All 30 collections" button. Collection, search and My List pages keep
-     grids. Below-the-fold sections render lazily (`content-visibility: auto` plus a sensible
-     `contain-intrinsic-size`).
+     (round 5). Collection, search and My List pages keep grids. Below-the-fold sections render
+     lazily (`content-visibility: auto` plus a sensible `contain-intrinsic-size`).
+  5. **How it works**, until dismissed; then the **Collections** chip row: every category with its
+     count, the one with the newest video first, linking to `/collections/:slug`; last, an "All 30
+     collections" button.
 - **Card:** thumbnail (16:9, rounded, lazy, `srcSet` 320w/1280w with accurate `sizes`), then
   eyebrow (category, forest, small caps), title (sans semibold, 2-line clamp), meta (date ·
   "New" marker for the 10 newest). **Clicking the card plays** (`/watch/:id`). Secondary
@@ -122,7 +125,8 @@ Routes: `/`, `/collections`, `/collections/:slug`, `/search?q=`, `/my-list`, `/w
   video instead); from md, a grid of category cards (a mosaic of the newest stills, name, count,
   2–3 sample titles); on phones a compact list (see round 4).
   **Category (`/collections/:slug`):** title, count, sort control
-  (Newest / Oldest / A–Z), full grid with "Load more" in pages of 24. Sorting, dates and numbers
+  (Newest / Oldest / A–Z), full grid with "Load 24 more" (its number is what is
+  left, when that is less). Sorting, dates and numbers
   name their locale (`en`, `en-PH` in Manila time), never the browser's: the same page everywhere.
 - **Search:** results grid with a category filter chip row and a result count; empty state with
   suggested topics; no results → suggestions.
@@ -194,7 +198,7 @@ feature must be easy to find without instructions.
 - **A short "How it works" strip** on the home page for first-time visitors (dismissible,
   remembered in `localStorage`): three cards — "Video opens with a 10-second preview reel
   (press Skip preview to jump in)", "Save videos to My List", "Browse by collection or search
-  everything". Shown again from a "Help" link in the footer.
+  everything". Shown again from the chip in the title band, the header's Help menu and the footer.
 - **Teach through empty states:** My List and Search explain what they do and
   offer one clear next step.
 - **Keyboard help:** a `?` key opens a small shortcuts sheet (Esc = Back, / = Search, Space/K in
@@ -370,7 +374,7 @@ settings panels the switches and their buttons share one column, so ↑ / ↓ vi
   was the 12 largest until the user asked for recency), one row of cards each: three
   at md, four from lg. Phones keep 7 sections of four cards (two rows of two). After them, a
   centred "All 30 collections" button (`wide`) under "18 more collections, plus everything in
-  these." The chips row above still links to every collection.
+  these." The chips row before it still links to every collection.
 - **Personal rows:** "Recommended for you" keeps two rows (eight from lg, six at md, four on
   phones); "Because you watched" gets one row, like the collections.
 - **Measured** at 1440×900, from the top to the footer by ↓ alone: a fresh visit was 22.7 screens
@@ -430,8 +434,8 @@ a slide with an image; a title-tile slide stays one press away.
   (`aria-disabled`), so the remote and screen readers still reach it; its stored choice returns
   with history.
 - **Storage:** `upou:prefs` holds `history`, `useHistory`, `recommendations`, `recentlyViewed`,
-  `becauseYouWatched` and `searches` (all on by default); `upou:history` and `upou:searches` keep
-  the last 20 each. Turning "Save watch history" or "Save searches" off deletes what was saved and
+  `becauseYouWatched` and `searches` (all on by default) and `resume` (off by default);
+  `upou:history` and `upou:searches` keep the last 20 each. Turning "Save watch history" or "Save searches" off deletes what was saved and
   stops recording (the watch page records nothing). "Use watch history for suggestions" off hides
   Recently viewed and Because you watched, and Recommended, Up next and More like this ignore
   history. Every change applies at once, persists across reloads and follows in other tabs
@@ -857,7 +861,7 @@ Paint only. Every measured box of the watch page stays within 2 px at 1366, 1920
 
 - **One stylesheet:** `src/components/pages.css`, unlayered, imported by the components and pages that use it. Paint only, except the spacing of the two sheets (`.tv-sheet`): no other rule changes a box size or position (layout guard: every measured box within 2 px at 1366, 1920 and 390).
 - **Modal backdrop:** the quick look, Privacy and Shortcuts dim the page to `rgb(14 13 14 / 0.62)` and soften it with `blur(8px) saturate(0.85)` (`html dialog[data-details]::backdrop`, `html dialog.tv-sheet::backdrop`; these out-rank the `backdrop:bg-overlay` utility). The fade in and out stays in browse.css.
-- **Floating panels** (`.ql-panel`, `.tv-sheet`): a deep soft shadow `0 40px 90px -30px rgb(0 0 0 / 0.6)` and a hairline edge (`--tv-panel-edge`: ink at 8% in light, white at 8% in dark) in place of the drawn line border. Phones: the quick look is full screen, so no shadow.
+- **Floating panels** (`.ql-panel`, `.tv-sheet`): a deep soft shadow and a hairline edge in place of the drawn line border (since Round 9 the menus' pair, `shadow-elev-3` and `border-glass-border`). Phones: the quick look is full screen, so no shadow.
 - **Quick look picture** (`.ql-still`): no frame at rest. Its edges melt into the panel the way the home hero's `.hero-still` does: 7% side fades, a 7% top fade and a fade from 88% at the foot. Phones: only the foot fades. Under keyboard focus the mask comes off and the picture firms into a rounded card with a drop shadow, so the focus ring sits on a real edge. It still grows 1.08 (motion-safe).
 - **Quick look Close:** uses R8-1's frosted `secondary` IconButton (glass over the picture on phones). It has no override of its own, so it keeps R8-1's focus glow.
 - **More like this** (`.ql-more`) and **My List starter picks** (`.tv-hairline`): the hard top border becomes transparent. A hairline that fades out at both ends is painted in its place. The quick look tray also sinks a little, with a surface-2 wash fading out over 16rem.
@@ -941,7 +945,7 @@ boxes that moved sit below CITE's new "How to cite" section, and they moved beca
 
 ### Secondary pages and panels
 
-- **Dialogs on R8-1's elevation and glass:** Privacy, Shortcuts and the quick look panel use `shadow-elev-3` and a `border-glass-border` edge (the menus' pair), plus a faint lit rim (`inset 0 1px 0` white at 6%). The R8 `--tv-panel-edge` token and the custom 40/90 px shadow are gone. Privacy's sticky head line and the Shortcuts keycaps use `border-glass-border` too. In dark, Privacy and Shortcuts catch a faint light from above (`--page-sheen`: white 3.5% fading over 14rem; ink-3 stays 5.3:1). The quick look gets no sheen, because its picture sits at the top.
+- **Dialogs on R8-1's elevation and glass:** Privacy, Shortcuts and the quick look panel use `shadow-elev-3` and a `border-glass-border` edge (the menus' pair), plus a faint lit rim (`inset 0 1px 0` white at 6%). Privacy's sticky head line and the Shortcuts keycaps use `border-glass-border` too. In dark, Privacy and Shortcuts catch a faint light from above (`--page-sheen`: white 3.5% fading over 14rem; ink-3 stays 5.3:1). The quick look gets no sheen, because its picture sits at the top.
 - **Search suggestions:** the same `shadow-elev-3` and glass edge as the menus. The 94% glass fill and blur stay.
 - **Privacy switches:** under keyboard focus the knob takes a 2 px ring (focus colour at 40%), a neutral glow (`--color-glow`) and, in dark, the collection cards' gold bloom (`--tv-glow`). It grows 1.15 (motion-safe only; it stays inside the track).
 - **Collections on phones:** the list reads as one glass group (`.page-glass`: frost fill, `shadow-elev-2`, lit rim, `glass-border` edge and dividers; no blur, since only the plain page is behind it). Rows take an ink wash: 4% on hover, 5% under focus. Both keep the ink-3 count at 4.5:1 or better (4.6:1 in dark under focus). Under focus a row keeps its 3 px inset ring. The cover takes a 2 px ring with a surface gap and a soft neutral glow, and comes forward 1.06 (motion-safe). The control bloom is off on rows, because it would spill over the neighbouring rows.
@@ -954,8 +958,8 @@ boxes that moved sit below CITE's new "How to cite" section, and they moved beca
 
 Every video now previews, on the watch page and as a card preview (the user: "make sure all videos have previews"). This supersedes the earlier rule that a video without a clean still gets no reel or preview.
 
-- **One clean image** (stills all flagged, but a clean poster or thumbnail): `plan.ts` uses it as the reel's single still, so the single-still reel plays and its end card matches the player poster. 75 videos.
-- **No clean image at all**: a type-only title card (`PromoReel`, `[data-title-card]`). It uses the collection's band colour (pinned light values, as TitleTile), with a short gold rule, the collection, the title in the display serif, and "channel · date". A gold glow and fine grain drift slowly behind the type, the type drifts the other way, a soft light sweeps once, and the type rises in. It shows no image anywhere, so the frame rule cannot be broken. Reduced motion shows a still card. 532 videos.
+- **One clean image** (stills all flagged, but a clean poster or thumbnail): `plan.ts` uses it as the reel's single still, so the single-still reel plays and its end card matches the player poster. 74 videos (December 2026).
+- **No clean image at all**: a type-only title card (`PromoReel`, `[data-title-card]`). It uses the collection's band colour (pinned light values, as TitleTile), with a short gold rule, the collection, the title in the display serif, and "channel · date". A gold glow and fine grain drift slowly behind the type, the type drifts the other way, a soft light sweeps once, and the type rises in. It shows no image anywhere, so the frame rule cannot be broken. Reduced motion shows a still card. 615 videos.
 - The gate's frame-rule probe accepts a title-card reel whose end card holds no image.
 
 ## Round 10: depth and glass, third pass
@@ -1020,7 +1024,7 @@ Paint only. Shadows move to the var form (`shadow-(--shadow-elev-N)`), because T
 
 ## The catalog downloads in pieces (user request: "download big data in chunks and build it in the background")
 
-- **Summary:** the app ships a build-time summary (`virtual:catalog-home`, `src/data/split.ts`): category names, slugs and counts, the people keys, and only the records the home's first screen shows (featured, newest 12, each collection's cover, the 25 newest of the 12 row collections). About 43 kB gzipped instead of 173.
+- **Summary:** the app ships a build-time summary (`virtual:catalog-home`, `src/data/split.ts`): category names, slugs and counts, the people keys, and only the records the home's first screen shows (featured, newest 12, each collection's cover, the 25 newest of the 12 row collections). About 44 kB gzipped instead of 199.
 - **Files:** the other records are JSON files (`assets/catalog-N-hash.json`, six chunks by a hash of the id, plus file 0, the pool: each collection's newest 24 and the newest 16 overall, which Up next's stand-ins read). Fetched with `fetch` (so never a script string literal in the heap), two at a time, low priority, after the first screen's images settle (`whenImagesSettled`), each followed by an idle gap. Each file parses in 1-3 ms and expands in 5-13 ms at 4x CPU. The whole catalog is installed in one step (`replaceCatalog`), so nothing derived changes while the files arrive; the videos of the first screen keep their objects.
 - **Early use:** `catalogRoute` (the layout route's loader, App.tsx) decides what a page waits for: the home with an empty profile renders from the summary; `/watch/:id` and `?v=` fetch their own file (and the pool for Up next); every other page, and a home with history, waits for all files (blank `min-h-dvh` fallback, as the lazy watch page does). Search suggestions, the recommender and More like this wait for the whole catalog, then build in idle slices as before.
 - **After a deploy** every file has a new name, so a tab opened before it finds a page's code, its stylesheet or a catalog file gone (404). `AppError` then reloads once (not again within a minute) and the visitor lands on the same address in the new version. A catalog file that merely did not arrive keeps Try again in place.
@@ -1065,7 +1069,7 @@ Small answers to a press or a hover, in `src/micro.css`. Paint only (`scale`, `r
 - **Text over a picture's glow:** in light, the blurred still is lifted to a light grey at its darkest (`.backdrop-img`), as the quick look's facts lie over it: over a black picture they had 3.96:1.
 - **Chip rows** (`CHIP_ROW`): the scrolling row has room at its foot for the selected chip's shadow.
 - **Arrows as keys** (the shortcuts sheet) use the system font: Instrument Sans has ↑ and ↓ but not ← and →.
-- **Very large text or zoom:** below 16rem of height the header, the tab bar (then right under it), Back and the picture scroll away with the page, as fixed they left no room to read, and the picture is no taller than the window; the tab labels shrink with the width (`min(0.75rem, 4.4vw)`) and below 14rem the theme button is in Help only.
+- **Very large text or zoom:** below 16rem of height the header, the tab bar (then right under it), Back and the picture scroll away with the page, as fixed they left no room to read, the picture is no taller than the window and the floating pill goes; the tab labels shrink with the width (`min(0.75rem, 4.4vw)`) and below 14rem the theme button is in Help only.
 - **Large text (130 to 200%) and zoom on phones**, below 18rem of width (`rem` in a media query is the text size the
   viewer chose, so 360px at 130% is 17rem): one card to a row and to a page, titles up to eight lines, words wider than
   the screen break, and the "Proof of concept" chip and the floating pill go. Below 14rem an Up next picture sits above

@@ -26,7 +26,7 @@ export function useHowItWorks() {
   return { dismissed: stored === true, dismiss, show }
 }
 
-/** "Help": re-opens the strip at the top of the home page with focus on its heading. */
+/** "Help": re-opens the strip near the end of the home page with focus on its heading. */
 export function useHelp() {
   const { show } = useHowItWorks()
   const navigate = useNavigate()

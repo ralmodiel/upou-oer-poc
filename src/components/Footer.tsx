@@ -41,7 +41,7 @@ function External({
 }
 
 export default function Footer() {
-  // Re-opens the "How it works" strip at the top of the home page, focus on its heading.
+  // Re-opens the "How it works" strip near the end of the home page, focus on its heading.
   const help = useHelp()
 
   return (

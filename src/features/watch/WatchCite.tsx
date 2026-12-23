@@ -105,11 +105,13 @@ function CitationBox({
         {/* Always in the tree (empty, it has no width), so screen readers hear what it says. */}
         <span role="status" className="text-xs text-ink-2">
           {copied && <span className="sr-only">Citation copied to clipboard</span>}
-          {state === 'manual' && 'Selected: press Ctrl+C (⌘C on a Mac) to copy it.'}
+          {state === 'manual' && <span>Selected: press Ctrl+C (⌘C on a Mac) to copy it.</span>}
         </span>
       </div>
       <p
         ref={textRef}
+        // A reference stays as published, also on a translated page.
+        translate="no"
         className={`mt-1.5 text-sm leading-normal wrap-anywhere whitespace-pre-line text-ink-2 select-text ${shut}`}
       >
         {cite.split(URL_RE).map((part, i) =>

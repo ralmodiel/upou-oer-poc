@@ -23,7 +23,8 @@ export default function Button({
   return (
     <button type={type} className={buttonClass(variant, size, className)} {...rest}>
       {icon}
-      {children}
+      {/* Its own element: a translated page swaps bare text nodes, and a new label then breaks. */}
+      {typeof children === 'string' ? <span>{children}</span> : children}
       {iconEnd}
     </button>
   )

@@ -299,7 +299,7 @@ export default function BrowsePage() {
                 title="Recommended for you"
                 description={
                   <>
-                    Picked from what you {pickSources(prefs)} in this browser.{' '}
+                    <span>{`Picked from what you ${pickSources(prefs)} in this browser.`}</span>{' '}
                     <ManageLink className={IN_TEXT} />
                   </>
                 }
@@ -359,7 +359,7 @@ function MoreCollections({ shown }: { shown: number }) {
           iconEnd={<ChevronRightIcon className="max-[18rem]:hidden" />}
           className="max-[18rem]:h-auto max-[18rem]:min-h-12 max-[18rem]:px-3 max-[18rem]:py-1 max-[18rem]:text-sm max-[18rem]:whitespace-normal"
         >
-          All {total} collections
+          {`All ${total} collections`}
         </LinkButton>
       </div>
     </section>

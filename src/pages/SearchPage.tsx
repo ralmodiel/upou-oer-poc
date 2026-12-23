@@ -210,12 +210,13 @@ export default function SearchPage() {
         eyebrow="Search"
         className="tv-heading"
         title={
+          // Keyed: a whole element comes and goes, never bare text (docs/design.md, translated).
           q ? (
-            <>
-              Results for <span className="text-maroon">“{q}”</span>
-            </>
+            <span key="results">
+              Results for <span className="text-maroon">{`“${q}”`}</span>
+            </span>
           ) : (
-            'Search every video'
+            <span key="start">Search every video</span>
           )
         }
         description={
@@ -243,7 +244,7 @@ export default function SearchPage() {
                 state={SUBMITTED}
                 className={`inline-flex min-h-10 items-center text-sm ${TEXT_LINK}`}
               >
-                Did you mean “{fix.text}”?
+                {`Did you mean “${fix.text}”?`}
               </Link>
             </p>
           )}
@@ -282,7 +283,9 @@ export default function SearchPage() {
                       onClick={() => setAllFacets(!allFacets)}
                       className="inline-flex h-10 cursor-pointer items-center gap-1 rounded-pill px-3.5 text-sm font-semibold whitespace-nowrap text-maroon transition-colors hover:bg-surface-2 hover:text-maroon-2"
                     >
-                      {allFacets ? 'Fewer collections' : `All ${facets.length} collections`}
+                      <span>
+                        {allFacets ? 'Fewer collections' : `All ${facets.length} collections`}
+                      </span>
                       <ChevronDownIcon
                         className={`size-4 transition-transform motion-reduce:transition-none ${allFacets ? 'rotate-180' : ''}`}
                       />
@@ -308,11 +311,11 @@ export default function SearchPage() {
               {count > PAGE_SIZE && (
                 <div className="page-more mt-10 flex flex-col items-center gap-3">
                   <p role="status" className="page-count text-sm text-ink-3">
-                    Showing {visible.length} of {count.toLocaleString('en')}
+                    {`Showing ${visible.length} of ${count.toLocaleString('en')}`}
                   </p>
                   {visible.length < count && (
                     <Button variant="secondary" onClick={loadMore} data-spatial="wide">
-                      Load {Math.min(PAGE_SIZE, count - visible.length)} more
+                      {`Load ${Math.min(PAGE_SIZE, count - visible.length)} more`}
                     </Button>
                   )}
                 </div>
@@ -321,7 +324,7 @@ export default function SearchPage() {
           ) : (
             <>
               <EmptyState icon={<SearchIcon />} title="Nothing matched" compact className="tv-spot">
-                <p>
+                <p key={category ? 'in' : 'all'}>
                   Check the spelling, try fewer or broader words
                   {category ? (
                     <>

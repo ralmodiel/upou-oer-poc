@@ -1042,6 +1042,10 @@ Small answers to a press or a hover, in `src/micro.css`. Paint only (`scale`, `r
   iPhone): lengths, `rem` and media queries stay, only letters grow. So text that can wrap has no fixed height,
   rows of controls wrap, a word wider than its box breaks (`overflow-wrap` on `body`), and the preview's copy,
   sized to its stage, takes the extra back (`--text-zoom`, measured once in `PromoReel.tsx`).
+- **Translated pages** (the browser's own Translate): it swaps every bare text node for a `<font>` element, and React
+  then updates or removes a node that is no longer there: an old label, or the error page. So text that changes is
+  the only child of its own element (one template string, or a `<span>` beside an icon), and text that comes and
+  goes is a whole element. References and people's names are marked `translate="no"`.
 - **`land`** (a phone on its side) also asks for `min-width: 30rem`: zoomed to 400%, a laptop window is short and wide too, but too narrow for two columns.
 
 ## Printing and sharing (user request: "500 rounds of improvement")

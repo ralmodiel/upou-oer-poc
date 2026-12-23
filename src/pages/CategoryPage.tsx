@@ -120,8 +120,7 @@ export default function CategoryPage() {
         title={category.name}
         aside={mosaic ? <MosaicBackdrop videos={newest} /> : undefined}
       >
-        {all.length.toLocaleString('en')} {all.length === 1 ? 'video' : 'videos'}
-        {category.name === GENERAL_CATEGORY ? ' without a subject category' : ''}
+        {`${all.length.toLocaleString('en')} ${all.length === 1 ? 'video' : 'videos'}${category.name === GENERAL_CATEGORY ? ' without a subject category' : ''}`}
       </PageBand>
       <div className="page-stage px-(--gutter) pt-6 pb-16">
         <div className="flex flex-wrap items-center justify-end gap-3">
@@ -154,11 +153,11 @@ export default function CategoryPage() {
         </div>
         <div className="page-more mt-10 flex flex-col items-center gap-3">
           <p role="status" className="page-count text-sm text-ink-3">
-            Showing {visible.length} of {all.length}
+            {`Showing ${visible.length} of ${all.length}`}
           </p>
           {visible.length < all.length && (
             <Button variant="secondary" onClick={loadMore} data-spatial="wide">
-              Load {Math.min(PAGE_SIZE, all.length - visible.length)} more
+              {`Load ${Math.min(PAGE_SIZE, all.length - visible.length)} more`}
             </Button>
           )}
         </div>

@@ -29,7 +29,7 @@ export default function WatchDescription({ text }: { text: string }) {
           onClick={() => setOpen(!open)}
           className="mt-1 inline-flex h-10 cursor-pointer items-center gap-1 text-sm font-semibold text-maroon hover:text-maroon-2"
         >
-          {open ? 'Show less' : 'Show more'}
+          <span>{open ? 'Show less' : 'Show more'}</span>
           <ChevronRightIcon
             className={`size-4 transition-transform motion-reduce:transition-none ${open ? '-rotate-90' : 'rotate-90'}`}
           />

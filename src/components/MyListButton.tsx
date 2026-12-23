@@ -35,13 +35,7 @@ export default function MyListButton({
       ) : (
         <BookmarkIcon className={iconClassName} />
       )}
-      {labelClassName ? (
-        <span className={labelClassName}>{saved ? 'Saved' : 'Save'}</span>
-      ) : saved ? (
-        'Saved'
-      ) : (
-        'Save'
-      )}
+      <span className={labelClassName}>{saved ? 'Saved' : 'Save'}</span>
     </button>
   )
 }

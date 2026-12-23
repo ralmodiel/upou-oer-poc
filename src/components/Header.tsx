@@ -217,7 +217,7 @@ function HelpMenu() {
       }
     >
       <HelpIcon />
-      {wide && 'Help'}
+      {wide && <span>Help</span>}
     </Menu>
   )
 }

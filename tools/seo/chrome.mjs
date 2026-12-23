@@ -74,7 +74,7 @@ export function chromeMarkup(base, section) {
     '</button>',
     '<div class="relative ">',
     `<span data-shell="narrow" class="contents lg:hidden"><button ${HELP_ATTRS} class="${iconButtonClass('ghost', 'sm', HELD)}">${svg(HELP)}</button></span>`,
-    `<span data-shell="wide" class="hidden lg:contents"><button ${HELP_ATTRS} class="${buttonClass('ghost', 'sm', HELD)}">${svg(HELP)}Help</button></span>`,
+    `<span data-shell="wide" class="hidden lg:contents"><button ${HELP_ATTRS} class="${buttonClass('ghost', 'sm', HELD)}">${svg(HELP)}<span>Help</span></button></span>`,
     '</div></div></div></header>',
     '<nav aria-label="Primary" class="fixed inset-x-0 bottom-0 z-40 border-t border-glass-border bg-surface/92 pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] shadow-[0_-8px_24px_-18px_rgb(27_26_23/0.18)] dark:shadow-[0_-12px_32px_-16px_rgb(0_0_0/0.6)] backdrop-blur-lg backdrop-saturate-150 md:hidden">',
     '<ul class="flex h-(--tabbar-h)">',

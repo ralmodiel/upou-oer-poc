@@ -430,11 +430,11 @@ export default function YouTubePlayer({
             onClick={() => send(command(playing ? 'pauseVideo' : 'playVideo'))}
           >
             {playing ? <PauseIcon /> : <PlayIcon className="size-4" />}
-            {playing ? 'Pause' : 'Play'}
+            <span>{playing ? 'Pause' : 'Play'}</span>
           </button>
           {length !== undefined && (
             <span className="watch-player-time" aria-hidden="true">
-              {clockOf(Math.min(at, length))} / {clockOf(length)}
+              <span>{`${clockOf(Math.min(at, length))} / ${clockOf(length)}`}</span>
               <span className="watch-player-track">
                 <span style={{ scale: `${Math.min(at / length, 1)} 1` }} />
               </span>

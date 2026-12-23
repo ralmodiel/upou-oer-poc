@@ -30,8 +30,7 @@ export default function HistoryOff() {
         ) : (
           <>
             <p className="min-w-0 flex-1 basis-64">
-              {saved ? 'Suggestions from your watch history are off' : 'Watch history is off'}, so
-              Recently viewed and Because you watched are hidden.
+              {`${saved ? 'Suggestions from your watch history are off' : 'Watch history is off'}, so Recently viewed and Because you watched are hidden.`}
             </p>
             <div className="flex items-center gap-2">
               <Button size="sm" onClick={turnOn}>

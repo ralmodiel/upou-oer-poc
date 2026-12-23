@@ -59,7 +59,30 @@ describe('SearchPage filter chips', () => {
   })
 })
 
+/** What the browser's own Translate does: every text node makes way for a <font> element. */
+function translatePage() {
+  const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+  const nodes: Node[] = []
+  while (texts.nextNode()) nodes.push(texts.currentNode)
+  for (const node of nodes) {
+    const font = document.createElement('font')
+    font.textContent = node.textContent
+    node.parentNode?.replaceChild(font, node)
+  }
+}
+
 describe('SearchPage', () => {
+  it('keeps working on a page the browser has translated', async () => {
+    renderAt('/search')
+    translatePage()
+    await userEvent.type(screen.getByRole('combobox', { name: 'Search videos' }), 'climate{Enter}')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Results for “climate”')
+    translatePage()
+    const save = screen.getAllByRole('button', { name: /^Save / })[0]!
+    await userEvent.click(save)
+    expect(save).toHaveTextContent('Saved')
+  })
+
   it('moves focus to the results heading after a submitted search, not on Back', async () => {
     const router = renderAt('/search')
     await userEvent.type(screen.getByLabelText('Search videos'), 'climate{Enter}')

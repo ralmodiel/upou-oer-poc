@@ -251,7 +251,7 @@ export default function PrivacyDialog() {
             checked={prefs.recommendations}
             onChange={set('recommendations')}
           >
-            Personal picks from what you {pickSources(prefs)}.
+            {`Personal picks from what you ${pickSources(prefs)}.`}
           </Toggle>
           <Toggle
             label="Recently viewed"

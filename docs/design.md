@@ -121,7 +121,8 @@ Routes: `/`, `/collections`, `/collections/:slug`, `/search?q=`, `/my-list`, `/w
   video instead); from md, a grid of category cards (a mosaic of the newest stills, name, count,
   2–3 sample titles); on phones a compact list (see round 4).
   **Category (`/collections/:slug`):** title, count, sort control
-  (Newest / Oldest / A–Z), full grid with "Load more" in pages of 24.
+  (Newest / Oldest / A–Z), full grid with "Load more" in pages of 24. Sorting, dates and numbers
+  name their locale (`en`, `en-PH` in Manila time), never the browser's: the same page everywhere.
 - **Search:** results grid with a category filter chip row and a result count; empty state with
   suggested topics; no results → suggestions.
 - **My List:** grid in saved order, with an empty state linking to Collections (round 7: plus
@@ -428,7 +429,8 @@ a slide with an image; a title-tile slide stays one press away.
   stops recording (the watch page records nothing). "Use watch history for suggestions" off hides
   Recently viewed and Because you watched, and Recommended, Up next and More like this ignore
   history. Every change applies at once, persists across reloads and follows in other tabs
-  (storage events).
+  (storage events). A page the browser kept and brings back (Back from another site) reads
+  everything again: Firefox never tells it what other tabs changed meanwhile.
 - **Clear rows:** "3 videos in your history" with Clear history, "1 search saved" with Clear
   searches, in the switches' column. At zero the button stays focusable and is marked
   unavailable, so focus never drops.

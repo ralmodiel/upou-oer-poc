@@ -117,7 +117,7 @@ export function splitCatalog(
       Number(a.name === GENERAL) - Number(b.name === GENERAL) ||
       stamp[b.list[0]] - stamp[a.list[0]] ||
       b.count - a.count ||
-      a.name.localeCompare(b.name),
+      a.name.localeCompare(b.name, 'en'),
   )
   byLatest
     .filter((g) => g.count >= HOME.rowMin && g.name !== GENERAL)

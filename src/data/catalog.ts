@@ -116,7 +116,8 @@ function stamp(v: Video): number {
 }
 const newestFirst = (a: Video, b: Video) => stamp(b) - stamp(a)
 const oldestFirst = (a: Video, b: Video) => stamp(a) - stamp(b)
-const collator = new Intl.Collator(undefined, { sensitivity: 'base', numeric: true })
+// The site's language, not the browser's: a Danish one files AA after Z, a Filipino one NG after N.
+const collator = new Intl.Collator('en', { sensitivity: 'base', numeric: true })
 // A–Z ignores leading quotes and brackets ("“Wika, Kultura…”" files under W).
 const sortKeys = new WeakMap<Video, string>()
 const sortKey = (v: Video) => {
@@ -192,7 +193,7 @@ export function getCategories(order: 'size' | 'latest' = 'size'): Category[] {
           isGeneral(a.name) - isGeneral(b.name) ||
           (order === 'latest' ? newestFirst(newestOf(a.slug), newestOf(b.slug)) : 0) ||
           sizeOf(b) - sizeOf(a) ||
-          a.name.localeCompare(b.name),
+          a.name.localeCompare(b.name, 'en'),
       )
       .map((group) => {
         const { slug, name } = group

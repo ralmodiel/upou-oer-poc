@@ -107,6 +107,15 @@ describe('storage hooks', () => {
     })
     expect(result.current.ids).toEqual(['x'])
   })
+
+  it('reads the lists again when the browser brings back a page it had kept', () => {
+    const { result } = renderHook(() => useMyList())
+    localStorage.setItem('upou:my-list', '["x"]')
+    act(() => void window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })))
+    expect(result.current.ids).toEqual(['x'])
+    act(() => result.current.toggle('y'))
+    expect(JSON.parse(localStorage.getItem('upou:my-list')!)).toEqual(['y', 'x'])
+  })
 })
 
 describe('saved places (resume)', () => {

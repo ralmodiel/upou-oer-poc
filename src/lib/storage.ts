@@ -26,19 +26,29 @@ function write<T>(key: string, value: T) {
   listeners.forEach((l) => l())
 }
 
-// One window listener syncs changes made in other tabs.
-function onStorage(e: StorageEvent) {
+// One pair of window listeners syncs changes made in other tabs.
+function onStorage(e: { key: string | null }) {
   if (e.key === null) cache.clear()
   else cache.delete(e.key)
   listeners.forEach((l) => l())
 }
+// Back to a page the browser had kept: Firefox never tells it what changed meanwhile, and the next
+// Save would write the old list over the newer one.
+function onPageShow(e: PageTransitionEvent) {
+  if (e.persisted) onStorage({ key: null })
+}
 
 function subscribe(listener: () => void) {
-  if (!listeners.size) window.addEventListener('storage', onStorage)
+  if (!listeners.size) {
+    window.addEventListener('storage', onStorage)
+    window.addEventListener('pageshow', onPageShow)
+  }
   listeners.add(listener)
   return () => {
     listeners.delete(listener)
-    if (!listeners.size) window.removeEventListener('storage', onStorage)
+    if (listeners.size) return
+    window.removeEventListener('storage', onStorage)
+    window.removeEventListener('pageshow', onPageShow)
   }
 }
 

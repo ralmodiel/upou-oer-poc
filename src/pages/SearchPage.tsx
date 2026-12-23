@@ -114,7 +114,7 @@ export default function SearchPage() {
     for (const v of all) counts.set(v.category, (counts.get(v.category) ?? 0) + 1)
     if (category && !counts.has(category.name)) counts.set(category.name, 0)
     return [...counts]
-      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'en'))
       .map(([name, n]) => ({ name, n, slug: slugOfCategory(name) }))
   }, [all, category])
 

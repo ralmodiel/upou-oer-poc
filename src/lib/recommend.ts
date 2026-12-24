@@ -880,8 +880,8 @@ function withSearchSlots(idx: Index, picked: number[], matches: number[], limit:
 }
 
 /**
- * Videos for the user's taste (unwatched), best first; `[]` when the profile is empty. Up to 2 of
- * every 8 places go to the best matches for the latest search.
+ * Videos for the user's taste (neither watched nor saved), best first; `[]` when the profile is
+ * empty. Up to 2 of every 8 places go to the best matches for the latest search.
  */
 export function recommendForProfile(
   profile: Profile,
@@ -893,6 +893,7 @@ export function recommendForProfile(
   const scores = scoreAll(idx, taste)
   const skip = new Set(exclude)
   for (const e of profile.watched) skip.add(e.id)
+  for (const id of profile.saved) skip.add(id)
   const open = (d: number) => !skip.has(idx.source[d].id)
   const candidates: number[] = []
   for (let d = 0; d < idx.docs.length; d++) if (scores[d] > 0 && open(d)) candidates.push(d)

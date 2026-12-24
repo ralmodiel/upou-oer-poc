@@ -108,8 +108,8 @@ function computeRecs(
   const orShown = (list: Video[], withShown: () => Video[]) => (list.length ? list : withShown())
   const picked = orShown(forYou(profile, limit, shown), () => forYou(profile, limit))
   const watched = lastWatched(profile)
-  // Neither watched nor already recommended above (nor shown, as far as possible).
-  const seen = [...picked.map((v) => v.id), ...profile.watched.map((e) => e.id)]
+  // Neither watched, saved nor already recommended above (nor shown, as far as possible).
+  const seen = [...picked.map((v) => v.id), ...profile.watched.map((e) => e.id), ...profile.saved]
   const because = watched
     ? orShown(moreLikeThis(watched, { profile, limit, exclude: [...shown, ...seen] }), () =>
         moreLikeThis(watched, { profile, limit, exclude: seen }),

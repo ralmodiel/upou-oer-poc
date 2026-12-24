@@ -56,7 +56,7 @@ export function moreLikeThis(video: Video, { profile, limit, exclude }: LikeOpti
   return [...picked, ...rest].slice(0, limit)
 }
 
-/** Unwatched titles for this browser's taste, none of `exclude`; empty for a fresh profile. */
+/** Titles for this browser's taste, none watched, saved or in `exclude`; empty for a fresh profile. */
 export const forYou = (profile: Profile, limit: number, exclude?: Iterable<string>): Video[] =>
   isEmptyProfile(profile) ? [] : recommendForProfile(profile, { limit, exclude })
 

@@ -43,7 +43,8 @@ design, trademarks, or trade dress of any commercial streaming service. See [NOT
   abbreviations, suggestions while typing, per-collection filter chips and suggested topics.
 - **My List** — save titles for later. It is stored in the browser and synced across tabs. A video
   taken off the list keeps its place, marked "Removed", until the page is left, so a slip is undone
-  in one press; "Privacy and history" clears the whole list, with Undo.
+  in one press; "Privacy and history" clears the whole list, with Undo. A list of more than 120
+  loads 120 at a time.
 - **Watch (`/watch/:id`)** — the promo reel, then the player, inside the app shell with the
   title, speakers (a name leads to that person's other videos), meta, Save, Share, citation, topics
   and "Up next": a playlist that keeps its order from video to video, with "More…" for the next
@@ -226,8 +227,8 @@ tracking.
   to a later one with a real reason.
 - **Recommended for you** (`recommendForProfile(profile)`) builds a taste vector from the watch
   history (half-life of seven days), the last ten searches and My List, skips what was already
-  watched and spreads the result across categories and series; two of every eight places go to
-  the best matches for the latest search. An empty profile gives an empty list, so the page can
+  watched or saved and spreads the result across categories and series; two of every eight places
+  go to the best matches for the latest search. An empty profile gives an empty list, so the page can
   fall back to the latest videos.
 - **Reasons.** `explainList(video, items, profile)` gives each card a short eyebrow such as "Same
   series", "Shares topics: Climate Change", "Also about PowerPoint" or "Because you watched

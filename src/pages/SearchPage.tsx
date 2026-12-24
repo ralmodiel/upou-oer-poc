@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useLocation, useNavigate, useNavigationType, useSearchParams } from 'react-router'
 import { useSearchSuggestions } from '../components/SearchSuggest'
-import VideoGrid from '../components/VideoGrid'
+import PagedGrid from '../components/PagedGrid'
 import { GridHint, TEXT_LINK } from '../components/browse-ui'
 import { DetailsContext, pageTarget } from '../components/details'
 import { useRovingRow } from '../components/hooks'
@@ -26,18 +26,14 @@ import { wordsOf } from '../lib/fuzzy'
 import { useSearchHistory } from '../lib/history'
 import { searchSeo, useSeo } from '../lib/seo'
 import { focusSearch } from '../lib/shortcuts'
-import { focusAndReveal } from '../lib/spatial'
 import { searchPath } from '../lib/suggest'
 import { isGenericTag, isOrgTag, POPULAR_SERIES, POPULAR_TOPICS, tagKey } from '../lib/tags'
 import '../components/pages.css'
 
-const PAGE_SIZE = 24
 // Filter chips shown before "All n collections" (about two rows on a laptop).
 const FACETS_SHOWN = 7
 // A query counts as committed (for recommendations) once it has rested this long.
 const COMMIT_MS = 1200
-// How far each query was expanded, so Back from the player shows the same page length.
-const expanded = new Map<string, number>()
 // The page title takes focus after a submitted search (this page's field on phones, the header's).
 const RESULTS_HEADING = 'search-results'
 const SUBMITTED = { submitted: true }
@@ -128,29 +124,6 @@ export default function SearchPage() {
       .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'en'))
       .map(([name, n]) => ({ name, n, slug: slugOfCategory(name) }))
   }, [all, category])
-
-  // Results come in pages of 24; a new query or filter starts over.
-  const pageKey = `${q}\n${slug}`
-  const [paging, setPaging] = useState<{ key: string; shown: number } | null>(null)
-  const shown = paging?.key === pageKey ? paging.shown : (expanded.get(pageKey) ?? PAGE_SIZE)
-  const visible = results.slice(0, shown)
-  const grid = useRef<HTMLDivElement>(null)
-  const focusAt = useRef(-1)
-
-  // After "Load more", focus the first new card so keyboard and screen-reader users land on it.
-  useEffect(() => {
-    if (focusAt.current < 0) return
-    const link = grid.current?.querySelectorAll<HTMLElement>('[data-card-link]')[focusAt.current]
-    if (link) focusAndReveal(link)
-    focusAt.current = -1
-  })
-
-  const loadMore = () => {
-    const next = Math.min(results.length, shown + PAGE_SIZE)
-    expanded.set(pageKey, next)
-    focusAt.current = shown
-    setPaging({ key: pageKey, shown: next })
-  }
 
   // Detail links keep the query and filter behind the dialog.
   const kept = new URLSearchParams(params)
@@ -318,31 +291,12 @@ export default function SearchPage() {
             </nav>
           )}
           {count > 0 ? (
-            <>
-              <div
-                ref={grid}
-                data-grown={paging?.key === pageKey ? '' : undefined}
-                onClickCapture={() => record(searched)}
-                className="mt-8"
-              >
-                <GridHint />
-                <DetailsContext value={target}>
-                  <VideoGrid videos={visible} />
-                </DetailsContext>
-              </div>
-              {count > PAGE_SIZE && (
-                <div className="page-more mt-10 flex flex-col items-center gap-3">
-                  <p role="status" className="page-count text-sm text-ink-3">
-                    {`Showing ${visible.length} of ${count.toLocaleString('en')}`}
-                  </p>
-                  {visible.length < count && (
-                    <Button variant="secondary" onClick={loadMore} data-spatial="wide">
-                      {`Load ${Math.min(PAGE_SIZE, count - visible.length)} more`}
-                    </Button>
-                  )}
-                </div>
-              )}
-            </>
+            <div onClickCapture={() => record(searched)} className="mt-8">
+              <GridHint />
+              <DetailsContext value={target}>
+                <PagedGrid list={`${q}\n${slug}`} videos={results} />
+              </DetailsContext>
+            </div>
           ) : (
             <>
               <EmptyState

@@ -379,7 +379,7 @@ settings panels the switches and their buttons share one column, so ↑ / ↓ vi
   centred "All 30 collections" button (`wide`) under "18 more collections, plus everything in
   these." The chips row before it still links to every collection.
 - **Personal rows:** "Recommended for you" and "Because you watched" get one row each, like the
-  collections (since Round 5).
+  collections (since Round 5). Neither offers a video already watched or saved.
 - **Measured** at 1440×900, from the top to the footer by ↓ alone: a fresh visit was 22.7 screens
   and 99 presses, and is now 8.3 screens and 28 presses. With a watch and search history it was
   25.1 screens and 108 presses, and is now 10.3 screens and 35 presses. Images fetched after
@@ -961,7 +961,7 @@ boxes that moved sit below CITE's new "How to cite" section, and they moved beca
 - **Collections on phones:** the list reads as one glass group (`.page-glass`: frost fill, `shadow-elev-2`, lit rim, `glass-border` edge and dividers; no blur, since only the plain page is behind it). Rows take an ink wash: 4% on hover, 5% under focus. Both keep the ink-3 count at 4.5:1 or better (4.6:1 in dark under focus). Under focus a row keeps its 3 px inset ring. The cover takes a 2 px ring with a surface gap and a soft neutral glow, and comes forward 1.06 (motion-safe). The control bloom is off on rows, because it would spill over the neighbouring rows.
 - **Collection cards (md up):** resting `shadow-elev-1`, hover and focus `shadow-elev-3` (focus adds the R8 gold bloom in dark), and a `glass-border` edge. The rule above the newest titles becomes a fading hairline (`.tv-hairline`).
 - **Category page:** a soft gold spotlight spills from the band over the sort toolbar and grid (`.page-stage`: a 64×22rem ellipse at top centre, `--tv-spot`, page surface only, behind the cards). The sort switch is glass like the search chips (`glass-border`, frost, `shadow-elev-1`). The missing-collection page keeps the R8 corner glow.
-- **"Showing N of M" and Load more (Category and Search):** a fading hairline (max 40rem, centred) sits halfway up the 40 px gap above (`.page-more::before`). The count is a quiet pill drawn outside its own box (`.page-count::before`, ink 6%, inset -4/-12 px), so nothing moves. Ink-3 on the pill: 4.7:1 light, 5.7:1 dark.
+- **"Showing N of M" and Load more (`PagedGrid`: 24 at a time on Category and Search, 120 on My List; a list that fits has neither):** a fading hairline (max 40rem, centred) sits halfway up the 40 px gap above (`.page-more::before`). The count is a quiet pill drawn outside its own box (`.page-count::before`, ink 6%, inset -4/-12 px), so nothing moves. Ink-3 on the pill: 4.7:1 light, 5.7:1 dark.
 - **Class names:** new globals are prefixed `page-` (`page-glass`, `page-row`, `page-row-cover`, `page-stage`, `page-more`, `page-count`, `--page-sheen`). None appear in any other stylesheet.
 
 ## Previews for every video

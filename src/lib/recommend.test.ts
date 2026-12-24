@@ -202,6 +202,7 @@ describe('recommendForProfile', () => {
     const taste = profile({ watched: [{ id: 'e', at: NOW }] })
     expect(ids(recommendForProfile(taste))).toEqual(['f'])
     expect(recommendForProfile(taste, { exclude: ['f'] })).toEqual([])
+    expect(recommendForProfile({ ...taste, saved: ['f'] }).map((v) => v.id)).not.toContain('f')
   })
 
   it('mixes in recent searches and saved videos', () => {

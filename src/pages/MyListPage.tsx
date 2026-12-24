@@ -1,4 +1,5 @@
 import { useId, useMemo, useState } from 'react'
+import PagedGrid from '../components/PagedGrid'
 import RecentlyViewed from '../components/RecentlyViewed'
 import VideoGrid from '../components/VideoGrid'
 import { GridHint } from '../components/browse-ui'
@@ -12,6 +13,9 @@ import { myListSeo, useSeo } from '../lib/seo'
 import { useMyList, useWatchHistory } from '../lib/storage'
 import '../components/pages.css'
 
+/** Nearly every list fits: whole for printing and the browser's Find, yet quick to press and go Back
+    to on a phone (300 cards took a second longer each time). Full rows at 2, 3, 4 and 5 columns. */
+const PAGE_SIZE = 120
 /** Starting picks under an empty list: one line of cards at every width (browse.css). */
 const PICKS = 5
 
@@ -41,7 +45,7 @@ export default function MyListPage() {
         title="My List"
         description={
           cards.length > 0
-            ? `${saved || 'No'} saved ${saved === 1 ? 'video' : 'videos'}${saved ? ', newest first' : ''}. ${
+            ? `${saved ? saved.toLocaleString('en') : 'No'} saved ${saved === 1 ? 'video' : 'videos'}${saved ? ', newest first' : ''}. ${
                 saved < cards.length
                   ? 'Removed videos stay here until you leave this page: press Save to put one back.'
                   : 'Your list is kept in this browser.'
@@ -52,9 +56,13 @@ export default function MyListPage() {
       {cards.length > 0 ? (
         <>
           <GridHint />
-          <div className="mt-8">
-            <VideoGrid videos={cards} removed={(id) => !has(id)} />
-          </div>
+          <PagedGrid
+            list="my-list"
+            videos={cards}
+            removed={(id) => !has(id)}
+            pageSize={PAGE_SIZE}
+            className="mt-8"
+          />
         </>
       ) : (
         <EmptyState

@@ -145,7 +145,7 @@ export default function PrivacyDialog() {
     ? `${asked} ${asked === 1 ? 'search' : 'searches'} saved.`
     : 'No searches saved.'
   const kept = saved.length
-    ? `${saved.length} ${saved.length === 1 ? 'video' : 'videos'} saved.`
+    ? `${saved.length.toLocaleString('en')} ${saved.length === 1 ? 'video' : 'videos'} saved.`
     : 'No videos saved.'
   const needsHistory = !prefs.history
     ? 'Needs “Save watch history”.'

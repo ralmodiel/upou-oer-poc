@@ -1,13 +1,12 @@
-import { useEffect, useRef, useState, type MouseEvent } from 'react'
+import type { MouseEvent } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { MosaicBackdrop } from '../components/Backdrop'
 import { imagesOf } from '../components/media'
 import PageBand from '../components/PageBand'
-import VideoGrid from '../components/VideoGrid'
+import PagedGrid from '../components/PagedGrid'
 import { GridHint } from '../components/browse-ui'
 import { toneOf } from '../components/tones'
 import Breadcrumbs from '../components/ui/Breadcrumbs'
-import Button from '../components/ui/Button'
 import NotFound from '../components/ui/NotFound'
 import {
   GENERAL_CATEGORY,
@@ -16,10 +15,8 @@ import {
   type CategorySort,
 } from '../data/catalog'
 import { collectionSeo, pageTitle, useSeo } from '../lib/seo'
-import { focusAndReveal } from '../lib/spatial'
 import '../components/pages.css'
 
-const PAGE_SIZE = 24
 const SORTS: { value: CategorySort; label: string }[] = [
   { value: 'newest', label: 'Newest' },
   { value: 'oldest', label: 'Oldest' },
@@ -32,20 +29,12 @@ const slideFrom = ({ currentTarget: link }: MouseEvent<HTMLElement>) => {
 }
 const isSort = (s: string | null): s is CategorySort => SORTS.some((o) => o.value === s)
 
-// How far each collection was expanded, so Back from the player shows the same page length.
-const expanded = new Map<string, number>()
-
 export default function CategoryPage() {
   const { slug = '' } = useParams()
   const [params] = useSearchParams()
   const sortParam = params.get('sort')
   const sort: CategorySort = isSort(sortParam) ? sortParam : 'newest'
   const category = getCategory(slug)
-  const key = `${slug}:${sort}`
-  const [state, setState] = useState<{ key: string; shown: number } | null>(null)
-  const shown = state?.key === key ? state.shown : (expanded.get(key) ?? PAGE_SIZE)
-  const grid = useRef<HTMLDivElement>(null)
-  const focusAt = useRef(-1)
 
   useSeo(
     category
@@ -56,15 +45,6 @@ export default function CategoryPage() {
           noindex: true,
         },
   )
-
-  // After "Load more", focus the first new card (scrolled to the middle of the screen) so
-  // keyboard and screen-reader users land on it.
-  useEffect(() => {
-    if (focusAt.current < 0) return
-    const link = grid.current?.querySelectorAll<HTMLElement>('[data-card-link]')[focusAt.current]
-    if (link) focusAndReveal(link)
-    focusAt.current = -1
-  })
 
   const crumbs = [
     { label: 'Browse', to: '/' },
@@ -88,7 +68,6 @@ export default function CategoryPage() {
   }
 
   const all = getCategoryVideos(slug, sort)
-  const visible = all.slice(0, shown)
   // The newest stills for the mosaic; when every one is flagged the band stands alone, never beside
   // an empty box.
   const newest = getCategoryVideos(slug).slice(0, 12)
@@ -99,12 +78,6 @@ export default function CategoryPage() {
     if (value === 'newest') next.delete('sort')
     else next.set('sort', value)
     return `?${next}`
-  }
-  const loadMore = () => {
-    const next = Math.min(all.length, shown + PAGE_SIZE)
-    expanded.set(key, next)
-    focusAt.current = shown
-    setState({ key, shown: next })
   }
 
   return (
@@ -148,19 +121,7 @@ export default function CategoryPage() {
           </div>
         </div>
         <GridHint />
-        <div ref={grid} data-grown={state?.key === key ? '' : undefined} className="mt-6">
-          <VideoGrid videos={visible} showCategory={false} />
-        </div>
-        <div className="page-more mt-10 flex flex-col items-center gap-3">
-          <p role="status" className="page-count text-sm text-ink-3">
-            {`Showing ${visible.length} of ${all.length}`}
-          </p>
-          {visible.length < all.length && (
-            <Button variant="secondary" onClick={loadMore} data-spatial="wide">
-              {`Load ${Math.min(PAGE_SIZE, all.length - visible.length)} more`}
-            </Button>
-          )}
-        </div>
+        <PagedGrid list={`${slug}:${sort}`} videos={all} showCategory={false} className="mt-6" />
       </div>
     </>
   )

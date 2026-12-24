@@ -41,6 +41,19 @@ describe('MyListPage', () => {
     expect(screen.queryByRole('region', { name: 'Start with the newest' })).toBeNull()
   })
 
+  it('shows 120 of a longer list, then the rest', () => {
+    const many = Array.from({ length: 122 }, (_, i) => ({ ...fixtureVideos[0], id: `v${i}` }))
+    setCatalog(many)
+    save(many.map((v) => v.id))
+    renderPage()
+    expect(screen.getByText(/122 saved videos/)).toBeInTheDocument()
+    expect(screen.getAllByRole('link', { name: /^Play / })).toHaveLength(120)
+    fireEvent.click(screen.getByRole('button', { name: 'Load 2 more' }))
+    const links = screen.getAllByRole('link', { name: /^Play / })
+    expect(links).toHaveLength(122)
+    expect(links[120]).toHaveFocus()
+  })
+
   it('offers the newest videos when empty; a Save there fills the list and keeps focus', () => {
     renderPage()
     const picks = screen.getByRole('region', { name: 'Start with the newest' })

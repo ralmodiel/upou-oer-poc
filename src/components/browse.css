@@ -258,12 +258,6 @@ html[data-quick-look] {
     }
   }
 }
-/* A section's skeleton is out of sight until its cards take its place, so it has no sheen: Safari
-   before 18 does not skip what is out of view, and hundreds of them there held up the page. */
-.lazy-section .row-still * {
-  animation: none;
-  background-image: none;
-}
 /* Skeleton rows never scroll (nor become a Tab stop as an empty scroller). */
 .row-track.row-still {
   overflow: hidden;

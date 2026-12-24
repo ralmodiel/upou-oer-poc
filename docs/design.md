@@ -386,9 +386,8 @@ settings panels the switches and their buttons share one column, so ↑ / ↓ vi
   scrolling the whole page: 7.2 MB, now 1.7 MB.
 - **Lazy sections:** a collection section shows a skeleton of the same geometry until it is
   within two screens (IntersectionObserver), with `content-visibility: auto` and
-  `contain-intrinsic-size` per breakpoint. The skeleton has no sheen: nobody sees it, and Safari
-  before 18 draws it all the same. With its cards a row is no longer skipped: Safari 18 to 26 took
-  all cards of a skipped row for being in one place, and scroll snapping opened it at any of them.
+  `contain-intrinsic-size` per breakpoint. With its cards a row is no longer skipped: Safari 18 to 26
+  took all cards of a skipped row for being in one place, and scroll snapping opened it at any of them.
   Back and reload render every section at once, so the restored scroll position lands on the same
   layout. Personal rows are computed after first paint and frozen for the visit (saving a card
   does not reshuffle them), but a privacy change that alters what they may use recomputes them at
@@ -800,7 +799,7 @@ The user asked for "a really beautiful TV app like disney plus, netflix, amazon 
 - **Badges.** They get a 12% currentColor inset hairline.
 - **Section headings.** The gold rule runs gold to amber with a faint gold glow, stronger in dark.
 - **Menus.** They use solid `bg-surface`, a glass hairline and `shadow-elev-3`. Items frost on hover and focus, and the focus ring sits inside the item. The menu was 78% glass at first and 95% later: words and pictures still read through it.
-- **Skeleton.** It shows a slow sheen sweep (`animate-shimmer`) in place of the pulse. With reduced motion it shows no gradient and no animation.
+- **Skeleton.** Plain blocks that stand still. They fill home rows that are mostly below the screen, and a sheen on each (70 at once) used the time the cards need: in Safari of 2022 "Recommended for you" came after 7 to 15 seconds, without it after 3 to 5.
 - **Selection and scrollbar.** The selection colour is maroon at 16% (gold at 30% in dark). The page scrollbar is themed by colour only: `scrollbar-width: thin` would shrink the Windows gutter from 15px to 10px and reflow the page (measured), so it is left out.
 - **PageBand and footer.** Both use `--gradient-band`: a light top-left corner and a deeper foot, on brand bands only (they hold no imagery).
   - Gold bands skip it, because the darker foot would drop charcoal/90 text to 3.67:1 in dark.
@@ -1009,7 +1008,7 @@ Paint only. Shadows move to the var form (`shadow-(--shadow-elev-N)`), because T
 - **Inner scrollbars:** `shell-scroll` on the Search suggestions listbox, the Help menu, the Privacy dialog and the Shortcuts sheet (730 px tall: it just fills 1366x768 and scrolls in anything lower). The quick look scroller stays as it is.
 - **Collection cards:** under focus they now take the browse cards' neutral glow in light (`--shadow-glow`, through `--tv-card-glow`). Dark keeps the R8 gold bloom.
 - **Privacy head:** the sticky glass head's rule becomes a fading hairline (ink at 16%, 10-90%). It is drawn as a 1 px bottom background over a transparent border, so the box doesn't change.
-- **Collection covers:** a still's well (`.page-tile`, `.page-row-cover`) shimmers (`--animate-shimmer`, the Skeleton recipe) only while its image is loading. It stops once the image is in or has failed, never runs before the image is requested, and is off under reduced motion.
+- **Collection covers:** a still's well (`.page-tile`, `.page-row-cover`) shimmers (a gradient layer moved by `transform`: a moving background is repainted for every frame, six times as much work for the page in Chrome) only while its image is loading. It stops once the image is in or has failed, never runs before the image is requested, and is off under reduced motion.
 
 ## Below lg: Up next and the stage (user bug)
 

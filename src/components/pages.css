@@ -267,13 +267,26 @@ html dialog.tv-sheet::backdrop {
 }
 
 /* Collection covers: a still's well shimmers while its picture loads (not before it is asked for,
-   nor after it is in or has failed). */
+   nor after it is in or has failed). A layer that moves, not a moving background: that is repainted
+   for every frame, just when a slow connection keeps many of them waiting. */
 @media (prefers-reduced-motion: no-preference) {
   :is(.page-tile, .page-row-cover)[data-pending] {
-    background-image: linear-gradient(to right, transparent, var(--color-shimmer), transparent);
-    background-size: 200% 100%;
-    background-repeat: no-repeat;
-    animation: var(--animate-shimmer);
+    position: relative;
+  }
+  :is(.page-tile, .page-row-cover)[data-pending]::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to right, transparent, var(--color-shimmer), transparent);
+    animation: page-shimmer 1.6s ease-in-out infinite;
+  }
+  @keyframes page-shimmer {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(100%);
+    }
   }
 }
 

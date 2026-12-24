@@ -117,15 +117,6 @@
   --gradient-band:
     radial-gradient(120% 160% at 0% 0%, rgb(255 255 255 / 0.1), transparent 55%),
     linear-gradient(180deg, transparent 55%, rgb(0 0 0 / 0.14));
-  --animate-shimmer: shimmer 1.6s ease-in-out infinite;
-  @keyframes shimmer {
-    from {
-      background-position: 100% 0;
-    }
-    to {
-      background-position: -100% 0;
-    }
-  }
   --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
   --default-transition-duration: 200ms;
   --default-transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
